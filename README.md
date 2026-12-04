@@ -5,8 +5,8 @@
 <h3 align="center">Co-op mod for My Winter Car &amp; My Summer Car</h3>
 
 <p align="center">
-  <a href="https://github.com/Parricidium/MWCoop/releases"><img src="https://img.shields.io/github/v/release/Parricidium/MWCoop?include_prereleases&label=Download&style=for-the-badge" alt="Download"></a>
-  <a href="https://parricidium.github.io/MWCoop/"><img src="https://img.shields.io/badge/Website-My%20Seasons%20Car-bfe6fb?style=for-the-badge" alt="Website"></a>
+  <a href="https://github.com/CheapMelon/MWCoop/releases"><img src="https://img.shields.io/github/v/release/CheapMelon/MWCoop?include_prereleases&label=Download&style=for-the-badge" alt="Download"></a>
+  <a href="https://github.com/CheapMelon/MWCoop"><img src="https://img.shields.io/badge/Repository-CheapMelon%2FMWCoop-181717?style=for-the-badge&logo=github&logoColor=white" alt="Repository"></a>
   <a href="https://ko-fi.com/parricidium"><img src="https://img.shields.io/badge/Support-Ko--fi-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white" alt="Ko-fi"></a>
 </p>
 
@@ -26,7 +26,7 @@
 
 **My Seasons Car** (formerly MWCoop) is a co-op mod for **My Winter Car** and, since 1.1.0, **My Summer Car**
 (Steam). The same launcher runs both games; in game the mod is called **MWCoop** on My Winter Car and **MSCoop** on
-My Summer Car. Website: **[parricidium.github.io/MWCoop](https://parricidium.github.io/MWCoop/)**.
+My Summer Car. Repository: **[github.com/CheapMelon/MWCoop](https://github.com/CheapMelon/MWCoop)**.
 
 A co-op mod by the authors of [VCCoop](https://github.com/Parricidium/VCCoop),
 [SACoop](https://github.com/Parricidium/SACoop) and [JACoop](https://github.com/Parricidium/JACoop). One player hosts
@@ -161,7 +161,7 @@ tour for every new button.
 ## Download and install
 
 1. Open the game folder (Steam: right-click *My Winter Car* > *Manage* > *Browse local files*).
-2. Copy everything from the [latest release](https://github.com/Parricidium/MWCoop/releases) zip next to
+2. Copy everything from the [latest release](https://github.com/CheapMelon/MWCoop/releases) zip next to
    `mywintercar.exe`: `version.dll`, `MWCoop.exe` and the `MWCoop` folder.
 3. Start `MWCoop.exe`. When a new version is out, an **UPDATE** button shows up under the logo: one click.
 
@@ -344,189 +344,5 @@ in the default Steam folder. `run\make-testinstances.ps1` and `run\test.ps1` sta
 
 ## Disclosure
 
-Developed with AI assistance (Claude), directed and tested by a human maintainer. My Winter Car belongs to
+Developed with AI assistance (Claude & NVIDIA Nemotron), directed and tested by a human maintainer. My Winter Car belongs to
 Amistech Games; this project is not affiliated with them.
-
----
-
-# Version française
-
-**My Seasons Car** (anciennement MWCoop) est un mod coopératif pour **My Winter Car** et, depuis la 1.1.0,
-**My Summer Car** (Steam). Le même lanceur gère les deux jeux ; en jeu, le mod s'appelle **MWCoop** sur
-My Winter Car et **MSCoop** sur My Summer Car. Site : **[parricidium.github.io/MWCoop](https://parricidium.github.io/MWCoop/)**.
-
-Un joueur héberge son monde, ses amis rejoignent
-**ce** monde : même sauvegarde, même heure, même météo, la même voiture remontée vis par vis, les mêmes magasins,
-PNJ, boulots et factures — avec chacun son porte-monnaie. Jusqu'à **16 joueurs** par salon.
-
-Le lanceur parle **français, anglais, russe et arabe** ; les menus en jeu **français, anglais et russe** (le lanceur suit
-Windows, le jeu suit le lanceur). Windows, et **Linux / Steam Deck par Proton** (pas encore essayé sur un vrai Linux).
-
-> [!NOTE]
-> Un bug ? Envoyez vos journaux : lanceur, **Journaux** (icône page en haut à droite), *Créer un zip à envoyer*. Aide,
-> bugs et coéquipiers : le bouton **Discord** du lanceur (salons en anglais, plus un salon en français).
-
-## Captures
-
-<p align="center">
-  <img src="docs/img/lanceur-accueil-fr.png" width="100%" alt="Le lanceur MWCoop en français">
-</p>
-<p align="center"><i>Le lanceur (refait en 0.97) : une grande fenêtre en verre dépoli sur une nuit d'aurore boréale ; toutes les pages à gauche, un Guide intégré, héberger, rejoindre ou jouer seul.</i></p>
-
-Les captures plus haut (en anglais) montrent l'accueil, le salon, les pages Personnage, Voiture, Sauvegardes, Réglages
-› HUD et Guide, le thème clair, les trois styles du HUD en jeu, le menu F10 (joueurs, course sur glace, apparence), les
-triches, l'écran d'attente des invités et l'écran de mort ; tout existe aussi en français.
-
-## Installation
-
-1. Ouvrez le dossier du jeu (Steam : clic droit sur *My Winter Car* > *Gérer* > *Parcourir les fichiers locaux*).
-2. Copiez-y tout le contenu du zip de la [dernière version](https://github.com/Parricidium/MWCoop/releases), à côté de
-   `mywintercar.exe` : `version.dll`, `MWCoop.exe` et le dossier `MWCoop`.
-3. Lancez `MWCoop.exe`. Quand une nouvelle version sort, un bouton **METTRE À JOUR** apparaît sous le logo : un clic.
-
-Aucun autre chargeur n'est nécessaire. Depuis une installation Steam, le lanceur démarre le jeu depuis une copie dans
-`%LOCALAPPDATA%\MWCoop\My Winter Car` (mêmes données, dossiers liés) : sinon Steam fait charger la `version.dll` de
-Windows avant celle du mod. Si le mod ne se charge pas, *Réglages > Lanceur > Départ du jeu* propose *Dossier du jeu*
-ou *Steam*.
-
-Sous le numéro de version, **Reworked** est le MWCoop actuel (mis à jour) et **Legacy** l'ancien, figé en 0.95.8. Tout le
-monde doit avoir le même pour jouer ensemble.
-
-**Linux et Steam Deck** (depuis la 0.99) : le jeu n'existe que pour Windows, MWCoop tourne donc avec lui dans **Proton**.
-Même zip ; le lanceur reconnaît Proton/Wine tout seul. Option de lancement Steam du jeu :
-`WINEDLLOVERRIDES="version=n,b" %command%` ; tout le détail dans le Guide du lanceur (*Linux et Steam Deck*).
-**LINUX SUPPORT NOT TESTED** : personne ne l'a encore essayé sur un vrai Linux — vos retours et journaux sont les bienvenus.
-
-**MSCLoader** (expérimental) : MWCoop et MSCLoader fonctionnent ensemble. La page **Mods** du lanceur installe MSCLoader
-depuis son GitHub officiel, l'active ou le coupe pour le prochain lancement, liste vos mods et règle leurs options. Les
-mods de l'hôte cochés **Envoyer** partent chez les invités du salon (un **TOUT ACCEPTER**, puis automatique) : copiés à
-part, dans `%LOCALAPPDATA%\MWCoop\mods-invite`, et chargés seulement pour la partie de l'hôte (les mods et réglages de
-l'invité ne sont jamais touchés). Les **CD** de l'hôte, sa **radio**, la **peinture de la CORRIS** et de la mobylette, le
-**drapeau du garage**, les **posters**, l'**autocollant**, le **tissu** et les **équipes de hockey** suivent le même chemin
-(page *Contenu envoyé*), dans `%LOCALAPPDATA%\MWCoop\contenu-invite`.
-
-### Alerte d'antivirus
-
-Quelques antivirus signalent parfois `MWCoop.exe` (Windows Defender `Wacatac.B!ml`, CrowdStrike, DeepInstinct…). Ce
-sont des **suppositions de leur apprentissage automatique**, pas un virus connu : le `!ml` / `confidence` du nom veut
-dire que le moteur trouve seulement que le fichier *ressemble* à un téléchargeur, parce que le lanceur est un programme
-récent, non signé, qui télécharge les mises à jour du mod sur GitHub et lance le jeu. Aucune signature de virus ne
-correspond, et la grande majorité des moteurs (environ 67 sur 71 sur VirusTotal) ne trouvent rien.
-
-- Tout le code est ouvert dans ce dépôt : on peut le lire et le compiler soi-même (voir *Compiler*).
-- Chaque version publie un fichier `SHA256SUMS-<version>.txt` : comparez-le à vos fichiers
-  (`Get-FileHash MWCoop.exe` dans PowerShell) et cherchez l'empreinte sur [VirusTotal](https://www.virustotal.com).
-- Le lanceur ne démarre aucun programme caché (ni `tar.exe`, ni `cmd.exe`), et les exécutables portent leurs
-  informations de version complètes.
-- Si Defender le met en quarantaine : *Sécurité Windows* > *Protection contre les virus et menaces* > *Historique de
-  protection* > *Autoriser*, ou ajoutez une exclusion sur le dossier du jeu.
-
-## Jouer
-
-Choisissez le réseau sur l'accueil : **STEAM** (le plus simple) ou **IP / VPN**.
-
-- **Par Steam** (tout le monde a la version Steam du jeu) : l'hôte clique HÉBERGER, le lanceur ouvre un **salon Steam**
-  et liste ses amis Steam en ligne : **INVITER**. L'ami accepte dans Steam (ou clique **REJOINDRE**) et arrive dans le
-  salon. Ni port, ni pare-feu, ni adresse. Pour qu'une invitation acceptée MWCoop **fermé** ouvre MWCoop, suivez le guide
-  qui s'ouvre en choisissant STEAM (option de lancement `"...\MWCoop.exe" %command%`). En jeu, on peut encore inviter
-  (**F10 > Joueurs > Inviter des amis Steam**, ou Maj+Tab).
-- **Par IP / VPN** : l'hôte clique HÉBERGER ; les amis entrent son adresse (et le **code de session** si le salon est
-  privé) puis REJOINDRE. Ouvrez le port **7870** en **UDP et TCP** sur votre box, ou utilisez un VPN (Radmin VPN,
-  ZeroTier…).
-- **Le salon** : joueurs avec tenue, version, ping et test UDP ; un tchat ; **Public** ou **Privé** (code de session à
-  COPIER), 2 à 16 joueurs ; les options de l'hôte pour ce salon (argent de départ des invités, triches, voitures qui
-  renversent, coups de poing, enjeux du Ventti, ajouts MWCoop). *Continuer ma partie* ou *Nouvelle
-  partie*, puis LANCER : le jeu de chacun démarre. Un ami qui arrive plus tard rejoint la partie en cours.
-- **Sauvegardes** : la page *Sauvegardes* garde plusieurs parties, une par groupe d'amis ; l'hôte choisit laquelle jouer.
-  **La sauvegarde d'un invité n'est jamais touchée** : il joue dans un profil à part, et une copie de la partie de l'hôte
-  lui est gardée (« Chez <hôte> »).
-- **En jeu** : **F10** menu coop, **T** tchat, **V** vocal (touche tenue), **N** porte-monnaie, **M** carte, **F7** triches
-  (si l'hôte les autorise), **F5** troisième personne, **F8** caméra drone, **Échap** ferme. Toutes les touches se changent
-  dans *Réglages > Touches*.
-- Le lanceur peut rester ouvert pendant la partie : joueurs, ping, et pour l'hôte FAIRE VENIR et EXCLURE. Un « ! » rouge
-  sur l'icône des journaux : la dernière partie s'est arrêtée brutalement.
-
-## Fonctionnalités
-
-- **Joueurs** : chacun voit les autres avec l'apparence choisie (haut, visage, pantalon, corpulence, chapeau, lunettes,
-  cheveux — vêtements du jeu, packs de la communauté ou ses propres images), leur pseudo, qui marchent, s'accroupissent,
-  s'assoient, fument, boivent, portent, saluent, frappent, titubent, s'évanouissent ; **troisième personne** (F5).
-- **Un seul monde** : sauvegarde de l'hôte envoyée aux invités ; heure, météo, neige et température de l'hôte ; le temps
-  n'accélère que quand **tout le monde** dort. Si quelque chose dérive : **F10 > Joueurs > Resynchroniser le monde**.
-- **Véhicules** : conducteur au volant chez tous, bruit du moteur, phares, essuie-glaces, tableau de bord ; **places
-  passagers** avec ceintures, d'où l'on peut tourner la clé, tirer le frein à main, ouvrir les vitres… ; taxi, corde de
-  remorquage, givre, dégâts d'accident, incendies.
-- **Mécanique** : pièces montées et démontées, chaque cran de vis, peinture, carburateur, câblage, liquides et usure,
-  crics, pont et palan.
-- **Argent et magasins** : **un porte-monnaie chacun**, chacun garde sa paie, on peut donner de l'argent (**N**) ; courses
-  vues par tous, bar, brocante, contrôle technique, bus, pompe, restaurant, Ventti avec enjeux pour tout le groupe.
-- **PNJ** : mêmes personnes aux mêmes endroits avec les mêmes gestes ; clients, bagarres et barrages suivis par le joueur
-  concerné ; leurs répliques entendues par tous.
-- **Vie quotidienne** : factures, boîte aux lettres, téléphone, commandes et colis, loto, fusibles, cuisinière, sauna,
-  cuisine, feux de bois, bûches et fendeuse, kilju, fosses septiques, boulots communs sans double paie.
-- **Mort et sauvegardes** : en coop, mourir ne termine plus la partie ; sauvegarde coop aux toilettes sans éjecter les
-  invités ; l'hôte qui revient au menu emmène tout le monde.
-- **HUD** (0.97.11) : celui du jeu (**Vanilla**) ou **Carte**, **Anneaux**, **Bandeau** dans le style du lanceur ; taille,
-  position, couleur, fond, jauges affichées, compteur FPS (si l'option du jeu est allumée) ; **panneau Équipe** et
-  **alertes** quand toi ou un ami avez très faim, êtes épuisés ou gelés.
-- **Menu F10** (0.98) : onglets à gauche (Joueurs, Tchat, Course sur glace, Apparence, HUD, Graphismes, Synchro), compact,
-  taille et place au choix ; triches, porte-monnaie et tchat dans le même style.
-- **Carte** (**M**) : les autres joueurs en direct, les lieux et des marqueurs partagés (une couleur par joueur).
-- **Vocal** de proximité par Steam, touche tenue (**V**), volume et portée réglables.
-- **Triches** (**F7**, ou commandes du tchat `/aide`) : seulement si l'hôte les autorise, chacune annoncée à tous.
-- **Course sur glace** : avec la Fiad 131 ou une voiture addon (F10 > Course sur glace).
-- **Caméra drone** (**F8**) : mode photo, viseur, zoom, flash ; photos dans Images\CoopPictures.
-- **Boutique OSUUSKAUPPA 𝔰21** (Peräjärvi) : sacs de couchage et **coin vidéo** (cassettes, magnétoscopes, télé, caméscope
-  des années 90) ; guide : [docs/GUIDE-VIDEO.md](docs/GUIDE-VIDEO.md). **Musée de la Corse** à côté.
-- **Copilote de rallye — KARTTURI 2000** (690 mk à la boutique) : vieux GPS de rallye, carte de la spéciale et notes à
-  annoncer à ton pilote.
-- **Ajouts MWCoop** : drone, sacs, boutique et musée se coupent un par un (Tous / Choisir / Aucun) ; le choix de l'hôte vaut
-  pour tous.
-- **Graphismes** : préréglages de Vanilla à Ultra, fenêtre sans bordure, ombres, distances, confort, et **ray tracing**
-  (en développement, cartes DXR 1.1) : ombres du soleil et des lampes, occlusion, reflets.
-
-La liste détaillée, version par version : [docs/FEUILLE-DE-ROUTE.md](docs/FEUILLE-DE-ROUTE.md) et la page *Nouveautés* du
-lanceur.
-
-## Options
-
-`MWCoop\mwcoop.ini` (le lanceur écrit presque tout pour vous, page *Réglages*) :
-
-| Clé | Effet |
-|---|---|
-| `[Coop] Port=7870` | Port du jeu (UDP) et du salon (TCP) |
-| `[Coop] Langue=fr` / `en` / `ru` | Langue des textes en jeu (écrite par le lanceur) |
-| `[Coop] Flou=0` | Panneaux unis au lieu du verre flouté (PC très anciens) |
-| `[Coop] Reapparition=0` | La mort termine la partie comme en solo |
-| `[Coop] EcranAttente=0` | Les invités voient le menu du jeu au lieu de l'écran d'attente |
-| `[Coop] FinForcee=20` | Secondes avant qu'un jeu bloqué après *Quitter* soit terminé (0 : jamais) |
-| `[Coop] SynchroMonde=0` | Interrupteur de secours : coupe la synchro générique du monde si elle gêne |
-| `[Hud] Style=0` | HUD : 0 Vanilla, 1 Carte, 2 Anneaux, 3 Bandeau (le reste dans *Réglages > HUD*) |
-| `[Hud] Menu=100` | Taille du menu F10 et des petits panneaux : 85, 100 ou 120 |
-
-## Réseau
-
-Par **Steam** : le réseau pair-à-pair de Steam (relais de Valve) ; rien à ouvrir. Par **IP / VPN** : le jeu de l'hôte écoute
-en **UDP 7870** (la partie) et le lanceur en **TCP 7870** (le salon) ; le salon affiche *UDP bloqué* pour un invité dont le
-test UDP échoue. 2 à 16 joueurs par salon (au-delà de 10, une bonne connexion est conseillée).
-
-## Bugs connus
-
-- **Linux / Steam Deck pas encore essayé** sur un vrai Linux.
-- Les objets tenus en main sont portés à leur vraie place, pas collés à la main de l'avatar.
-- La plupart des mods MSCLoader d'autres auteurs ne sont pas synchronisés ; le Guide du lanceur (*Mods pris en charge et
-  déconseillés*) liste ceux qui le sont et ceux à éviter.
-- Vos retours de vraies parties guident les prochaines versions : envoyez le zip des journaux, sur Discord (bouton
-  **Discord** du lanceur, #bug-reports) ou dans une issue GitHub.
-
-## Compiler
-
-Visual Studio 2022 Build Tools (C++ x64), SDK .NET 8 (seul son compilateur C# sert), le jeu installé : `build.cmd`.
-
-Crédits : modèle du drone « Drone » de Kira ([sketchfab.com/GalaninaKira](https://sketchfab.com/GalaninaKira)), licence
-[CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), simplifié pour le jeu ; sacs de couchage de WillBarrow ; packs de
-tenues de Dom (155 tenues) ; images et modèles du musée dans le domaine public ou sous Creative Commons, crédités dans le
-lanceur.
-
-Développé avec l'aide d'une IA (Claude), dirigé et testé par un humain. My Winter Car appartient à Amistech Games ;
-ce projet n'a aucun lien avec eux.
