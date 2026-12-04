@@ -150,9 +150,6 @@ static const TutoStep kTuto[] = {
     // lanceur-1.16.11 (01/11) : ombre des nuages corrigee, Reglages > Image > Ombres (63)
     { L"Ombre des nuages corrigée", L"Réglages > Image > Ombres : l'ombre des nuages au sol n'a plus de grillage. Activée d'office ; coupée, l'ombre d'origine du jeu revient, tramée. Appliquée en direct, même en jeu.",
       L"Fixed cloud shadows", L"Settings > Image > Shadows: cloud shadows on the ground no longer have a grid pattern. On by default; turned off, the game's original dithered shadow comes back. Applied live, even in game.", "1.16.11" },
-    // lanceur-1.16.12 (03/11) : page RallyWorld dans la barre, sous Addons (64)
-    { L"RallyWorld", L"Nouvelle page dans la barre, sous Addons : RallyWorld, la communauté de rallye et de tout-terrain pour Assetto Corsa qui nous prête ses voitures. Leur site, leur Discord, et de quoi les soutenir.",
-      L"RallyWorld", L"New page in the bar, under Add-ons: RallyWorld, the rally and off-road community for Assetto Corsa that lends us its cars. Their website, their Discord, and a way to support them.", "1.16.12" },
     // lanceur-1.16.21 (04/11) : accord avant les DLL d'un hote ; hotes de confiance, Reglages > Co-op > Chez moi (65)
     { L"Tu choisis ce que tu reçois", L"Avant de recevoir les mods d'un hôte, le lanceur montre la liste exacte des fichiers .dll et te demande ton accord. Les hôtes à qui tu fais toujours confiance se retirent ici : Réglages > Co-op > Chez moi.",
       L"You choose what you receive", L"Before receiving a host's mods, the launcher shows the exact list of .dll files and asks for your OK. The hosts you always trust can be removed here: Settings > Co-op > On my side.", "1.16.21" },
@@ -175,9 +172,9 @@ static const TutoStep kTuto[] = {
     // lanceur-1.16.29 (07/11) : onglet Bobines de la page VHS (72), avec le Guide du cinema
     { L"Bobines du cinéma", L"Nouvel onglet Bobines sur la page VHS : les films de chaque partie, avec leur durée et où ils servent. Importe une vidéo, renomme, exporte en .mp4 ou fais de la place.",
       L"Cinema reels", L"New Reels tab on the VHS page: the films of each game, with their length and where they are used. Import a video, rename, export as .mp4 or free up space.", "1.16.29" },
-    // lanceur-1.16.30 : page Carnet du copilote (73), sous RallyWorld
-    { L"Carnet du copilote", L"Nouvelle page Carnet, sous RallyWorld : pose tes notes de rallye sur le tracé des spéciales. En jeu, le copilote les lit carnet en main.",
-      L"Co-driver's pace notes", L"New Pace notes page, under RallyWorld: place your rally notes on the stages' layout. In game, the co-driver reads them notebook in hand.", "1.16.30" },
+    // lanceur-1.16.30 : page Carnet du copilote (73)
+    { L"Carnet du copilote", L"Nouvelle page Carnet : pose tes notes de rallye sur le tracé des spéciales. En jeu, le copilote les lit carnet en main.",
+      L"Co-driver's pace notes", L"New Pace notes page: place your rally notes on the stages' layout. In game, the co-driver reads them notebook in hand.", "1.16.30" },
     { L"C'est parti !", L"Bon jeu à plusieurs en Finlande. Et si quelque chose ne va pas : les journaux, et le Discord.",
       L"Let's go!", L"Have fun together in Finland. And if something goes wrong: the logs, and the Discord.", "0.42.0" },
 };
@@ -280,7 +277,7 @@ static RectF TutoTarget(int i)
     case 59: return g_saveImportR;                           // Importer une sauvegarde (en-tete des Sauvegardes : ui.inc DrawHeader)
     case 60: return g_navR[TAB_ADDONS];                      // Addons : Voitures et Mods (barre ; modules.inc)
     // 1.16.7
-    case 73: return g_navR[TAB_CARNET];                      // Carnet dans la barre (sous RallyWorld : carnet.inc)
+    case 73: return g_navR[TAB_CARNET];                      // Carnet dans la barre
     case 72: return MediaTabRect(1);                         // Bobines (en-tete de la page VHS : media.inc, bobines.inc)
     case 71: return PersoTabRect(3);                         // Casque (en-tete de la page Personnage : tenue.inc, casque.inc)
     case 70: return g_btn[B_SOLOCOOP].r;                     // SOLO COOP (Accueil)
@@ -289,7 +286,6 @@ static RectF TutoTarget(int i)
     case 67: return g_navR[TAB_SYNC];                        // Synchronise dans la barre (sous Guide)
     case 66: return PersoTabRect(2);                         // Mes tenues (en-tete de la page Personnage : tenue.inc)
     case 65: return TutoSetTab(SET_COOP);                    // onglet Co-op (SetTutoTab l'ouvre) : hotes de confiance
-    case 64: return g_navR[TAB_RALLY];                       // RallyWorld dans la barre (sous Addons : rallyworld.inc)
     case 63: return TutoSetTab(SET_IMAGE);                   // onglet Image (SetTutoTab l'ouvre) : ombre des nuages corrigee
     case 62: return g_btn[B_DISCORD].r;                      // le Discord est de retour (bouton de la barre)
     }

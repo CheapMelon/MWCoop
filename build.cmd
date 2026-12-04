@@ -8,7 +8,7 @@ set "MANAGED=%MWC_JEU%\mywintercar_Data\Managed"
 if not exist "%MANAGED%\UnityEngine.dll" goto :pasdejeu
 if not exist build mkdir build
 
-call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
+call "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 
 rem Version du lanceur (launcher\version.txt, flux lanceur- depuis 1.15.0 ; dist\make-release.ps1 -Jeu lanceur l'ecrit) dans les
 rem informations de version de MWCoop.exe et de version.dll (chargeur, livre dans l'exe). Le mod a la sienne (Version.cs).
@@ -28,7 +28,7 @@ rem Ray tracing : MWCoopRT.dll (plugin natif d'Unity, mywintercar_Data\Plugins),
 cl /nologo /O2 /MT /W3 /EHsc /utf-8 /D_CRT_SECURE_NO_WARNINGS /I build /Fobuild\ rt\mwcrt.cpp rt\mwcvideo.cpp rt\mwcstream.cpp /LD /Febuild\MWCoopRT.dll /link d3d11.lib d3d12.lib dxgi.lib d3dcompiler.lib mfplat.lib mfreadwrite.lib mfuuid.lib windowscodecs.lib ole32.lib oleaut32.lib propsys.lib delayimp.lib /DELAYLOAD:mfplat.dll /DELAYLOAD:mfreadwrite.dll || exit /b 1
 echo OK build\MWCoopRT.dll
 
-dotnet "%ProgramFiles%\dotnet\sdk\8.0.424\Roslyn\bincore\csc.dll" -nologo -noconfig -nostdlib -target:library -optimize -langversion:7.3 ^
+dotnet "C:\Program Files\dotnet\sdk\8.0.425\Roslyn\bincore\csc.dll" -nologo -noconfig -nostdlib -target:library -optimize -langversion:7.3 ^
    -nowarn:1701,1702 -out:build\MWCoop.dll ^
    -r:"%MANAGED%\mscorlib.dll" -r:"%MANAGED%\System.dll" -r:"%MANAGED%\System.Core.dll" ^
    -r:"%MANAGED%\UnityEngine.dll" -r:"%MANAGED%\PlayMaker.dll" -r:"%MANAGED%\Assembly-CSharp.dll" -r:"%MANAGED%\Assembly-CSharp-firstpass.dll" ^

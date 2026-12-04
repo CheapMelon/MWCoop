@@ -1,5 +1,5 @@
 ﻿// ---- Carnet de notes du copilote (JD 07/11 ; spec de [Project & Fesability], MWCoop-carnet\SPEC-carnet-copilote.md ;
-// format arrete avec [MWC] le 07/11) : page Carnet de la barre, sous RallyWorld. Le trace des speciales (exporte par le
+// format arrete avec [MWC] le 07/11) : page Carnet de la barre. Le trace des speciales (exporte par le
 // mod), les notes posees dessus, la page du carnet en apercu ; poser, glisser, regler, retirer des notes ; carnets
 // Nouveau / Importer / Exporter / Supprimer, carnet actif.
 // Fichiers (%LOCALAPPDATA%\MWCoop\, comme casque.png ; essais : LOCALAPPDATA a part) :

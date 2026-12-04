@@ -1238,7 +1238,7 @@ static const WikiBlock kW_Carnet[] = {
     { WB_P, L"Le carnet du copilote : tes notes de rallye, posées sur le tracé des spéciales. En jeu, le copilote le tient en main et lit la page : le tracé à gauche, les notes à droite, la note du virage actuel sur le trait orange.",
             L"The co-driver's notebook: your rally pace notes, placed on the stages' layout. In game, the co-driver holds it and reads the page: the layout on the left, the notes on the right, the current corner's note on the orange line." },
     { WB_H, L"Dans le lanceur", L"In the launcher", 0 },
-    { WB_S, L"Page Carnet (barre, sous RallyWorld) : choisis la spéciale avec les flèches.", L"Pace notes page (bar, under RallyWorld): pick the stage with the arrows." },
+    { WB_S, L"Page Carnet (barre) : choisis la spéciale avec les flèches.", L"Pace notes page (bar): pick the stage with the arrows." },
     { WB_S, L"Clic sur le tracé : une note est posée (le lanceur devine le virage) et ses champs s'ouvrent : type, côté, cote (H = épingle, 1 très serré à 6 presque droit), modificateurs, texte libre.",
             L"Click the layout: a note is added (the launcher guesses the corner) and its fields open: type, side, grade (H = hairpin, 1 very tight to 6 almost straight), modifiers, free text." },
     { WB_S, L"Glisse une note pour la déplacer ; Suppr ou Retirer pour l'enlever. Molette sur le tracé : zoom ; sur la page de droite : avancer le long de la spéciale.",

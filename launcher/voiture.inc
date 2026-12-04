@@ -1071,7 +1071,7 @@ static void AddonsScan()
     if (!g_gameDir.empty()) {
         std::wstring vd = g_modRoot + L"MWCoop\\fiat131\\";
         if (FileExists(vd + L"carrosserie.p205")) {
-            Addon a; a.key = L"fiat131"; a.dir = vd; a.name = L"Fiad 131"; a.nameShort = L"Fiad 131"; a.livery = true; a.builtin = true; a.group = L"MWCoop"; a.tag = a.tagMsc = L"Standalone, RallyWorld";
+            Addon a; a.key = L"fiat131"; a.dir = vd; a.name = L"Fiad 131"; a.nameShort = L"Fiad 131"; a.livery = true; a.builtin = true; a.group = L"MWCoop"; a.tag = a.tagMsc = L"Standalone";
             a.desc = L"Livrée avec le mod · la voiture de tout le monde · seize couleurs"; a.descEn = L"Ships with the mod · everyone's car · sixteen colours";
             v.insert(v.begin(), a);
         }
@@ -1128,7 +1128,7 @@ static Bitmap *AddonPic(const Addon &a)
 // Etiquettes : NEW (pas installee, apparue au catalogue depuis la derniere visite d'avant cette session), UPDATE (installee,
 // plus ancienne que le catalogue).
 // Etiquette montree : EtiquetteMsc= sur My Summer Car (sinon Etiquette=), Etiquette= sur My Winter Car. Plusieurs pastilles
-// separees par des virgules (« Standalone,RallyWorld » : [Addons], 03/11 ; un ancien lanceur en fait une seule), 4 au plus,
+// separees par des virgules (« Standalone » : [Addons]), 4 au plus,
 // 24 caracteres chacune.
 static void SoftTooltip(Graphics &g, RectF anchor, const std::wstring &s);   // (soft.inc)
 static std::vector<std::wstring> AddonTags(const Addon &a)
@@ -1592,19 +1592,18 @@ static void DrawAddonList(Graphics &g)
             float px = list ? r.X + 14 : r.X + 18, py = list ? r.Y + 14 : r.Y + 18;
             if (AddonIsNew(a)) { const wchar_t *s = L"NEW"; float w = PillW(s, 10); Pill(g, RectF(px, py, w, 20), kAcc, s, kOnAcc, 10); px += w + 6; }
             if (upd) { const wchar_t *s = L"UPDATE"; float w = PillW(s, 10); Pill(g, RectF(px, py, w, 20), kWarn, s, Color(255, 255, 255, 255), 10); px += w + 6; }
-            for (size_t k = 0; k < tags.size(); k++) {   // (neutre : sombre et translucide sur l'image ; texte tel quel, pas traduit ; RallyWorld : leur rouge)
+            for (size_t k = 0; k < tags.size(); k++) {   // (neutre : sombre et translucide sur l'image ; texte tel quel, pas traduit)
                 float w = PillW(tags[k], 10);
                 if (px + w > r.X + r.Width - 14) break;   // (plus de place sur la carte)
                 RectF tr(px, py, w, 20);
-                bool rw = !_wcsicmp(tags[k].c_str(), L"RallyWorld");
-                Pill(g, tr, rw ? Color(235, 0xE3, 0x26, 0x2F) : Color(190, 24, 26, 32), tags[k], Color(255, 240, 240, 240), 10);
+                Pill(g, tr, Color(190, 24, 26, 32), tags[k], Color(255, 240, 240, 240), 10);
                 tagR[k] = tr; px += w + 6;
             }
         }
         // (zone cliquable : la partie visible de la carte seulement ; une carte pas installee n'ouvre rien)
         RectF hz = r; float top = max(hz.Y, ar.Y), bot = min(hz.Y + hz.Height, ar.Y + ar.Height);
         if (bot - top > 12 && a.installed) { hz.Y = top; hz.Height = bot - top; HotZone(hz, UI_ADDON_CARD + i); }
-        for (size_t k = 0; k < tags.size() && i < 20; k++) {   // (etiquette : info-bulle ; un clic ouvre la carte, comme ailleurs -- RallyWorld : leur page)
+        for (size_t k = 0; k < tags.size() && i < 20; k++) {   // (etiquette : info-bulle ; un clic ouvre la carte, comme ailleurs)
             const RectF &tr = tagR[k];
             if (tr.Width <= 0 || tr.Y < ar.Y || tr.Y + tr.Height > ar.Y + ar.Height) continue;
             int id = UI_ADDON_TAG + i * 4 + (int)k;
@@ -1612,8 +1611,6 @@ static void DrawAddonList(Graphics &g)
             if (!g_newUi || g_uiHot != id) continue;
             if (!_wcsicmp(tags[k].c_str(), L"Standalone"))
                 SoftTooltip(g, tr, T(L"Construite par MWCoop, plus une copie d'une voiture du jeu", L"Built by MWCoop, no longer a copy of a game car"));
-            else if (!_wcsicmp(tags[k].c_str(), L"RallyWorld"))
-                SoftTooltip(g, tr, T(L"Modèle 3D de RallyWorld, prêté gratuitement · clic : leur page", L"3D model by RallyWorld, lent for free · click: their page"));
         }
         if (get) {
             if (br.Y >= ar.Y && br.Y + br.Height <= ar.Y + ar.Height) UiButton(g, br, btn, UI_ADDON_GET + i, true, g_addonDlBusy ? -1 : IC_DOWNLOAD, btnOn, 10);
