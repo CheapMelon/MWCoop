@@ -1480,7 +1480,7 @@ static const Credit kCredits[] = {
     // Base mod author
     { CRED_CREDITS, L"Parricidium", L"Auteur du mod de base", L"Base mod author",
       L"Créateur de VCCoop, SACoop, JACoop et de la base de MWCoop. Tout le framework coop, le lanceur, la synchronisation et l'architecture du mod.",
-      L"Creator of VCCoop, SACoop, JACoop and the MWCoop base. All the co-op framework, launcher, synchronization and mod architecture.", L"2024", 0 },
+      L"Creator of VCCoop, SACoop, JACoop and the MWCoop base. All the co-op framework, launcher, synchronization and mod architecture.", L"4/12/2026", 0 },
     // (carnet de notes du copilote, en main du copilote en jeu : spec de [Project & Fesability] 07/11 ; carnet.inc, mod de [MWC])
     { CRED_3D, L"Sousinho", L"Modèle 3D : carnet du copilote", L"3D model: co-driver's notebook",
       L"« Single spiral notepad » de Sousinho sur Sketchfab, licence CC BY 4.0. Modifié pour le jeu : conversion, échelle, page du dessus dessinée en jeu. Lien complet : MWCoop\\CREDITS-objets.txt.",
