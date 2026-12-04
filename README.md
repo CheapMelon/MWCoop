@@ -7,7 +7,6 @@
 <p align="center">
   <a href="https://github.com/CheapMelon/MWCoop/releases"><img src="https://img.shields.io/github/v/release/CheapMelon/MWCoop?include_prereleases&label=Download&style=for-the-badge" alt="Download"></a>
   <a href="https://github.com/CheapMelon/MWCoop"><img src="https://img.shields.io/badge/Repository-CheapMelon%2FMWCoop-181717?style=for-the-badge&logo=github&logoColor=white" alt="Repository"></a>
-  <a href="https://ko-fi.com/parricidium"><img src="https://img.shields.io/badge/Support-Ko--fi-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white" alt="Ko-fi"></a>
 </p>
 
 <p align="center">
