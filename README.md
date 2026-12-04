@@ -41,8 +41,6 @@ The launcher speaks **English, French, Russian and Arabic**; the in-game menus *
 > Found a bug? Send your logs: launcher, **Logs** (page icon at the top right), *Create a zip to send*.
 > Help, bug reports and players to team up with: the **Discord** button in the launcher.
 
-*[Version française plus bas.](#version-française)*
-
 ## Screenshots
 
 ### The launcher
@@ -157,7 +155,6 @@ tour for every new button.
 - [Known issues](#known-issues)
 - [How it works](#how-it-works)
 - [Building](#building)
-- [Version française](#version-française)
 
 ---
 
