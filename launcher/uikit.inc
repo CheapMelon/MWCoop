@@ -16,6 +16,10 @@ static const RectF kRail(16, 16, 232, 768), kMain(264, 88, 1000, 656), kFooter(2
 // carte). Les pages qui s'en servent (Accueil d'abord) remplissent la largeur ; les autres gardent kMain (1000).
 static RectF g_pageR = kMain;
 static float g_pageW = 1000;   // largeur de la colonne de page en unites de la carte (x 264 + ...)
+
+// Consistent spacing system (8px base grid)
+static const float SPACE_XS = 4, SPACE_SM = 8, SPACE_MD = 16, SPACE_LG = 24, SPACE_XL = 32;
+static const float RADIUS_SM = 12, RADIUS_MD = 16, RADIUS_LG = 22;
 static const RectF kSetSteamRow(792, 450, 452, 48), kSetCompatRow(792, 504, 452, 48);
 static const RectF kSetKeysRow(792, 704, 452, 34);   // Reglages > Chez un ami : touches en jeu (tchat, porte-monnaie, vocal)   // Reglages > Jeu : demarrer le jeu, modes de compatibilite
 static const RectF kLogsDebugRow(288, 172, 952, 48);   // JOURNAUX : mode debogage (ui.inc, bulle du guide)
