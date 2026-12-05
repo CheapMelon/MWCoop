@@ -2636,12 +2636,12 @@ static void Title(Graphics &g, const std::wstring &s, RectF r, float px, Color c
 {
     TextF(g, TitleFont(), s, r, px, !wcscmp(TitleFont(), L"Bahnschrift") ? FontStyleBold : FontStyleBold, c, h);
 }
-static void Text(Graphics &g, const std::wstring &s, RectF r, float px, int style, Color c, StringAlignment h = StringAlignmentCenter)
+static void Text(Graphics &g, const std::wstring &s, RectF r, float px, int style, Color c, StringAlignment h = StringAlignmentCenter, StringAlignment v = StringAlignmentCenter)
 {
     Font &font = *FontOf(L"Segoe UI", px, style);
     StringFormat sf;
     sf.SetAlignment(h);
-    sf.SetLineAlignment(StringAlignmentCenter);
+    sf.SetLineAlignment(v);
     sf.SetTrimming(StringTrimmingEllipsisCharacter);
     sf.SetFormatFlags(StringFormatFlagsNoWrap);
     SolidBrush b(c);
@@ -2686,12 +2686,12 @@ static float MeasureTitleW(Graphics &g, const std::wstring &s, float px)
 
 
 
-static void SoftFieldBox(Graphics &g, RectF r, bool focus);   // (soft.inc)
+static void SoftFieldBox(Graphics &g, RectF r, bool focus, int id);   // (soft.inc)
 static void DrawField(Graphics &g, int i, const wchar_t *label)
 {
     Field &f = g_fields[i];
     if (label && *label) Text(g, label, RectF(f.r.X + 2, f.r.Y - 18, f.r.Width, 16), 10.5f, FontStyleBold, kGrey, StringAlignmentNear);
-    if (g_newUi) SoftFieldBox(g, f.r, g_focus == i);   // (soft.inc : creux)
+    if (g_newUi) SoftFieldBox(g, f.r, g_focus == i, i);   // (soft.inc : creux)
     else {
     GraphicsPath p;
     RoundRect(p, f.r, 14);

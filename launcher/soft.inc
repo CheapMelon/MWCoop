@@ -306,11 +306,12 @@ static void SoftToggleAt(Graphics &g, RectF r, bool on, bool hot)   // (UiToggle
 {
     SoftToggleDraw(g, r, on, hot, AK(AKH_TOGGLE, (((int)r.X & 0x7FFF) << 15) | ((int)r.Y & 0x7FFF)), true);
 }
-static void SoftFieldBox(Graphics &g, RectF r, bool focus)   // (DrawField des pages d'avant : la boite creuse)
+static void SoftFieldBox(Graphics &g, RectF r, bool focus, int id = -1)   // (DrawField des pages d'avant : la boite creuse)
 {
     SoftShape(g, r, kSoftRCtl, g_soft.bgIn);
     { GraphicsState st = g.Save(); GraphicsPath p; RoundRect(p, r, kSoftRCtl); g.SetClip(&p, CombineModeIntersect); SoftInset(g, r, kSoftRCtl); g.Restore(st); }
     if (focus) { Pen fp(g_soft.acc, 2.0f); GraphicsPath p; RoundRect(p, RectF(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2), kSoftRCtl - 1); g.DrawPath(&fp, &p); }
+    if (id >= 0) HotZone(r, id);
 }
 // Segments / onglets : creux ; le curseur d'accent glisse sous le choix (220 ms, un seul objet) ; zones id0 + i.
 static float SoftSegW(const std::vector<std::wstring> &labs, float px = 13)
@@ -353,7 +354,7 @@ static void SoftSeg(Graphics &g, RectF r, const std::vector<std::wstring> &labs,
     }
 }
 // Champ : creux, texte ou texte d'attente ; curseur quand il a le focus.
-static void SoftField(Graphics &g, RectF r, const std::wstring &text, const std::wstring &placeholder, bool focus, int icon = -1)
+static void SoftField(Graphics &g, RectF r, const std::wstring &text, const std::wstring &placeholder, bool focus, int icon = -1, int id = -1)
 {
     SoftShape(g, r, kSoftRCtl, g_soft.bgIn);
     { GraphicsState st = g.Save(); GraphicsPath p; RoundRect(p, r, kSoftRCtl); g.SetClip(&p, CombineModeIntersect); SoftInset(g, r, kSoftRCtl); g.Restore(st); }
@@ -361,9 +362,10 @@ static void SoftField(Graphics &g, RectF r, const std::wstring &text, const std:
     float x = r.X + 14;
     if (icon >= 0) { Icon(g, icon, x + 9, r.Y + r.Height / 2, 18, g_soft.faint, 1.9f); x += 28; }
     std::wstring s = text.empty() ? placeholder : text;
-    Text(g, s, RectF(x, r.Y, r.Width - (x - r.X) - 12, r.Height), 14, text.empty() ? FontStyleRegular : FontStyleBold, text.empty() ? g_soft.faint : g_soft.ink, StringAlignmentNear);
+    Text(g, s, RectF(x, r.Y, r.Width - (x - r.X) - 12, r.Height), 14, text.empty() ? FontStyleRegular : FontStyleBold, text.empty() ? g_soft.faint : g_soft.ink, StringAlignmentNear, StringAlignmentCenter);
     if (focus && (GetTickCount() / 500) % 2 == 0) { float cx = x + (text.empty() ? 0 : MeasureW(MeasureG(), text, 14, FontStyleBold)) + 1; Pen cp(g_soft.ink, 1.5f); g.DrawLine(&cp, cx, r.Y + 12, cx, r.Y + r.Height - 12); }
     if (focus) SoftBlinkAt(r, 500, 0);   // (clignotement : 2 images par seconde, la zone du champ)
+    if (id >= 0) HotZone(r, id);
 }
 enum { SC_OK, SC_WARN, SC_BAD, SC_ACC };   // puces : toujours avec un texte
 static float SoftChipW(const std::wstring &s) { return MeasureW(MeasureG(), s, 12, FontStyleBold) + 26; }   // (+6 : le cyrillique se mesure un peu court -- police de repli au dessin)
