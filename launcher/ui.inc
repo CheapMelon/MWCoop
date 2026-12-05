@@ -337,7 +337,7 @@ static bool NavIsOn(int p)
 static bool PageEnabled(int p)
 {
     if (g_state != ST_IDLE || NavHidden(p)) return false;
-    if (g_gameDir.empty()) return p == TAB_HOME || p == TAB_NOTES || p == TAB_COOP || p == TAB_API || p == TAB_CREDITS || p == TAB_WIKI || p == TAB_ALBUM || p == TAB_TOOLS || p == TAB_BUG;
+    if (g_gameDir.empty()) return p == TAB_HOME || p == TAB_NOTES || p == TAB_COOP || p == TAB_API || p == TAB_CREDITS || p == TAB_WIKI || p == TAB_ALBUM || p == TAB_TOOLS;
     if (p == TAB_LOBBY) return g_lobby != LB_NONE;
     return true;
 }
@@ -389,10 +389,9 @@ static const NavItem kNav[] = {
     { TAB_GFX, IC_SLIDERS, L"Jeu", L"Game" }, { TAB_COOP, IC_GLOBE, L"Co-op", L"Co-op" }, { TAB_MODS, IC_PUZZLE, L"Mods", L"Mods" },
     { TAB_ALBUM, IC_IMAGE, L"Album", L"Album" },   // (MEDIA : media.inc, demande de JD, 13/10)
     { TAB_WIKI, IC_BOOK, L"Guide", L"Guide" },   // (guide des joueurs, wiki.inc)
-    { TAB_CARNET, IC_PENCIL, L"Carnet", L"Pace notes" },
     { TAB_NOTES, IC_SPARK, L"Nouveaut\351s", L"What's new" } };
 // Journaux et API moddeurs : boutons de l'en-tete, a gauche de la langue (demande de JD, 07/10 : place liberee a gauche).
-static const int kNavGroupN[] = { 3, 3, 3, 4 };   // pages de chaque groupe, dans l'ordre de kNav
+static const int kNavGroupN[] = { 3, 3, 3, 3 };   // pages de chaque groupe, dans l'ordre de kNav
 static const int kNavGroups = 4;
 static const wchar_t *kNavGroupFr[] = { L"JOUER", L"MOI", L"RÉGLAGES", L"MÉDIA & AIDE" }, *kNavGroupEn[] = { L"PLAY", L"ME", L"SETTINGS", L"MEDIA & HELP" };
 static Bitmap *g_logo;
@@ -698,7 +697,6 @@ static void DrawHeader(Graphics &g)
         if (g_tab == TAB_VHS && g_mediaBob) { title = T(L"Bobines de cinéma", L"Cinema reels"); sub = T(L"Les films de chaque partie : importer, renommer, exporter, faire de la place.", L"The films of each game: import, rename, export, free up space."); break; }
         if (g_game == GAME_MSC) { title = T(L"Album", L"Album"); sub = T(L"Les photos prises au drone.", L"The photos taken with the drone."); break; }   // (pas de VHS sur MSC)
         title = T(L"VHS & album", L"VHS & album"); sub = T(L"Tes cassettes pour la télé du salon, et les photos prises au drone.", L"Your tapes for the living-room TV, and the photos taken with the drone."); break;
-    case TAB_BUG: title = T(L"Signaler un bug", L"Report a bug"); sub = SigActive() || g_sigCapture ? T(L"Tes dossiers et le formulaire, ici dans le lanceur · les journaux des parties se cochent sur place", L"Your reports and the form, right here in the launcher · the game sessions' logs are ticked right there") : T(L"Le formulaire du site, dans le lanceur · tes journaux en un clic", L"The site's form, inside the launcher · your logs in one click"); break;   // (signalement.inc)
     case TAB_SAVES: title = T(L"Sauvegardes", L"Saves"); sub = T(L"Tes parties, dont la sauvegarde solo du jeu. L'hôte choisit laquelle lancer ; les invités la reçoivent.", L"Your games, including the game's solo save. The host picks which one to start; guests receive it."); break;
     }
     // commandes de droite : fermer, reduire, theme, langue | API moddeurs, Journaux, Credits (retour de JD, 18/10 : comme
@@ -719,11 +717,6 @@ static void DrawHeader(Graphics &g)
         right -= 54;
         HeadPage(g, RectF(right - 44, 22, 44, 44), TAB_LOGS, IC_FILE);
         right -= 54;
-        // Signaler un bug (demande de JD, 26/10 : a cote des Journaux) : le formulaire du site et le zip des journaux
-        // (launcher.cpp BugReport). Son nom s'affiche dessous au survol.
-        g_btn[B_BUG].r = RectF(right - 44, 22, 44, 44);
-        HeadButton(g, B_BUG, IC_BUG);
-        right -= 54;
         HeadPage(g, RectF(right - 44, 22, 44, 44), TAB_CREDITS, IC_STAR);
         right -= 54;
         // Outils (editeur de carte, 20/10 : « a gauche, un peu a part de l'etoile, separe d'un | ») : outils.inc
@@ -734,15 +727,6 @@ static void DrawHeader(Graphics &g)
     }
     }
     g_headRight = right;
-    if (!g_newUi && g_btn[B_BUG].hover > 0.05f) {   // (etiquette sous le bouton Signaler un bug)
-        const wchar_t *tl = T(L"Signaler un bug", L"Report a bug");
-        float a = std::min(1.0f, g_btn[B_BUG].hover), tw = MeasureW(MeasureG(), tl, 12.5f, FontStyleBold) + 24;
-        RectF br = g_btn[B_BUG].r, tr(br.X + br.Width / 2 - tw / 2, br.Y + br.Height + 8, tw, 28);
-        GraphicsPath tp; RoundRect(tp, tr, 10);
-        SolidBrush tb(WithA(TH(solid), a)); g.FillPath(&tb, &tp);
-        Pen tpen(WithA(TH(fieldBorder), a), 1.0f); g.DrawPath(&tpen, &tp);
-        Text(g, tl, tr, 12.5f, FontStyleBold, WithA(kInk, a));
-    }
     if (g_state == ST_IDLE) {
         if (g_tab == TAB_SAVES) {   // (saves.inc)
             UiButton(g, RectF(right - 164, 22, 164, 44), T(L"Nouvelle partie", L"New game"), UI_SAVE_NEW, true, IC_HOMEPLUS); right -= 174;
@@ -1661,13 +1645,11 @@ static void DrawUI(Graphics &g)
     case TAB_COOP: case TAB_GFX: DrawSettingsPage(g); break;   // (gfx.inc : Jeu, Image, Son, Co-op, Touches, Theme, Lanceur)
     case TAB_API: DrawApiPage(g); break;
     case TAB_TOOLS: DrawToolsPage(g); break;
-    case TAB_CARNET: DrawCarnetPage(g); break;
     case TAB_CREDITS: DrawCreditsPage(g); break;
     case TAB_WIKI: DrawWikiPage(g); break;
     case TAB_VHS: DrawVhs(g); break;
     case TAB_ALBUM: DrawAlbum(g); break;
     case TAB_SAVES: DrawSaves(g); break;
-    case TAB_BUG: DrawSigPage(g); break;   // (signalnatif.inc : la version native)
     default: DrawHome(g); break;
     }
     DrawHeader(g);

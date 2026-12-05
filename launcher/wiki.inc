@@ -641,7 +641,18 @@ static float GuideTabsW() { return GuideTabW(0) + GuideTabW(1) + GuideTabW(2) + 
 static void GuideTabsDraw(Graphics &g)
 {
     int sel = g_tab == TAB_NOTES ? 1 : g_tab == TAB_CREDITS ? 2 : 0;
-    float x = g_guideTabRight - GuideTabsW();
+    float totalW = GuideTabsW();
+    float x = g_guideTabRight - totalW;   // start from right
+    // Center the tabs in the available space (from left header edge to g_guideTabRight)
+    float headerLeft = 16.0f;   // kRail.Width + kMain.X = 264, but header starts at ~16 from rail
+    // Actually the header content starts after the rail (264) + some margin. Let's use the page area.
+    // The guide header is drawn in the page area which starts at kMain.X (264).
+    // But g_guideTabRight is in screen coordinates. Let's center between left margin and g_guideTabRight.
+    float leftMargin = 280.0f;   // approximate left margin of content area
+    float availableW = g_guideTabRight - leftMargin;
+    if (availableW > totalW) {
+        x = leftMargin + (availableW - totalW) / 2;
+    }
     for (int k = 0; k < 3; k++) {
         float w = GuideTabW(k);
         RectF r(x, 26, w, 36);
