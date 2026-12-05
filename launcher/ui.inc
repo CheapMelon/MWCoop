@@ -985,7 +985,7 @@ static void DrawHome(Graphics &g)
         }
     }
     // nouveautes
-    RectF nc(rx, ty + th + SPACE_6, rw, g_pageR.Y + g_pageR.Height - (ty + th + SPACE_6));
+    RectF nc(rx, ty + th + SPACE_6 + 60 + SPACE_4, rw, g_pageR.Y + g_pageR.Height - (ty + th + SPACE_6 + 60 + SPACE_4));
     Glass(nc);
     std::vector<Note> notes;
     EnterCriticalSection(&g_cs);
