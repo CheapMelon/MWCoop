@@ -21,24 +21,16 @@
   <img src="docs/img/jeu-duo.jpg" width="100%" alt="The host seen by a guest in the farm yard">
 </p>
 
-# My Seasons Car — co-op for My Winter Car and My Summer Car
+# My Seasons Car - co-op for My Winter Car and My Summer Car
 
-**My Seasons Car** (formerly MWCoop) is a co-op mod for **My Winter Car** and, since 1.1.0, **My Summer Car**
-(Steam). The same launcher runs both games; in game the mod is called **MWCoop** on My Winter Car and **MSCoop** on
-My Summer Car. Repository: **[github.com/CheapMelon/MWCoop](https://github.com/CheapMelon/MWCoop)**.
+**My Seasons Car** (formerly MWCoop) is a co-op mod for **My Winter Car** and **My Summer Car**.
 
-A co-op mod by the authors of [VCCoop](https://github.com/Parricidium/VCCoop),
-[SACoop](https://github.com/Parricidium/SACoop) and [JACoop](https://github.com/Parricidium/JACoop). One player hosts
-their world; friends join **that** world: same save, same time, same weather, the same car rebuilt bolt by bolt,
-the same shops, NPCs, jobs and bills — with a wallet each. Up to **16 players** per lobby.
-
-The launcher speaks **English, French, Russian and Arabic**; the in-game menus **English, French and Russian**
+The launcher support the following languages: **English, French, Russian and Arabic**; the in-game menus support: **English, French and Russian**
 (the launcher follows Windows, the game follows the launcher). Windows, and **Linux / Steam Deck through Proton**
 (not tested on a real Linux yet, see [Download and install](#download-and-install)).
 
 > [!NOTE]
-> Found a bug? Send your logs: launcher, **Logs** (page icon at the top right), *Create a zip to send*.
-> Help, bug reports and players to team up with: the **Discord** button in the launcher.
+> Found a bug? Attach your logs and open an issue on GitHub.
 
 ## Screenshots
 
@@ -46,7 +38,7 @@ The launcher speaks **English, French, Russian and Arabic**; the in-game menus *
 
 `MWCoop.exe` installs the mod, offers its updates (one click), checks your game, and runs the **lobby**. Since 0.97 it
 is a big frosted-glass window over a northern-lights night: every page is in the bar on the left (home, lobby, saves,
-character, car, sent content, settings, mods, VHS, album, guide, what's new), with a built-in **Guide** and a guided
+character, car, sent content, settings, mods, album, guide, what's new), with a built-in **Guide** and a guided
 tour for every new button.
 
 <p align="center">
@@ -179,8 +171,7 @@ tracing off). Steam launch option for the game:
 WINEDLLOVERRIDES="version=n,b" %command%
 ```
 
-The launcher's Guide has the full steps (*Linux and Steam Deck*). **LINUX SUPPORT NOT TESTED**: nobody has tried it on a
-real Linux yet — your feedback and logs are welcome.
+The launcher's Guide has the full steps (*Linux and Steam Deck*). **Linux support is experimental**: it runs through Proton but hasn't been tested on a native Linux install — your feedback and logs are welcome.
 
 **MSCLoader** (experimental): MWCoop and MSCLoader run side by side. The launcher's **Mods** page installs MSCLoader
 from its official GitHub (its own installer refuses a game folder that already contains a `version.dll`), turns it on
@@ -307,12 +298,12 @@ Both must be reachable: the lobby shows *UDP blocked* for a guest whose UDP test
 
 ## Known issues
 
-- **Linux / Steam Deck support is not tested** on a real Linux yet.
+- **Linux / Steam Deck support is experimental** — runs through Proton but not tested on native Linux.
 - Items held in the hand are carried at their real place, not glued to the avatar's hand.
 - Most third-party MSCLoader mods are not synced; the launcher's Guide (*Mod support and known incompatibilities*) lists
   the ones that are and the ones to avoid.
 - Your feedback from real games is what drives the next versions: send the zip from the logs page, on Discord
-  (**Discord** button in the launcher, #bug-reports) or in a GitHub issue.
+  (**Discord** link in the launcher's *Guide* page, #bug-reports) or in a GitHub issue.
 
 ## How it works
 
