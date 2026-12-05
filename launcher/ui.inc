@@ -884,50 +884,50 @@ static void DrawHome(Graphics &g)
     float colW = 340;
     RectF left(g_pageR.X, g_pageR.Y, colW, g_pageR.Height);
     Glass(left);
-    Title(g, T(L"Ton personnage", L"Your character"), RectF(left.X + SPACE_MD, left.Y + SPACE_SM, 200, 24), 16, kInk);
+    Title(g, T(L"Ton personnage", L"Your character"), RectF(left.X + SPACE_4, left.Y + SPACE_2, 200, 24), TEXT_XL, kInk);
     {
         bool hot = g_uiHot == UI_HOME_LOOK;
-        Text(g, T(L"Modifier", L"Edit"), RectF(left.X + left.Width - 120, left.Y + SPACE_SM, 100, 20), 13, hot ? FontStyleBold | FontStyleUnderline : FontStyleBold, kAcc, StringAlignmentFar);
-        HotZone(RectF(left.X + left.Width - 100, left.Y + SPACE_SM, 84, 28), UI_HOME_LOOK);
+        Text(g, T(L"Modifier", L"Edit"), RectF(left.X + left.Width - 120, left.Y + SPACE_2, 100, 20), TEXT_BASE, hot ? FontStyleBold | FontStyleUnderline : FontStyleBold, kAcc, StringAlignmentFar);
+        HotZone(RectF(left.X + left.Width - 100, left.Y + SPACE_2, 84, 28), UI_HOME_LOOK);
     }
-    RectF stage(left.X + SPACE_MD, left.Y + 44, colW - SPACE_LG, 430);
+    RectF stage(left.X + SPACE_4, left.Y + 44, colW - SPACE_6, 430);
     DrawHomeLook(g, stage);
     HotZone(stage, UI_HOME_LOOK);
-    SmallLabel(g, T(L"PSEUDO", L"NICKNAME"), RectF(left.X + SPACE_MD, left.Y + 486, 200, 18), kGrey);
-    g_fields[0].r = RectF(left.X + SPACE_MD, left.Y + 508, colW - SPACE_LG, 48);
+    SmallLabel(g, T(L"PSEUDO", L"NICKNAME"), RectF(left.X + SPACE_4, left.Y + 486, 200, 18), kGrey);
+    g_fields[0].r = RectF(left.X + SPACE_4, left.Y + 508, colW - SPACE_6, INPUT_H_LG);
     DrawField(g, 0, L"");
     {   // tenue, voiture
-        float btnW = (colW - SPACE_LG - SPACE_SM) / 2;
-        RectF a(left.X + SPACE_MD, left.Y + 572, btnW, 44), b(left.X + SPACE_MD + btnW + SPACE_SM, left.Y + 572, btnW, 44);
+        float btnW = (colW - SPACE_6 - SPACE_2) / 2;
+        RectF a(left.X + SPACE_4, left.Y + 572, btnW, BTN_H_LG), b(left.X + SPACE_4 + btnW + SPACE_2, left.Y + 572, btnW, BTN_H_LG);
         UiButton(g, a, T(L"Tenue", L"Outfit"), UI_HOME_LOOK + 100, false, IC_SHIRT);
         UiButton(g, b, T(L"Voiture", L"Car"), UI_HOME_CAR, false, IC_CAR);
         RectF d(b.X + b.Width - 26, b.Y + 15, 14, 14);
         if (g_carColor >= 0) { SolidBrush cb(CarRgb(g_carColor)); g.FillEllipse(&cb, d); } else DrawCarWheel(g, d);
     }
     // --- a droite : par ou jouer, heberger / rejoindre, solo, nouveautes
-    float rx = g_pageR.X + colW + SPACE_MD, rw = g_pageR.Width - colW - SPACE_MD;
+    float rx = g_pageR.X + colW + SPACE_4, rw = g_pageR.Width - colW - SPACE_4;
     int lobby = g_lobby;
     RectF net(rx, g_pageR.Y, rw, 188);
     Glass(net);
-    Title(g, T(L"Par où jouer", L"How to connect"), RectF(net.X + SPACE_MD, net.Y + SPACE_SM, 300, 24), 17, kInk);
-    Text(g, T(L"Tes amis doivent choisir le même", L"Your friends must pick the same"), RectF(net.X + 300, net.Y + SPACE_SM, net.Width - 320, 24), 12.5f, FontStyleRegular, kGrey, StringAlignmentFar);
+    Title(g, T(L"Par où jouer", L"How to connect"), RectF(net.X + SPACE_4, net.Y + SPACE_2, 300, 24), TEXT_XL, kInk);
+    Text(g, T(L"Tes amis doivent choisir le même", L"Your friends must pick the same"), RectF(net.X + 300, net.Y + SPACE_2, net.Width - 320, 24), TEXT_SM, FontStyleRegular, kGrey, StringAlignmentFar);
     for (int id : { B_NETSTEAM, B_NETIP }) {
         Button &b = g_btn[id];
         bool steam = id == B_NETSTEAM, on = steam == g_steamNet;
-        float btnX = net.X + SPACE_MD + (steam ? 0 : (net.Width - SPACE_LG) / 2 + SPACE_SM);
-        float btnW = (net.Width - SPACE_LG - SPACE_SM) / 2;
+        float btnX = net.X + SPACE_4 + (steam ? 0 : (net.Width - SPACE_6) / 2 + SPACE_2);
+        float btnW = (net.Width - SPACE_6 - SPACE_2) / 2;
         b.r = RectF(btnX, net.Y + 50, btnW, 64);
-        GraphicsPath p; RoundRect(p, b.r, RADIUS_MD);
+        GraphicsPath p; RoundRect(p, b.r, RADIUS_4);
         SolidBrush fb(on ? WithA(kAcc, 0.16f) : Mix(TH(card), TH(cardSel), b.hover)); g.FillPath(&fb, &p);
         Pen pen(on ? kAcc : TH(choiceBorder), on ? 1.6f : 1.0f); g.DrawPath(&pen, &p);
-        Icon(g, steam ? IC_STEAM : IC_WIFI, b.r.X + 28, b.r.Y + 32, 24, on ? kAcc : kInk, 1.8f);
-        Text(g, steam ? L"STEAM" : L"IP / VPN", RectF(b.r.X + 54, b.r.Y + 11, 160, 22), 15, FontStyleBold, kInk, StringAlignmentNear);
+        Icon(g, steam ? IC_STEAM : IC_WIFI, b.r.X + 28, b.r.Y + 32, ICON_XL, on ? kAcc : kInk, 1.8f);
+        Text(g, steam ? L"STEAM" : L"IP / VPN", RectF(b.r.X + 54, b.r.Y + 11, 160, 22), TEXT_MD, FontStyleBold, kInk, StringAlignmentNear);
         bool w7 = steam && IsWin7();
-        if (steam && !w7) { Graphics &mg = MeasureG(); float sw = MeasureW(mg, L"STEAM", 15, FontStyleBold); Text(g, T(L"conseillé", L"recommended"), RectF(b.r.X + 58 + sw, b.r.Y + 13, 120, 20), 11.5f, FontStyleBold, kOk, StringAlignmentNear); }
+        if (steam && !w7) { Graphics &mg = MeasureG(); float sw = MeasureW(mg, L"STEAM", 15, FontStyleBold); Text(g, T(L"conseillé", L"recommended"), RectF(b.r.X + 58 + sw, b.r.Y + 13, 120, 20), TEXT_XS, FontStyleBold, kOk, StringAlignmentNear); }
         Text(g, w7 ? T(L"Windows 7 : prends IP / VPN", L"Windows 7: use IP / VPN") : steam ? T(L"Invitations, sans port ni pare-feu", L"Invites, no port or firewall") : T(L"Réseau local, Radmin, Hamachi…", L"LAN, Radmin, Hamachi…"),
-             RectF(b.r.X + 54, b.r.Y + 33, b.r.Width - 60, 20), 12.5f, w7 ? FontStyleBold : FontStyleRegular, w7 ? kWarn : kGrey, StringAlignmentNear);
+             RectF(b.r.X + 54, b.r.Y + 33, b.r.Width - 60, 20), TEXT_BASE, w7 ? FontStyleBold : FontStyleRegular, w7 ? kWarn : kGrey, StringAlignmentNear);
     }
-    RectF row(net.X + SPACE_MD, net.Y + 126, net.Width - SPACE_LG, 44);
+    RectF row(net.X + SPACE_4, net.Y + 126, net.Width - SPACE_6, INPUT_H_MD);
     if (!g_steamNet) {
         SmallLabel(g, T(L"ADRESSE DE L'HÔTE", L"HOST ADDRESS"), RectF(row.X, row.Y, 130, row.Height), kGrey);
         g_fields[1].r = RectF(row.X + 134, row.Y, row.Width - 134 - 150, row.Height);
@@ -938,24 +938,24 @@ static void DrawHome(Graphics &g)
     } else if (IsWin7()) {
         g_fields[1].r = g_fields[2].r = RectF(0, 0, 0, 0);
         bool hot = g_uiHot == UI_HOME_WIN7GUIDE;
-        GraphicsPath p; RoundRect(p, row, RADIUS_SM);
+        GraphicsPath p; RoundRect(p, row, RADIUS_3);
         SolidBrush fb(WithA(kWarn, hot ? 0.20f : 0.12f)); g.FillPath(&fb, &p);
         Pen pen(WithA(kWarn, 0.6f), 1.0f); g.DrawPath(&pen, &p);
-        Para(g, std::wstring(Win7SteamText()) + L" · " + T(L"Méthode optionnelle, à tes risques : Guide ›", L"Optional method, at your own risk: Guide ›"), RectF(row.X + SPACE_MD, row.Y + 4, row.Width - SPACE_LG, row.Height - 6), 12, kWarn);
+        Para(g, std::wstring(Win7SteamText()) + L" · " + T(L"Méthode optionnelle, à tes risques : Guide ›", L"Optional method, at your own risk: Guide ›"), RectF(row.X + SPACE_4, row.Y + 4, row.Width - SPACE_6, row.Height - 6), TEXT_BASE, kWarn);
         HotZone(row, UI_HOME_WIN7GUIDE);
     } else {
         g_fields[1].r = g_fields[2].r = RectF(0, 0, 0, 0);
         bool hot = g_uiHot == UI_HOME_STEAMOPT;
-        GraphicsPath p; RoundRect(p, row, RADIUS_SM);
+        GraphicsPath p; RoundRect(p, row, RADIUS_3);
         SolidBrush fb(WithA(kAcc, hot ? 0.18f : 0.10f)); g.FillPath(&fb, &p);
         Pen pen(WithA(kAcc, hot ? 0.9f : 0.5f), 1.0f); g.DrawPath(&pen, &p);
-        Text(g, T(L"Option de lancement Steam", L"Steam launch option"), RectF(row.X + SPACE_MD, row.Y + 3, row.Width - 120, 20), 13, FontStyleBold, kInk, StringAlignmentNear);
-        Text(g, T(L"Pour qu'une invitation acceptée ouvre MWCoop (et pas le jeu seul)", L"So that an accepted invite opens MWCoop (not the bare game)"), RectF(row.X + SPACE_MD, row.Y + 22, row.Width - 120, 18), 11.5f, FontStyleRegular, kGrey, StringAlignmentNear);
-        Pill(g, RectF(row.X + row.Width - 86, row.Y + 10, 74, 24), kAcc, T(L"GUIDE", L"GUIDE"), kOnAcc, 11.5f);
+        Text(g, T(L"Option de lancement Steam", L"Steam launch option"), RectF(row.X + SPACE_4, row.Y + 3, row.Width - 120, 20), TEXT_MD, FontStyleBold, kInk, StringAlignmentNear);
+        Text(g, T(L"Pour qu'une invitation acceptée ouvre MWCoop (et pas le jeu seul)", L"So that an accepted invite opens MWCoop (not the bare game)"), RectF(row.X + SPACE_4, row.Y + 22, row.Width - 120, 18), TEXT_XS, FontStyleRegular, kGrey, StringAlignmentNear);
+        Pill(g, RectF(row.X + row.Width - 86, row.Y + 10, 74, 24), kAcc, T(L"GUIDE", L"GUIDE"), kOnAcc, TEXT_XS);
         HotZone(row, UI_HOME_STEAMOPT);
     }
     // heberger / rejoindre (ou : retour au salon)
-    float ty = net.Y + net.Height + SPACE_MD, th = 196;
+    float ty = net.Y + net.Height + SPACE_4, th = 196;
     if (lobby != LB_NONE) {
         RectF t(rx, ty, rw, th);
         bool hot = g_uiHot == UI_HOME_LOBBY;
@@ -971,11 +971,11 @@ static void DrawHome(Graphics &g)
         for (int id : { B_HOST, B_JOIN }) {
             Button &b = g_btn[id];
             bool host = id == B_HOST;
-            b.r = RectF(rx + (host ? 0 : (rw - 16) / 2 + 16), ty, (rw - 16) / 2, th);
+            b.r = RectF(rx + (host ? 0 : (rw - SPACE_1) / 2 + SPACE_1), ty, (rw - SPACE_1) / 2, th);
             RectF r = b.r;
             float a = b.enabled ? 1.0f : 0.4f;
             if (g_pressed == id && g_hot == id) r.Offset(0, 1);
-            GraphicsPath p; RoundRect(p, r, 22);
+            GraphicsPath p; RoundRect(p, r, RADIUS_5);
             if (host) {
                 SolidBrush fb(WithA(kAcc, a)); g.FillPath(&fb, &p);
                 if (b.hover > 0.01f) { SolidBrush hb(Color((BYTE)(55 * b.hover), 255, 255, 255)); g.FillPath(&hb, &p); }
@@ -985,11 +985,11 @@ static void DrawHome(Graphics &g)
             }
             Color ink = host ? WithA(kOnAcc, a) : WithA(kInk, a), acc = host ? WithA(kOnAcc, a) : WithA(kAcc, a);
             RectF ib(r.X + 22, r.Y + 20, 44, 44);
-            GraphicsPath ip; RoundRect(ip, ib, 14);
+            GraphicsPath ip; RoundRect(ip, ib, RADIUS_3);
             SolidBrush ibb(host ? Color(26, 6, 19, 37) : TH(cardSel)); g.FillPath(&ibb, &ip);
-            Icon(g, host ? IC_HOMEPLUS : IC_LOGIN, ib.X + 22, ib.Y + 22, 22, acc, 2.0f);
+            Icon(g, host ? IC_HOMEPLUS : IC_LOGIN, ib.X + 22, ib.Y + 22, ICON_LG, acc, 2.0f);
             const wchar_t *lab = host ? T(L"HÉBERGER", L"HOST") : g_lateSync ? (g_sync == SY_ASK ? T(L"ACCEPTER L'ENVOI", L"ACCEPT THE FILES") : T(L"MODS DE L'HÔTE…", L"HOST'S MODS…")) : g_joinFallback ? T(L"REJOINDRE EN JEU", L"JOIN IN GAME") : T(L"REJOINDRE", L"JOIN");
-            Title(g, lab, RectF(r.X + 22, r.Y + 74, r.Width - 44, 34), 25, acc);
+            Title(g, lab, RectF(r.X + 22, r.Y + 74, r.Width - 44, 34), TEXT_2XL, acc);
             std::wstring d;
             if (host) d = g_steamNet ? T(L"Ouvre un salon Steam pour tes amis ; chacun se met prêt, puis tu lances.", L"Opens a Steam lobby for your friends; everyone gets ready, then you start.")
                                      : T(L"Ouvre un salon : tes amis le rejoignent, chacun se met prêt, puis tu lances.", L"Opens a lobby: your friends join, everyone gets ready, then you start.");
@@ -1005,48 +1005,48 @@ static void DrawHome(Graphics &g)
             else if (g_steamNet && g_sInvite) d = g_sInviteName + T(L" t'invite : clique pour entrer dans son salon.", L" invites you: click to enter their lobby.");
             else d = g_steamNet ? T(L"Ton invitation Steam, sinon le salon MWCoop d'un ami.", L"Your Steam invite, or else a friend's MWCoop lobby.")
                                 : T(L"Le salon de l'adresse saisie au-dessus.", L"The lobby at the address entered above.");
-            Para(g, d, RectF(r.X + 22, r.Y + 112, r.Width - 44, 44), 13, host ? WithA(kOnAcc, 0.78f * a) : WithA(kGrey, a));
+            Para(g, d, RectF(r.X + 22, r.Y + 112, r.Width - 44, 44), TEXT_BASE, host ? WithA(kOnAcc, 0.78f * a) : WithA(kGrey, a));
             wchar_t upto[48];   // (joueurs au plus : choix du salon, [Lanceur] SalonMax)
             swprintf_s(upto, T(L"Jusqu'à %d joueurs", L"Up to %d players"), max(2, min(kLobbyMaxAbs, (int)GetPrivateProfileIntW(L"Lanceur", L"SalonMax", 8, g_iniLauncher.c_str()))));
-            Text(g, host ? std::wstring(upto) + L" \u00B7 " + SaveCurrentName() : std::wstring(T(L"Salon d'un ami", L"A friend's lobby")), RectF(r.X + 22, r.Y + r.Height - 40, r.Width - 80, 24), 12.5f, FontStyleBold, host ? WithA(kOnAcc, a) : WithA(kInk, 0.8f * a), StringAlignmentNear);
-            Icon(g, IC_CHEVR, r.X + r.Width - 34, r.Y + r.Height - 28, 20, acc, 2.4f);
+            Text(g, host ? std::wstring(upto) + L" \u00B7 " + SaveCurrentName() : std::wstring(T(L"Salon d'un ami", L"A friend's lobby")), RectF(r.X + 22, r.Y + r.Height - 40, r.Width - 80, 24), TEXT_SM, FontStyleBold, host ? WithA(kOnAcc, a) : WithA(kInk, 0.8f * a), StringAlignmentNear);
+            Icon(g, IC_CHEVR, r.X + r.Width - 34, r.Y + r.Height - 28, ICON_MD, acc, 2.4f);
             if (!host && g_steamNet && g_sInvite) { SolidBrush dot(kOk); g.FillEllipse(&dot, r.X + r.Width - 34, r.Y + 22, 12.0f, 12.0f); }
         }
     }
     // SOLO (le jeu sans le mod) et SOLO COOP (seul, avec le mod, sur la sauvegarde choisie) : cote a cote (JD, 06/11)
     {
-        float bw = (rw - SPACE_SM) / 2;
+        float bw = (rw - SPACE_2) / 2;
         struct { int id; float x; const wchar_t *t, *s; } k[2] = {
             { B_SOLO, rx, T(L"SOLO", L"SOLO"), T(L"Sans le mod", L"Without the mod") },
-            { B_SOLOCOOP, rx + bw + SPACE_SM, T(L"SOLO COOP", L"SOLO COOP"), T(L"Seul, avec le mod", L"Alone, with the mod") } };
+            { B_SOLOCOOP, rx + bw + SPACE_2, T(L"SOLO COOP", L"SOLO COOP"), T(L"Seul, avec le mod", L"Alone, with the mod") } };
         for (auto &e : k) {
             Button &b = g_btn[e.id];
-            b.r = RectF(e.x, ty + th + SPACE_MD, bw, 60);
+            b.r = RectF(e.x, ty + th + SPACE_4, bw, 60);
             b.visible = lobby == LB_NONE && !g_goWait;
             if (!b.visible) continue;
             float a = b.enabled ? 1.0f : 0.4f;
-            GraphicsPath p; RoundRect(p, b.r, RADIUS_MD);
+            GraphicsPath p; RoundRect(p, b.r, RADIUS_4);
             SolidBrush fb(Mix(TH(card), TH(cardSel), b.hover)); g.FillPath(&fb, &p);
             Pen pen(TH(choiceBorder), 1.0f); g.DrawPath(&pen, &p);
-            Icon(g, IC_PLAY, b.r.X + 26, b.r.Y + 30, 20, WithA(kInk, a), 2.0f);
-            Text(g, e.t, RectF(b.r.X + 46, b.r.Y + 9, bw - 54, 24), 14.5f, FontStyleBold, WithA(kInk, a), StringAlignmentNear);
-            Text(g, e.s, RectF(b.r.X + 46, b.r.Y + 31, bw - 54, 20), 12, FontStyleRegular, WithA(kGrey, a), StringAlignmentNear);
+            Icon(g, IC_PLAY, b.r.X + 26, b.r.Y + 30, ICON_MD, WithA(kInk, a), 2.0f);
+            Text(g, e.t, RectF(b.r.X + 46, b.r.Y + 9, bw - 54, 24), TEXT_MD, FontStyleBold, WithA(kInk, a), StringAlignmentNear);
+            Text(g, e.s, RectF(b.r.X + 46, b.r.Y + 31, bw - 54, 20), TEXT_BASE, FontStyleRegular, WithA(kGrey, a), StringAlignmentNear);
         }
     }
     // nouveautes
-    RectF nc(rx, ty + th + SPACE_LG, rw, g_pageR.Y + g_pageR.Height - (ty + th + SPACE_LG));
+    RectF nc(rx, ty + th + SPACE_6, rw, g_pageR.Y + g_pageR.Height - (ty + th + SPACE_6));
     Glass(nc);
     std::vector<Note> notes;
     EnterCriticalSection(&g_cs);
     notes = g_notes;
     LeaveCriticalSection(&g_cs);
-    Title(g, T(L"Nouveautés", L"What's new"), RectF(nc.X + SPACE_MD, nc.Y + SPACE_SM, 400, 24), 16, kInk);
+    Title(g, T(L"Nouveautés", L"What's new"), RectF(nc.X + SPACE_4, nc.Y + SPACE_2, 400, 24), TEXT_XL, kInk);
     {
         bool hot = g_uiHot == UI_HOME_NOTES;
-        Text(g, T(L"Tout voir", L"See all"), RectF(nc.X + nc.Width - 120, nc.Y + SPACE_SM, 100, 24), 13, hot ? FontStyleBold | FontStyleUnderline : FontStyleBold, kAcc, StringAlignmentFar);
-        HotZone(RectF(nc.X + nc.Width - 110, nc.Y + SPACE_SM, 96, 30), UI_HOME_NOTES);
+        Text(g, T(L"Tout voir", L"See all"), RectF(nc.X + nc.Width - 120, nc.Y + SPACE_2, 100, 24), TEXT_BASE, hot ? FontStyleBold | FontStyleUnderline : FontStyleBold, kAcc, StringAlignmentFar);
+        HotZone(RectF(nc.X + nc.Width - 110, nc.Y + SPACE_2, 96, 30), UI_HOME_NOTES);
     }
-    if (notes.empty()) Text(g, !g_notesDone ? T(L"Chargement…", L"Loading…") : T(L"Notes indisponibles (hors ligne).", L"Notes unavailable (offline)."), RectF(nc.X + SPACE_MD, nc.Y + 50, nc.Width - SPACE_LG, 24), 13, FontStyleRegular, kGrey, StringAlignmentNear);
+    if (notes.empty()) Text(g, !g_notesDone ? T(L"Chargement…", L"Loading…") : T(L"Notes indisponibles (hors ligne).", L"Notes unavailable (offline)."), RectF(nc.X + SPACE_4, nc.Y + 50, nc.Width - SPACE_6, 24), TEXT_BASE, FontStyleRegular, kGrey, StringAlignmentNear);
     else {   // les 2 dernieres versions (maquette) : pastille (rose si plus recente que la mienne), premiere ligne, deuxieme en gris
         float y = nc.Y + 46, rowH = (nc.Height - 54) / 2;
         for (size_t i = 0; i < notes.size() && i < 2; i++) {

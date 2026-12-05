@@ -1878,12 +1878,12 @@ static void DrawSettingsPage(Graphics &g)
         float w = MeasureW(MeasureG(), l, 13, FontStyleBold) + 30;
         RectF r(x, 92, w, 36);
         bool on = g_setSearch.empty() && t == g_setTab, hot = g_uiHot == UI_SET_TAB + t;
-        GraphicsPath p; RoundRect(p, r, RADIUS_MD);
+        GraphicsPath p; RoundRect(p, r, RADIUS_4);
         SolidBrush b(on ? kAcc : hot ? TH(btn2Hot) : TH(btn2)); g.FillPath(&b, &p);
         if (!on) { Pen pen(TH(fieldBorder), 1.0f); g.DrawPath(&pen, &p); }
         Text(g, l, r, 13, FontStyleBold, on ? kOnAcc : kInk);
         HotZone(r, UI_SET_TAB + t);
-        x += w + SPACE_SM;
+        x += w + SPACE_2;
     }
     RectF a = kSetArea;
     g_setTop = a.Y; g_setBottom = a.Y + a.Height;
@@ -1893,8 +1893,8 @@ static void DrawSettingsPage(Graphics &g)
     float bottom;
     if (!g_setSearch.empty()) bottom = SetDrawSearch(g, a, sc);
     else {
-        float lw = g_setTab == SET_THEME ? 612.0f : (a.Width - SPACE_SM) / 2;
-        float cx[2] = { a.X, a.X + lw + SPACE_SM }, cw[2] = { lw, a.Width - SPACE_SM - lw }, cy[2] = { a.Y - sc, a.Y - sc };
+        float lw = g_setTab == SET_THEME ? 612.0f : (a.Width - SPACE_2) / 2;
+        float cx[2] = { a.X, a.X + lw + SPACE_2 }, cw[2] = { lw, a.Width - SPACE_2 - lw }, cy[2] = { a.Y - sc, a.Y - sc };
         for (int ci = 0; ci < kSetCardN; ci++) {
             const SetCard &c = kSetCards[ci];
             if (c.tab != g_setTab) continue;
@@ -1902,9 +1902,9 @@ static void DrawSettingsPage(Graphics &g)
             for (int i = 0; i < kSetItemN && !any; i++) any = kSetItems[i].card == ci && kSetItems[i].kind != SI_SEC && kSetItems[i].kind != SI_BREAK && SetItemOn(kSetItems[i]);
             if (!any) continue;
             int col = !kRtShown && ci == kRtCard - 1 ? 1 : c.col;   // (ray tracing cache : Ombres prend sa colonne)
-            cy[col] += SetDrawCard(g, ci, cx[col], cy[col], cw[col]) + SPACE_SM;
+            cy[col] += SetDrawCard(g, ci, cx[col], cy[col], cw[col]) + SPACE_2;
         }
-        bottom = max(cy[0], cy[1]) - SPACE_SM;
+        bottom = max(cy[0], cy[1]) - SPACE_2;
     }
     g.Restore(st);
     g_setContentH = bottom + sc - a.Y;
@@ -1930,7 +1930,7 @@ static std::wstring SetHeaderSub()
 static void DrawSetSearchBox(Graphics &g, float &right)
 {
     RectF r(right - 250, 22, 250, 44);
-    GraphicsPath p; RoundRect(p, r, RADIUS_SM);
+    GraphicsPath p; RoundRect(p, r, RADIUS_3);
     SolidBrush fill(TH(field)); g.FillPath(&fill, &p);
     Pen pen(g_setFocus ? kAcc : TH(fieldBorder), g_setFocus ? 2.0f : 1.2f); g.DrawPath(&pen, &p);
     Pen lp(kGrey, 2.0f);

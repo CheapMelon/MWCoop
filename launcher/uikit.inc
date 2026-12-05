@@ -18,8 +18,28 @@ static RectF g_pageR = kMain;
 static float g_pageW = 1000;   // largeur de la colonne de page en unites de la carte (x 264 + ...)
 
 // Consistent spacing system (8px base grid)
-static const float SPACE_XS = 4, SPACE_SM = 8, SPACE_MD = 16, SPACE_LG = 24, SPACE_XL = 32;
-static const float RADIUS_SM = 12, RADIUS_MD = 16, RADIUS_LG = 22;
+static const float SPACE_0 = 0, SPACE_1 = 4, SPACE_2 = 8, SPACE_3 = 12, SPACE_4 = 16, SPACE_5 = 20, SPACE_6 = 24, SPACE_8 = 32, SPACE_10 = 40, SPACE_12 = 48, SPACE_16 = 64;
+
+// Consistent corner radius
+static const float RADIUS_1 = 4, RADIUS_2 = 8, RADIUS_3 = 12, RADIUS_4 = 16, RADIUS_5 = 20, RADIUS_6 = 24, RADIUS_FULL = 9999;
+
+// Consistent elevation/shadow levels
+static const float ELEV_0 = 0, ELEV_1 = 2, ELEV_2 = 4, ELEV_3 = 8, ELEV_4 = 12, ELEV_5 = 16;
+
+// Consistent typography scale
+static const float TEXT_XS = 10, TEXT_SM = 11, TEXT_BASE = 12, TEXT_MD = 13, TEXT_LG = 14, TEXT_XL = 16, TEXT_2XL = 20, TEXT_3XL = 24, TEXT_4XL = 30;
+
+// Consistent component sizes
+static const float BTN_H_SM = 28, BTN_H_MD = 36, BTN_H_LG = 44, BTN_H_XL = 52;
+static const float INPUT_H_SM = 32, INPUT_H_MD = 40, INPUT_H_LG = 48;
+static const float ICON_SM = 14, ICON_MD = 18, ICON_LG = 22, ICON_XL = 28;
+
+// Animation durations (ms)
+static const int ANIM_FAST = 140, ANIM_NORMAL = 220, ANIM_SLOW = 280;
+
+// Z-index layers
+static const int Z_NAV = 100, Z_CARD = 200, Z_DROPDOWN = 300, Z_MODAL = 400, Z_TOAST = 500, Z_TOOLTIP = 600;
+
 static const RectF kSetSteamRow(792, 450, 452, 48), kSetCompatRow(792, 504, 452, 48);
 static const RectF kSetKeysRow(792, 704, 452, 34);   // Reglages > Chez un ami : touches en jeu (tchat, porte-monnaie, vocal)   // Reglages > Jeu : demarrer le jeu, modes de compatibilite
 static const RectF kLogsDebugRow(288, 172, 952, 48);   // JOURNAUX : mode debogage (ui.inc, bulle du guide)
