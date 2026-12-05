@@ -257,12 +257,12 @@ build.cmd
 
 ## Credits
 
-- **Parricidium** — Original author and creator of the MWCoop mod, VCCoop, SACoop, JACoop, and the entire co-op framework, launcher, synchronization, and mod architecture.
-- Drone model: "Drone" by Kira ([sketchfab.com/GalaninaKira](https://sketchfab.com/GalaninaKira)), licensed [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), simplified for the game.
-- Sleeping bag models: WillBarrow ([sketchfab.com/WillBarrow](https://sketchfab.com/WillBarrow)).
-- Outfit packs: Dom (155 outfits).
-- Museum pictures and 3D models: public domain or Creative Commons, credited in the launcher (*Credits*).
+- $\color{red}{\text{Pa}}\color{orange}{\text{rr}}\color{gold}{\text{ic}}\color{green}{\text{id}}\color{cyan}{\text{iu}}\color{blue}{\text{m:}}$ Original author and creator of the MWCoop mod, VCCoop, SACoop, JACoop, and the entire co-op framework, launcher, synchronization, and mod architecture.
+- **Kira**: Drone ([sketchfab.com/GalaninaKira](https://sketchfab.com/GalaninaKira)), licensed [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), simplified for the game.
+- **WillBarrow**: Sleeping bag model ([sketchfab.com/WillBarrow](https://sketchfab.com/WillBarrow)).
+- **Dom**: Outfit pack (155 outfits).
+- **Museum pictures and 3D models**: Public domain or Creative Commons, credited in the launcher (*Credits*).
 
 ## Disclosure
 
-Developed with AI assistance (Claude & NVIDIA Nemotron), directed and tested by a human maintainer. My Winter Car belongs to Amistech Games; this project is not affiliated with them.
+Developed with AI assistance (Claude & NVIDIA Nemotron), directed and tested by a human. My Winter Car belongs to Amistech Games; this project is not affiliated with them.
