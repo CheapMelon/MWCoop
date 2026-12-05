@@ -1999,10 +1999,10 @@ static void UpdateTick()
 
 // ---------------------------------------------------------------- boutons
 // Pages (lanceur 2026, barre de navigation a gauche : ui.inc). TAB_COOP : les reglages ; TAB_SKIN : la tenue.
-enum { TAB_HOME, TAB_LOBBY, TAB_SKIN, TAB_CAR, TAB_CONTENT, TAB_MODS, TAB_NOTES, TAB_LOGS, TAB_COOP, TAB_API, TAB_GFX, TAB_CREDITS, TAB_WIKI, TAB_VHS, TAB_ALBUM, TAB_SAVES, TAB_TOOLS, TAB_BUG, TAB_ADDONS, TAB_SYNC, TAB_CARNET, TAB_COUNT };   // (TAB_ADDONS : raccourci de la barre vers l'onglet Addons de la page Voiture, jamais g_tab ; TAB_SYNC : raccourci vers l'article « Ce qui est synchronise » du Guide, jamais g_tab ; TAB_BUG : Signaler un bug dans le lanceur (natif), hors de la barre)
+enum { TAB_HOME, TAB_LOBBY, TAB_SKIN, TAB_CAR, TAB_CONTENT, TAB_MODS, TAB_NOTES, TAB_LOGS, TAB_COOP, TAB_API, TAB_GFX, TAB_CREDITS, TAB_WIKI, TAB_VHS, TAB_ALBUM, TAB_SAVES, TAB_TOOLS, TAB_BUG, TAB_CARNET, TAB_COUNT };
 static int g_tab = TAB_HOME;
 
-enum { B_HOST, B_JOIN, B_SOLO, B_EXE, B_BUY, B_THEME, B_CLOSE, B_MIN, B_LOGS, B_COLOR, B_LOGDIR, B_LOGZIP, B_GITHUB, B_KOFI, B_NETIP, B_NETSTEAM, B_UPDATE, B_LANG, B_DISCORD, B_UPDLANCEUR, B_BUG, B_MAX, B_SOLOCOOP, B_COUNT };   // (B_MAX : Agrandir, nouvelle interface seulement -- fenetre.inc)   // (Journaux, API et Credits : raccourcis de page de l'en-tete, ui.inc HeadPage)
+enum { B_HOST, B_JOIN, B_SOLO, B_EXE, B_BUY, B_THEME, B_CLOSE, B_MIN, B_LOGS, B_COLOR, B_LOGDIR, B_LOGZIP, B_NETIP, B_NETSTEAM, B_UPDATE, B_LANG, B_UPDLANCEUR, B_BUG, B_MAX, B_SOLOCOOP, B_COUNT };   // (B_MAX : Agrandir, nouvelle interface seulement -- fenetre.inc)   // (Journaux, API et Credits : raccourcis de page de l'en-tete, ui.inc HeadPage)
 // Reseau de la partie : IP (adresse:port, salon TCP du lanceur, UDP en jeu) ou Steam (salon et invitations Steam en
 // jeu, pair-a-pair par les relais de Valve : ni port ni pare-feu). Garde dans [Lanceur] Reseau, passe au mod par
 // lancement.ini (Reseau=).
@@ -2031,9 +2031,6 @@ static void Layout()
     g_fields[1].maxLen = 63; g_fields[1].address = true;
     g_fields[2].maxLen = 6; g_fields[2].code = true;   // code de session : 6 lettres / chiffres, en majuscules
     // (les autres boutons sont places par leur page en se dessinant : ui.inc)
-    g_btn[B_DISCORD].r = RectF(28, 726, 104, 44);   // Discord (nom et logo), GitHub et Ko-fi (icones)
-    g_btn[B_GITHUB].r = RectF(136, 726, 48, 44);
-    g_btn[B_KOFI].r = RectF(188, 726, 48, 44);
 }
 
 static void UpdateButtons()
@@ -2047,7 +2044,7 @@ static void UpdateButtons()
     g_btn[B_SOLO].enabled = g_btn[B_SOLOCOOP].enabled = can;
     g_btn[B_EXE].enabled = menu && !busy;
     g_btn[B_CLOSE].enabled = g_btn[B_MIN].enabled = g_btn[B_BUY].enabled = g_btn[B_THEME].enabled = g_btn[B_LANG].enabled = true;
-    g_btn[B_GITHUB].enabled = g_btn[B_KOFI].enabled = g_btn[B_DISCORD].enabled = g_btn[B_BUG].enabled = g_btn[B_MAX].enabled = true;
+    g_btn[B_BUG].enabled = g_btn[B_MAX].enabled = true;
     g_btn[B_BUY].visible = false;
     g_btn[B_LOGS].visible = false;
     bool home = g_tab == TAB_HOME;
@@ -7114,9 +7111,6 @@ static void OnButton(int id)
         break;
     case B_LANG: SetLang(g_fr ? L"en" : g_ru ? L"ar" : g_ar ? L"fr" : L"ru"); break;   // FR -> EN -> RU -> AR -> FR
     case B_BUY: ShellOpen(StoreUrl().c_str()); break;
-    case B_GITHUB: ShellOpen(L"https://github.com/Parricidium/MWCoop"); break;
-    case B_KOFI: ShellOpen(L"https://ko-fi.com/parricidium"); break;
-    case B_DISCORD: ShellOpen(kDiscordUrl); break;
     case B_UPDATE: StartUpdate(true); break;
     case B_UPDLANCEUR: StartLauncherUpdate(); break;
     case B_COLOR: CarPickColor(); break;

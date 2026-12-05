@@ -283,7 +283,6 @@ static void ShellDrawRail(Graphics &g)
         if (row.page == TAB_LOBBY && g_lobby != LB_NONE) { EnterCriticalSection(&g_lcs); int n = (int)g_peers.size(); LeaveCriticalSection(&g_lcs); wchar_t b[16]; swprintf_s(b, L"%d/%d", n, g_lobbyMax); chip(b, SC_OK); }
         else if (row.page == TAB_CAR && !collapsed) { RectF d(rx - 14, row.r.Y + (row.r.Height - 14) / 2, 14, 14); if (g_carColor >= 0) { SolidBrush cb(CarRgb(g_carColor)); g.FillEllipse(&cb, d); } else DrawCarWheel(g, d); Pen e(g_soft.line, 1.2f); g.DrawEllipse(&e, d); }
         else if (row.page == TAB_MODS && en) { int n = MscModCount(); if (n > 0) chip(std::to_wstring(n), SC_ACC); }
-        else if (row.page == TAB_ADDONS && en && !on) { bool nw, up; AddonsBadges(nw, up); nw = nw || KuplaNew(); if (up) chip(L"UPDATE", SC_WARN); if (nw) chip(L"NEW", SC_ACC); }
         else if (row.page == TAB_NOTES && NotesUnseen() && !on) chip(T(L"NOUV.", L"NEW"), SC_ACC);
         RectF hz; if (en && RectF::Intersect(hz, row.r, view) && hz.Height > 0) HotZone(hz, UI_NAV + row.page);
         if (hot && collapsed) { hotPage = row.page; hotR = row.r; }
@@ -296,18 +295,6 @@ static void ShellDrawRail(Graphics &g)
     if (hotPage >= 0) {   // repliee : le nom a droite, en info-bulle
         const NavItem *it = NULL; for (auto &n : kNav) if (n.page == hotPage) it = &n;
         if (it) { std::wstring s = T(it->fr, it->en); float tw = MeasureW(MeasureG(), s, 12.5f, FontStyleBold) + 24; RectF tr(r.X + r.Width + 6, hotR.Y + hotR.Height / 2 - 15, tw, 30); SoftRaised(g, tr, 10, 3, 8); SoftShape(g, tr, 10, g_soft.bg); Text(g, s, tr, 12.5f, FontStyleBold, g_soft.ink); }
-    }
-    // bas : Discord, code source, Soutenir (toujours la)
-    if (!collapsed) {
-        float by = r.Y + r.Height - 50;
-        { Button &b = g_btn[B_DISCORD]; RectF br(x0, by, w - 92, 40); b.r = DipToCard(br); SoftRaised(g, br, 12, 3, 8); SoftShape(g, br, 12, kDiscordBlue); if (b.hover > 0.01f) SoftShape(g, br, 12, Color((BYTE)(50 * b.hover), 255, 255, 255)); Icon(g, IC_DISCORD, br.X + 22, br.Y + 20, 20, Color(255, 255, 255, 255)); Text(g, L"Discord", RectF(br.X + 38, br.Y, br.Width - 42, br.Height), 13, FontStyleBold, Color(255, 255, 255, 255), StringAlignmentNear); }
-        ShellBtn(g, RectF(x0 + w - 86, by, 40, 40), B_GITHUB, IC_CODE);
-        { RectF br(x0 + w - 40, by, 40, 40); Button &b = g_btn[B_KOFI]; b.r = DipToCard(br); ShellIconBtn(g, br, -1, b.hover, false, false); Icon(g, IC_HEART, br.X + 20, br.Y + 20, 18, Color(255, 255, 110, 140), 2.1f); }
-    } else {
-        float by = r.Y + r.Height - 46;
-        { RectF br(r.X + (r.Width - 40) / 2, by, 40, 40); Button &b = g_btn[B_KOFI]; b.r = DipToCard(br); ShellIconBtn(g, br, -1, b.hover, false, false); Icon(g, IC_HEART, br.X + 20, br.Y + 20, 18, Color(255, 255, 110, 140), 2.1f); }
-        ShellBtn(g, RectF(r.X + (r.Width - 40) / 2, by - 46, 40, 40), B_GITHUB, IC_CODE);
-        { Button &b = g_btn[B_DISCORD]; RectF br(r.X + (r.Width - 40) / 2, by - 92, 40, 40); b.r = DipToCard(br); SoftRaised(g, br, 12, 3, 8); SoftShape(g, br, 12, kDiscordBlue); if (b.hover > 0.01f) SoftShape(g, br, 12, Color((BYTE)(50 * b.hover), 255, 255, 255)); Icon(g, IC_DISCORD, br.X + 20, br.Y + 20, 20, Color(255, 255, 255, 255)); }
     }
 }
 

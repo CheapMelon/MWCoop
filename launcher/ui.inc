@@ -328,30 +328,22 @@ static void DrawSceneAnim(Graphics &g)
 static void ContentSnapshot(bool restore);   // (modsync.inc)
 static void MscScan();                       // (mods.inc)
 static bool PageSnap(int p) { return p == TAB_SKIN || p == TAB_CAR || p == TAB_CONTENT; }
-// Pages absentes d'un jeu : sur My Summer Car, pas de cassettes VHS (camescope et magasin de MWC ; 19/10).
-static bool NavHidden(int p) { return false; }   // (VHS et addons : sur My Summer Car aussi depuis le 24/10 -- coin video et voitures)
-static bool AddonsOn(); static void AddonsGo(); static void AddonsLeave();   // (voiture.inc : onglet Addons de la page Voiture)
-static void WikiOpenSync(); static bool WikiSyncOn();   // (launcher.cpp : article « Ce qui est synchronise »)
-// La ligne de la barre de cette page est-elle allumee ? (les deux raccourcis ne sont jamais g_tab ; une seule ligne a la fois)
+static bool NavHidden(int p) { return false; }
+// La ligne de la barre de cette page est-elle allumee ?
 static bool NavIsOn(int p)
 {
-    if (p == TAB_ADDONS) return g_tab == TAB_CAR && AddonsOn();
-    if (p == TAB_SYNC) return g_tab == TAB_WIKI && WikiSyncOn();
-    return g_tab == p && !(p == TAB_CAR && AddonsOn()) && !(p == TAB_WIKI && WikiSyncOn());
+    return g_tab == p;
 }
 static bool PageEnabled(int p)
 {
     if (g_state != ST_IDLE || NavHidden(p)) return false;
-    if (g_gameDir.empty()) return p == TAB_HOME || p == TAB_NOTES || p == TAB_COOP || p == TAB_API || p == TAB_CREDITS || p == TAB_WIKI || p == TAB_SYNC || p == TAB_ALBUM || p == TAB_TOOLS || p == TAB_BUG;
+    if (g_gameDir.empty()) return p == TAB_HOME || p == TAB_NOTES || p == TAB_COOP || p == TAB_API || p == TAB_CREDITS || p == TAB_WIKI || p == TAB_ALBUM || p == TAB_TOOLS || p == TAB_BUG;
     if (p == TAB_LOBBY) return g_lobby != LB_NONE;
     return true;
 }
 static int PageBack() { return g_lobby != LB_NONE ? TAB_LOBBY : TAB_HOME; }
 static void GoPage(int p)
 {
-    // Raccourci Addons de la barre (suggestion d'un joueur, 21/10) : la page Voiture, onglet Addons ; Voiture seule : l'onglet des couleurs.
-    if (p == TAB_ADDONS) { AddonsGo(); return; }
-    if (p == TAB_SYNC) { WikiOpenSync(); return; }
     if (p == TAB_CAR) AddonsLeave();
     if (p == g_tab) return;
     SoftPageChange(g_tab, p);   // (soft.inc, nouvelle interface : l'ancienne page part, la nouvelle arrive dans le sens de la barre)
@@ -395,14 +387,12 @@ static const NavItem kNav[] = {
     { TAB_HOME, IC_HOME, L"Accueil", L"Home" }, { TAB_LOBBY, IC_USERS, L"Salon", L"Lobby" }, { TAB_SAVES, IC_FILE, L"Sauvegardes", L"Saves" },
     { TAB_SKIN, IC_SHIRT, L"Personnage", L"Character" }, { TAB_CAR, IC_CAR, L"Voiture", L"Car" }, { TAB_CONTENT, IC_BOX, L"Contenu envoy\351", L"Sent content" },
     { TAB_GFX, IC_SLIDERS, L"Jeu", L"Game" }, { TAB_COOP, IC_GLOBE, L"Co-op", L"Co-op" }, { TAB_MODS, IC_PUZZLE, L"Mods", L"Mods" },
-    { TAB_ADDONS, IC_CAR, L"Addons", L"Add-ons" },   // (sous Mods : les voitures addons et la VAZ, chacune avec sa livree -- suggestion d'un joueur, 21/10)
-    { TAB_CARNET, IC_PENCIL, L"Carnet", L"Pace notes" },
     { TAB_ALBUM, IC_IMAGE, L"Album", L"Album" },   // (MEDIA : media.inc, demande de JD, 13/10)
     { TAB_WIKI, IC_BOOK, L"Guide", L"Guide" },   // (guide des joueurs, wiki.inc)
-    { TAB_SYNC, IC_LAYERS, L"Synchronis\351", L"What's synced" },   // (sous Guide : son article « Ce qui est synchronise » -- suggestion de Markos, forum 01/11)
+    { TAB_CARNET, IC_PENCIL, L"Carnet", L"Pace notes" },
     { TAB_NOTES, IC_SPARK, L"Nouveaut\351s", L"What's new" } };
 // Journaux et API moddeurs : boutons de l'en-tete, a gauche de la langue (demande de JD, 07/10 : place liberee a gauche).
-static const int kNavGroupN[] = { 3, 3, 5, 4 };   // pages de chaque groupe, dans l'ordre de kNav
+static const int kNavGroupN[] = { 3, 3, 3, 4 };   // pages de chaque groupe, dans l'ordre de kNav
 static const int kNavGroups = 4;
 static const wchar_t *kNavGroupFr[] = { L"JOUER", L"MOI", L"RÉGLAGES", L"MÉDIA & AIDE" }, *kNavGroupEn[] = { L"PLAY", L"ME", L"SETTINGS", L"MEDIA & HELP" };
 static Bitmap *g_logo;
@@ -475,11 +465,6 @@ static void DrawNavItem(Graphics &g, RectF r, int page, int icon, const wchar_t 
     } else if (page == TAB_MODS && en) {
         int n = MscModCount();
         if (n > 0) { std::wstring s = std::to_wstring(n); float w = PillW(s, 10.5f); Pill(g, RectF(rx - w, r.Y + (r.Height - 20) / 2, w, 20), TH(cardSel), s, kInk, 10.5f); }
-    } else if (page == TAB_ADDONS && en && !on) {   // (voitures du catalogue : NEW pas encore vue, UPDATE pour une installee)
-        bool nw, up; AddonsBadges(nw, up);
-        nw = nw || KuplaNew();   // (Kupla pas encore vu : modules.inc)
-        if (up) { const wchar_t *s = L"UPDATE"; float w = PillW(s, 9) - 6; Pill(g, RectF(rx - w, r.Y + (r.Height - 18) / 2, w, 18), kWarn, s, Color(255, 255, 255, 255), 9); rx -= w + 4; }   // (etroites : les deux a cote du nom)
-        if (nw) { const wchar_t *s = L"NEW"; float w = PillW(s, 9) - 6; Pill(g, RectF(rx - w, r.Y + (r.Height - 18) / 2, w, 18), kAcc, s, kOnAcc, 9); }
     } else if (page == TAB_NOTES && NotesUnseen() && !on) {
         const wchar_t *s = T(L"NOUV.", L"NEW");
         float w = PillW(s, 10);
@@ -594,25 +579,7 @@ static void DrawRail(Graphics &g)
         GraphicsPath tp; RoundRect(tp, RectF(240, ty, 4, th), 2);
         SolidBrush tb(WithA(kGrey, 0.55f)); g.FillPath(&tb, &tp);
     }
-    // bas de la barre : Discord, le code source (le < >, GitHub) et Soutenir (coeur, Ko-fi). Retour de JD (18/10) : le < >
-    // rouvre le depot comme avant ; Journaux, API moddeurs et Credits sont revenus dans l'en-tete (HeadPage).
-    for (int id : { B_DISCORD, B_GITHUB, B_KOFI }) {
-        Button &b = g_btn[id];
-        GraphicsPath p; RoundRect(p, b.r, 12);
-        if (id == B_DISCORD) {   // Discord : bleu Discord, logo et nom
-            SolidBrush fb(kDiscordBlue); g.FillPath(&fb, &p);
-            if (b.hover > 0.01f) { SolidBrush hb(Color((BYTE)(55 * b.hover), 255, 255, 255)); g.FillPath(&hb, &p); }
-            Icon(g, IC_DISCORD, b.r.X + 24, b.r.Y + b.r.Height / 2, 20, Color(255, 255, 255, 255));
-            Text(g, L"Discord", RectF(b.r.X + 40, b.r.Y, b.r.Width - 44, b.r.Height), 13, FontStyleBold, Color(255, 255, 255, 255), StringAlignmentNear);
-            continue;
-        }
-        SolidBrush fb(Mix(TH(card), TH(cardSel), b.hover)); g.FillPath(&fb, &p);
-        Pen pen(TH(choiceBorder), 1.0f); g.DrawPath(&pen, &p);
-        bool gh = id == B_GITHUB;
-        Icon(g, gh ? IC_CODE : IC_HEART, b.r.X + b.r.Width / 2, b.r.Y + b.r.Height / 2, 18, gh ? kInk : Color(255, 255, 143, 163), 2.1f);
-    }
 }
-
 // ---- en-tete et pied
 static std::wstring Greeting()
 {

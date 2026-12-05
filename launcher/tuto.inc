@@ -1,4 +1,4 @@
-// ---------------------------------------------------------------- visite guidee du premier lancement - inclus par launcher.cpp
+﻿// ---------------------------------------------------------------- visite guidee du premier lancement - inclus par launcher.cpp
 // Demande de JD (07/10), comme certains lanceurs : au premier lancement ([Lanceur] TutoVu absent), une suite de bulles.
 // La fenetre s'assombrit sauf l'element montre (entoure), une bulle a fleche dit a quoi il sert ; SUIVANT (Entree,
 // fleche droite), RETOUR (fleche gauche), PASSER (Echap). Les onglets montres s'ouvrent derriere la bulle. A revoir :
@@ -9,181 +9,181 @@ static int g_tutoTabWas = -1;
 
 struct TutoStep { const wchar_t *tFr, *dFr, *tEn, *dEn; const char *since; };   // since : version ou l'element est apparu
 static const TutoStep kTuto[] = {
-    { L"Bienvenue dans MWCoop !", L"Un nouveau lanceur, plus grand. Une petite visite en quelques bulles : tu peux la passer à tout moment (Échap) et la revoir depuis Réglages.",
+    { L"Bienvenue dans MWCoop !", L"Un nouveau lanceur, plus grand. Une petite visite en quelques bulles : tu peux la passer Ã  tout moment (Ã‰chap) et la revoir depuis RÃ©glages.",
       L"Welcome to MWCoop!", L"A new, bigger launcher. A quick tour in a few bubbles: you can skip it at any time (Esc) and see it again from Settings.", "0.42.0" },
     { L"Ton pseudo", L"Le nom que les autres joueurs voient au-dessus de ton personnage et dans le salon.",
       L"Your nickname", L"The name the other players see above your character and in the lobby.", "0.42.0" },
-    { L"Par où jouer", L"STEAM : le plus simple, tu invites tes amis Steam, sans port ni adresse. IP / VPN : par adresse (réseau local, Radmin, Hamachi…).",
-      L"How to connect", L"STEAM: the easiest, you invite your Steam friends, no port or address. IP / VPN: by address (local network, Radmin, Hamachi…).", "0.42.0" },
-    { L"HÉBERGER", L"Ouvre un salon : tes amis le rejoignent, chacun se met PRÊT, puis LANCER démarre le jeu de tout le monde. L'engrenage du salon garde ses options.",
+    { L"Par oÃ¹ jouer", L"STEAM : le plus simple, tu invites tes amis Steam, sans port ni adresse. IP / VPN : par adresse (rÃ©seau local, Radmin, Hamachiâ€¦).",
+      L"How to connect", L"STEAM: the easiest, you invite your Steam friends, no port or address. IP / VPN: by address (local network, Radmin, Hamachiâ€¦).", "0.42.0" },
+    { L"HÃ‰BERGER", L"Ouvre un salon : tes amis le rejoignent, chacun se met PRÃŠT, puis LANCER dÃ©marre le jeu de tout le monde. L'engrenage du salon garde ses options.",
       L"HOST", L"Opens a lobby: your friends join it, everyone gets READY, then START launches everyone's game. The lobby's gear holds its options.", "0.42.0" },
-    { L"REJOINDRE", L"Entre dans le salon d'un ami (par Steam : son invitation, ou son salon trouvé tout seul ; par IP : son adresse juste au-dessus).",
+    { L"REJOINDRE", L"Entre dans le salon d'un ami (par Steam : son invitation, ou son salon trouvÃ© tout seul ; par IP : son adresse juste au-dessus).",
       L"JOIN", L"Enters a friend's lobby (through Steam: their invite, or their lobby found by itself; by IP: their address just above).", "0.42.0" },
-    { L"SOLO", L"Le jeu vanilla : MWCoop n'est pas chargé du tout (ni pastille, ni menu coop). Ta sauvegarde n'est jamais touchée par les parties des autres.",
+    { L"SOLO", L"Le jeu vanilla : MWCoop n'est pas chargÃ© du tout (ni pastille, ni menu coop). Ta sauvegarde n'est jamais touchÃ©e par les parties des autres.",
       L"SOLO", L"The vanilla game: MWCoop isn't loaded at all (no badge, no co-op menu). Your save is never touched by other people's games.", "0.75.14" },
-    { L"Toutes les pages, à gauche", L"Le salon, ton personnage, ce que tu partages et les nouveautés : un clic, sans fenêtre qui s'ouvre par-dessus.",
+    { L"Toutes les pages, Ã  gauche", L"Le salon, ton personnage, ce que tu partages et les nouveautÃ©s : un clic, sans fenÃªtre qui s'ouvre par-dessus.",
       L"Every page, on the left", L"The lobby, your character, what you share and the updates: one click, no window popping over.", "0.42.0" },
-    { L"Personnage et voiture", L"Ton apparence complète (silhouette, chapeau, lunettes, cheveux, visage, haut, pantalon) en 3D, et la couleur de ta CORRIS.",
+    { L"Personnage et voiture", L"Ton apparence complÃ¨te (silhouette, chapeau, lunettes, cheveux, visage, haut, pantalon) en 3D, et la couleur de ta CORRIS.",
       L"Character and car", L"Your full look (build, hat, glasses, hair, face, top, pants) in 3D, and your CORRIS color.", "0.42.0" },
-    { L"Contenu et mods", L"Ce que tu envoies à tes invités : CD, peinture, drapeau, posters… et tes mods MSCLoader (expérimental), copiés à part chez eux.",
-      L"Content and mods", L"What you send to your guests: CDs, paint, flag, posters… and your MSCLoader mods (experimental), copied apart on their side.", "0.42.0" },
-    { L"Graphismes", kRtShown ? L"Réglages > Jeu : affichage, confort, lumière et ombres, pseudos des joueurs (distance, ou cachés) ; l'onglet Image & ray tracing pour le reste. Préréglages en un clic ; en jeu : menu F10." : L"Réglages > Jeu : affichage, confort, lumière et ombres, pseudos des joueurs (distance, ou cachés) ; l'onglet Image pour le reste. Préréglages en un clic ; en jeu : menu F10.",
+    { L"Contenu et mods", L"Ce que tu envoies Ã  tes invitÃ©s : CD, peinture, drapeau, postersâ€¦ et tes mods MSCLoader (expÃ©rimental), copiÃ©s Ã  part chez eux.",
+      L"Content and mods", L"What you send to your guests: CDs, paint, flag, postersâ€¦ and your MSCLoader mods (experimental), copied apart on their side.", "0.42.0" },
+    { L"Graphismes", kRtShown ? L"RÃ©glages > Jeu : affichage, confort, lumiÃ¨re et ombres, pseudos des joueurs (distance, ou cachÃ©s) ; l'onglet Image & ray tracing pour le reste. PrÃ©rÃ©glages en un clic ; en jeu : menu F10." : L"RÃ©glages > Jeu : affichage, confort, lumiÃ¨re et ombres, pseudos des joueurs (distance, ou cachÃ©s) ; l'onglet Image pour le reste. PrÃ©rÃ©glages en un clic ; en jeu : menu F10.",
       L"Graphics", kRtShown ? L"Settings > Game: display, comfort, light and shadows, player names (distance, or hidden); the Image & ray tracing tab for the rest. One-click presets; in game: F10 menu." : L"Settings > Game: display, comfort, light and shadows, player names (distance, or hidden); the Image tab for the rest. One-click presets; in game: F10 menu.", "0.54.0" },
-    { L"Nouveautés", L"Ce qui change à chaque version. Quand une nouvelle version sort, un bouton « Mettre à jour » apparaît sous le logo : la mise à jour se fait quand tu cliques.",
+    { L"NouveautÃ©s", L"Ce qui change Ã  chaque version. Quand une nouvelle version sort, un bouton Â« Mettre Ã  jour Â» apparaÃ®t sous le logo : la mise Ã  jour se fait quand tu cliques.",
       L"What's new", L"What changes in each version. When a new version is out, an \"Update\" button shows up under the logo: the update happens when you click it.", "0.42.0" },
-    { L"Journaux", L"L'icône page en haut à droite. Chaque partie garde ses journaux, rangés par date : déplie celle qui a posé problème, crée son zip ou supprime les vieilles. Un « ! » rouge s'affiche si la dernière partie s'est arrêtée brutalement.",
+    { L"Journaux", L"L'icÃ´ne page en haut Ã  droite. Chaque partie garde ses journaux, rangÃ©s par date : dÃ©plie celle qui a posÃ© problÃ¨me, crÃ©e son zip ou supprime les vieilles. Un Â« ! Â» rouge s'affiche si la derniÃ¨re partie s'est arrÃªtÃ©e brutalement.",
       L"Logs", L"The page icon at the top right. Every session keeps its own logs, sorted by date: expand the one that went wrong, zip it or delete old ones. A red \"!\" shows if the last game stopped abruptly.", "0.53.0" },
-    { L"API moddeurs", L"Le { } en haut à droite. Tu fais des mods ? Ce que l'API de MWCoop permet, un exemple à copier, la DLL et la doc sur GitHub.",
+    { L"API moddeurs", L"Le { } en haut Ã  droite. Tu fais des mods ? Ce que l'API de MWCoop permet, un exemple Ã  copier, la DLL et la doc sur GitHub.",
       L"Modding API", L"The { } at the top right. Making mods? What MWCoop's API does, an example to copy, the DLL and the docs on GitHub.", "0.46.0" },
-    { L"Réglages", kRtShown ? L"Une seule page, sept onglets : Jeu, Image & ray tracing, Son & vocal, Co-op (tes salons, le réseau, le port), Touches, Thème, Lanceur (langue, mise à jour, dossier du jeu, dépannage)." : L"Une seule page, sept onglets : Jeu, Image, Son & vocal, Co-op (tes salons, le réseau, le port), Touches, Thème, Lanceur (langue, mise à jour, dossier du jeu, dépannage).",
+    { L"RÃ©glages", kRtShown ? L"Une seule page, sept onglets : Jeu, Image & ray tracing, Son & vocal, Co-op (tes salons, le rÃ©seau, le port), Touches, ThÃ¨me, Lanceur (langue, mise Ã  jour, dossier du jeu, dÃ©pannage)." : L"Une seule page, sept onglets : Jeu, Image, Son & vocal, Co-op (tes salons, le rÃ©seau, le port), Touches, ThÃ¨me, Lanceur (langue, mise Ã  jour, dossier du jeu, dÃ©pannage).",
       L"Settings", kRtShown ? L"One page, seven tabs: Game, Image & ray tracing, Sound & voice, Co-op (your lobbies, the network, the port), Keys, Theme, Launcher (language, updates, game folder, troubleshooting)." : L"One page, seven tabs: Game, Image, Sound & voice, Co-op (your lobbies, the network, the port), Keys, Theme, Launcher (language, updates, game folder, troubleshooting).", "0.42.0" },
-    { L"Thème et langue", L"Soleil ou lune : clair ou sombre, d'un clic. FR : français, anglais, russe ou arabe. Plus de thèmes et de couleurs dans Réglages > Thème.", L"Theme and language", L"Sun or moon: light or dark, in one click. FR: French, English, Russian or Arabic. More themes and colours in Settings > Theme.", "0.42.0" },
-    { L"Discord", L"La communauté MWCoop : de l'aide, les bugs à signaler, les nouveautés et des joueurs pour faire équipe. GitHub et Soutenir (Ko-fi) juste à côté.",
+    { L"ThÃ¨me et langue", L"Soleil ou lune : clair ou sombre, d'un clic. FR : franÃ§ais, anglais, russe ou arabe. Plus de thÃ¨mes et de couleurs dans RÃ©glages > ThÃ¨me.", L"Theme and language", L"Sun or moon: light or dark, in one click. FR: French, English, Russian or Arabic. More themes and colours in Settings > Theme.", "0.42.0" },
+    { L"Discord", L"La communautÃ© MWCoop : de l'aide, les bugs Ã  signaler, les nouveautÃ©s et des joueurs pour faire Ã©quipe. GitHub et Soutenir (Ko-fi) juste Ã  cÃ´tÃ©.",
       L"Discord", L"The MWCoop community: help, bug reports, news and players to team up with. GitHub and Support (Ko-fi) right next to it.", "0.51.0" },
-    { L"MSCLoader de MWCoop", L"Dans l'onglet Mods : OFFICIEL (celui installé dans le jeu) ou MWCOOP (installé à part, le jeu n'est pas modifié). Si tes mods ne se chargent pas, essaie MWCOOP, ou RÉINSTALLER.",
+    { L"MSCLoader de MWCoop", L"Dans l'onglet Mods : OFFICIEL (celui installÃ© dans le jeu) ou MWCOOP (installÃ© Ã  part, le jeu n'est pas modifiÃ©). Si tes mods ne se chargent pas, essaie MWCOOP, ou RÃ‰INSTALLER.",
       L"MWCoop's MSCLoader", L"In the Mods tab: OFFICIAL (the one installed in the game) or MWCOOP (installed apart, the game is not changed). If your mods don't load, try MWCOOP, or REINSTALL.", "0.60.0" },
-    { L"Démarrer le jeu", L"Dans Réglages > Lanceur > Jeu, « Départ du jeu » : Copie (d'origine), Dossier du jeu ou Steam. Si MWCoop ne se charge pas, essaie l'un puis l'autre ; le lanceur passe aussi tout seul au dossier du jeu.",
+    { L"DÃ©marrer le jeu", L"Dans RÃ©glages > Lanceur > Jeu, Â« DÃ©part du jeu Â» : Copie (d'origine), Dossier du jeu ou Steam. Si MWCoop ne se charge pas, essaie l'un puis l'autre ; le lanceur passe aussi tout seul au dossier du jeu.",
       L"Start the game", L"In Settings > Launcher > Game, \"Game start\": Copy (default), Game folder or Steam. If MWCoop doesn't load, try one then the other; the launcher also switches to the game folder by itself.", "0.62.2" },
-    { L"Désinstaller", L"Dans Réglages > Lanceur > Jeu : retire tout MWCoop (dossiers compris) et le MSCLoader de MWCoop, à la Corbeille. Ta sauvegarde, tes mods et le MSCLoader officiel restent.",
+    { L"DÃ©sinstaller", L"Dans RÃ©glages > Lanceur > Jeu : retire tout MWCoop (dossiers compris) et le MSCLoader de MWCoop, Ã  la Corbeille. Ta sauvegarde, tes mods et le MSCLoader officiel restent.",
       L"Uninstall", L"In Settings > Launcher > Game: removes all of MWCoop (folders included) and MWCoop's MSCLoader, to the Recycle Bin. Your save, your mods and the official MSCLoader stay.", "0.60.8" },
-    { L"Crédits", L"L'étoile en haut à droite : ceux qui donnent quelque chose pour améliorer MWCoop. Merci à Dom pour ses 155 tenues, dans Personnage > Tenue !",
+    { L"CrÃ©dits", L"L'Ã©toile en haut Ã  droite : ceux qui donnent quelque chose pour amÃ©liorer MWCoop. Merci Ã  Dom pour ses 155 tenues, dans Personnage > Tenue !",
       L"Credits", L"The star at the top right: the people who give something to make MWCoop better. Thanks to Dom for 155 outfits, in Character > Outfit!", "0.61.0" },
-    { L"Mode débogage", L"Dans Journaux : si MWCoop ne se charge pas, active-le, lance ta partie puis crée le zip. Il note tout ce que fait le lanceur et ce que le jeu a vraiment chargé.",
+    { L"Mode dÃ©bogage", L"Dans Journaux : si MWCoop ne se charge pas, active-le, lance ta partie puis crÃ©e le zip. Il note tout ce que fait le lanceur et ce que le jeu a vraiment chargÃ©.",
       L"Debug mode", L"In Logs: if MWCoop doesn't load, turn it on, start your game, then create the zip. It records everything the launcher does and what the game really loaded.", "0.62.0" },
-    { L"Modes de compatibilité", L"Dans Réglages > Lanceur > Dépannage. Après un plantage, Windows ajoute parfois un mode de compatibilité au jeu, et MWCoop ne se charge plus : le lanceur le retire avant chaque partie.",
+    { L"Modes de compatibilitÃ©", L"Dans RÃ©glages > Lanceur > DÃ©pannage. AprÃ¨s un plantage, Windows ajoute parfois un mode de compatibilitÃ© au jeu, et MWCoop ne se charge plus : le lanceur le retire avant chaque partie.",
       L"Compatibility modes", L"In Settings > Launcher > Troubleshooting. After a crash, Windows sometimes adds a compatibility mode to the game, and MWCoop stops loading: the launcher removes it before every game.", "0.64.1" },
-    { L"Guide", L"Tout pour jouer sans souci, rangé par catégories à déplier : installer, héberger, rejoindre, partager ses mods, Copie / Dossier / Steam… et les solutions aux problèmes courants, avec des images.",
-      L"Guide", L"Everything to play trouble-free, sorted into categories you expand: install, host, join, share your mods, Copy / Folder / Steam… and fixes for common problems, with pictures.", "0.64.0" },
-    { L"Touches en jeu", L"Dans Réglages > Touches : clique sur une touche puis appuie sur la nouvelle. Tchat (T), porte-monnaie pour donner de l'argent aux autres (N), vocal (V).",
+    { L"Guide", L"Tout pour jouer sans souci, rangÃ© par catÃ©gories Ã  dÃ©plier : installer, hÃ©berger, rejoindre, partager ses mods, Copie / Dossier / Steamâ€¦ et les solutions aux problÃ¨mes courants, avec des images.",
+      L"Guide", L"Everything to play trouble-free, sorted into categories you expand: install, host, join, share your mods, Copy / Folder / Steamâ€¦ and fixes for common problems, with pictures.", "0.64.0" },
+    { L"Touches en jeu", L"Dans RÃ©glages > Touches : clique sur une touche puis appuie sur la nouvelle. Tchat (T), porte-monnaie pour donner de l'argent aux autres (N), vocal (V).",
       L"In-game keys", L"In Settings > Keys: click a key then press the new one. Chat (T), wallet to give money to others (N), voice (V).", "0.67.0" },
-    { L"Visage et habits importés", L"Ton propre visage, haut ou pantalon : onglet Visage, bande « Mes images » : choisis la tuile (Visage, Haut, Pantalon), Gabarit ouvre l'image du jeu avec ses coutures, peins par-dessus, puis Importer… Les autres le voient en jeu.",
-      L"Imported face and clothes", L"Your own face, top or pants: Face tab, \"My images\" strip: pick the tile (Face, Top, Pants), Template opens the game's image with its seams, paint over it, then Import… Others see it in game.", "0.71.0" },
-    { L"Finition de la voiture", L"Dans Voiture : en plus de la couleur, la finition de la CORRIS (L, LX, SLX, GT) pour une nouvelle partie. L'hôte la donne à ses invités.",
+    { L"Visage et habits importÃ©s", L"Ton propre visage, haut ou pantalon : onglet Visage, bande Â« Mes images Â» : choisis la tuile (Visage, Haut, Pantalon), Gabarit ouvre l'image du jeu avec ses coutures, peins par-dessus, puis Importerâ€¦ Les autres le voient en jeu.",
+      L"Imported face and clothes", L"Your own face, top or pants: Face tab, \"My images\" strip: pick the tile (Face, Top, Pants), Template opens the game's image with its seams, paint over it, then Importâ€¦ Others see it in game.", "0.71.0" },
+    { L"Finition de la voiture", L"Dans Voiture : en plus de la couleur, la finition de la CORRIS (L, LX, SLX, GT) pour une nouvelle partie. L'hÃ´te la donne Ã  ses invitÃ©s.",
       L"Car trim", L"In Car: besides the color, the CORRIS trim (L, LX, SLX, GT) for a new game. The host gives it to their guests.", "0.69.1" },
-    { L"Options de la coop", L"Réglages > Co-op : « Quand j'héberge » (argent de départ, triches, ajouts : les défauts de tes salons), « Chez moi » (vocal, fichiers de l'hôte, images des autres) et « Réseau & lancement ». Son & vocal et Touches ont leur onglet.",
+    { L"Options de la coop", L"RÃ©glages > Co-op : Â« Quand j'hÃ©berge Â» (argent de dÃ©part, triches, ajouts : les dÃ©fauts de tes salons), Â« Chez moi Â» (vocal, fichiers de l'hÃ´te, images des autres) et Â« RÃ©seau & lancement Â». Son & vocal et Touches ont leur onglet.",
       L"Co-op options", L"Settings > Co-op: \"When I host\" (starting money, cheats, additions: your lobbies' defaults), \"On my side\" (voice, host's files, others' images) and \"Network & launch\". Sound & voice and Keys have their own tab.", "0.70.0" },
-    { L"Triches", L"L'hôte peut autoriser les triches (Réglages > Co-op > Quand j'héberge, ou dans le salon). En jeu : panneau (F7, réglable dans Touches) ou commandes du tchat (/aide) : aller à un joueur, lieux, argent, soin, heure, neige. Chaque triche est annoncée à tous.",
+    { L"Triches", L"L'hÃ´te peut autoriser les triches (RÃ©glages > Co-op > Quand j'hÃ©berge, ou dans le salon). En jeu : panneau (F7, rÃ©glable dans Touches) ou commandes du tchat (/aide) : aller Ã  un joueur, lieux, argent, soin, heure, neige. Chaque triche est annoncÃ©e Ã  tous.",
       L"Cheats", L"The host can allow cheats (Settings > Co-op > When I host, or in the lobby). In game: panel (F7, set in Keys) or chat commands (/help): go to a player, places, money, heal, time, snow. Every cheat is announced to everyone.", "0.72.0" },
-    { L"Carte", L"En jeu, M (réglable dans Réglages > Touches) ouvre la carte : les autres joueurs en direct, les lieux, molette pour zoomer, glisser pour se déplacer.",
+    { L"Carte", L"En jeu, M (rÃ©glable dans RÃ©glages > Touches) ouvre la carte : les autres joueurs en direct, les lieux, molette pour zoomer, glisser pour se dÃ©placer.",
       L"Map", L"In game, M (set in Settings > Keys) opens the map: the other players live, places, wheel to zoom, drag to move.", "0.73.0" },
-    { L"Vue à la 3e personne", L"En jeu, F5 (réglable dans Réglages > Touches) passe à la troisième personne : ton personnage vu de dos à pied, ton véhicule vu de derrière en conduisant. Viser et prendre marchent comme d'habitude.",
+    { L"Vue Ã  la 3e personne", L"En jeu, F5 (rÃ©glable dans RÃ©glages > Touches) passe Ã  la troisiÃ¨me personne : ton personnage vu de dos Ã  pied, ton vÃ©hicule vu de derriÃ¨re en conduisant. Viser et prendre marchent comme d'habitude.",
       L"Third-person view", L"In game, F5 (set in Settings > Keys) switches to third person: your character seen from behind on foot, your vehicle seen from behind while driving. Aiming and picking up work as usual.", "0.75.0" },
-    { L"L'onglet Jeu", kRtShown ? L"Préréglage, Affichage, Confort & affichage en jeu, et le résumé Lumière & ombres ; tout le reste est dans l'onglet Image & ray tracing. La fenêtre de configuration d'Unity est passée toute seule : l'écran se règle ici." : L"Préréglage, Affichage, Confort & affichage en jeu, et le résumé Lumière & ombres ; tout le reste est dans l'onglet Image. La fenêtre de configuration d'Unity est passée toute seule : l'écran se règle ici.",
+    { L"L'onglet Jeu", kRtShown ? L"PrÃ©rÃ©glage, Affichage, Confort & affichage en jeu, et le rÃ©sumÃ© LumiÃ¨re & ombres ; tout le reste est dans l'onglet Image & ray tracing. La fenÃªtre de configuration d'Unity est passÃ©e toute seule : l'Ã©cran se rÃ¨gle ici." : L"PrÃ©rÃ©glage, Affichage, Confort & affichage en jeu, et le rÃ©sumÃ© LumiÃ¨re & ombres ; tout le reste est dans l'onglet Image. La fenÃªtre de configuration d'Unity est passÃ©e toute seule : l'Ã©cran se rÃ¨gle ici.",
       L"The Game tab", kRtShown ? L"Preset, Display, Comfort & in-game display, and the Light & shadows summary; everything else is in the Image & ray tracing tab. Unity's configuration window is now skipped: set your screen here." : L"Preset, Display, Comfort & in-game display, and the Light & shadows summary; everything else is in the Image tab. Unity's configuration window is now skipped: set your screen here.", "0.75.40" },
-    { L"Caméra drone", L"En jeu, F8 : ta caméra devient un petit drone pour prendre des photos (viseur, zoom, pencher, flash). Les touches se règlent dans Réglages > Touches > Caméra drone.",
+    { L"CamÃ©ra drone", L"En jeu, F8 : ta camÃ©ra devient un petit drone pour prendre des photos (viseur, zoom, pencher, flash). Les touches se rÃ¨glent dans RÃ©glages > Touches > CamÃ©ra drone.",
       L"Drone camera", L"In game, F8: your camera becomes a small drone to take photos (viewfinder, zoom, tilt, flash). Keys are set in Settings > Keys > Drone camera.", "0.75.44" },
-    { kRtShown ? L"Vanilla et ray tracing" : L"Vanilla et Ultra", kRtShown ? L"Vanilla remet le jeu tel quel, sans les ajouts de MWCoop ; Ultra allume les ombres du soleil en ray tracing (carte graphique compatible DXR, en développement). Ses réglages : onglet Image & ray tracing." : L"Vanilla remet le jeu tel quel, sans les ajouts de MWCoop ; Ultra pousse tout au max. Chaque ligne reste modifiable : la pastille passe alors sur Perso.",
+    { kRtShown ? L"Vanilla et ray tracing" : L"Vanilla et Ultra", kRtShown ? L"Vanilla remet le jeu tel quel, sans les ajouts de MWCoop ; Ultra allume les ombres du soleil en ray tracing (carte graphique compatible DXR, en dÃ©veloppement). Ses rÃ©glages : onglet Image & ray tracing." : L"Vanilla remet le jeu tel quel, sans les ajouts de MWCoop ; Ultra pousse tout au max. Chaque ligne reste modifiable : la pastille passe alors sur Perso.",
       kRtShown ? L"Vanilla and ray tracing" : L"Vanilla and Ultra", kRtShown ? L"Vanilla brings the game back as it is, without MWCoop's additions; Ultra turns on ray-traced sun shadows (DXR-capable graphics card, in development). Its settings: Image & ray tracing tab." : L"Vanilla brings the game back as it is, without MWCoop's additions; Ultra turns everything up to the max. Every row stays editable: the pill then moves to Custom.", "0.76.0" },
-    { L"Plaque VIN de la Rivett", L"Dans Voiture, sous la finition : les options de la CORRIS pour une nouvelle partie (année, moteur, boîte, pare-brise, toit vinyle, roues, radio...), comme la plaque du jeu. L'hôte les donne à ses invités.",
+    { L"Plaque VIN de la Rivett", L"Dans Voiture, sous la finition : les options de la CORRIS pour une nouvelle partie (annÃ©e, moteur, boÃ®te, pare-brise, toit vinyle, roues, radio...), comme la plaque du jeu. L'hÃ´te les donne Ã  ses invitÃ©s.",
       L"Rivett VIN plate", L"In Car, under the trim: the CORRIS options for a new game (year, engine, gearbox, windshield, vinyl roof, wheels, radio...), like the game's plate. The host gives them to their guests.", "0.83.3" },
-    { L"Peinture perso de la Rivett", L"Dans Voiture, en haut de l'aperçu : ta propre peinture sur la CORRIS, peinte sur le gabarit du jeu. En jeu, achète « Custom paint made by artist » chez Fleetari ; l'hôte l'envoie à ses invités.",
+    { L"Peinture perso de la Rivett", L"Dans Voiture, en haut de l'aperÃ§u : ta propre peinture sur la CORRIS, peinte sur le gabarit du jeu. En jeu, achÃ¨te Â« Custom paint made by artist Â» chez Fleetari ; l'hÃ´te l'envoie Ã  ses invitÃ©s.",
       L"Rivett custom paint", L"In Car, at the top of the preview: your own paint on the CORRIS, painted on the game's template. In game, buy \"Custom paint made by artist\" at Fleetari's; the host sends it to their guests.", "0.83.4" },
-    { L"Activer ou couper un mod", L"Dans Mods, l'interrupteur « Actif » de chaque mod : coupé, le mod n'est plus chargé du tout (sa DLL devient .dll.off) ni envoyé aux invités. Remis, il revient au prochain lancement.",
+    { L"Activer ou couper un mod", L"Dans Mods, l'interrupteur Â« Actif Â» de chaque mod : coupÃ©, le mod n'est plus chargÃ© du tout (sa DLL devient .dll.off) ni envoyÃ© aux invitÃ©s. Remis, il revient au prochain lancement.",
       L"Turn a mod on or off", L"In Mods, each mod's \"On\" switch: off, the mod is no longer loaded at all (its DLL becomes .dll.off) nor sent to guests. Back on, it returns at the next launch.", "0.83.6" },
-    { L"Mods pris en charge", L"Dans Mods, ce bouton ouvre la liste des mods que MWCoop synchronise, de ceux qui marchent tels quels, et des mods déconseillés avec leurs bugs connus.",
+    { L"Mods pris en charge", L"Dans Mods, ce bouton ouvre la liste des mods que MWCoop synchronise, de ceux qui marchent tels quels, et des mods dÃ©conseillÃ©s avec leurs bugs connus.",
       L"Mod support", L"In Mods, this button opens the list of mods MWCoop syncs, those that work as they are, and the mods to avoid with their known bugs.", "0.94.0" },
-    { L"Retirer les bosses", L"Dans Voiture : toutes les voitures de ta sauvegarde repartent lisses (jeu fermé). Le fichier des bosses est mis de côté, pas effacé. En coop, c'est l'hôte qui le fait.",
+    { L"Retirer les bosses", L"Dans Voiture : toutes les voitures de ta sauvegarde repartent lisses (jeu fermÃ©). Le fichier des bosses est mis de cÃ´tÃ©, pas effacÃ©. En coop, c'est l'hÃ´te qui le fait.",
       L"Remove dents", L"In Car: every car in your save is smooth again (game closed). The dents file is set aside, not deleted. In co-op, the host does it.", "0.94.0" },
-    { L"Sauvegardes", L"Plusieurs parties, une par groupe d'amis : crée-les, nomme-les, choisis celle à héberger (ici ou dans le salon). Tes invités reçoivent ta sauvegarde, la leur n'est pas touchée.",
+    { L"Sauvegardes", L"Plusieurs parties, une par groupe d'amis : crÃ©e-les, nomme-les, choisis celle Ã  hÃ©berger (ici ou dans le salon). Tes invitÃ©s reÃ§oivent ta sauvegarde, la leur n'est pas touchÃ©e.",
       L"Saves", L"Several games, one per group of friends: create them, name them, pick the one to host (here or in the lobby). Your guests receive your save, theirs is not touched.", "0.95.0" },
-    { L"MSC ou MWC", L"Sous le numéro de version, en haut à gauche : choisis ton jeu, My Summer Car ou My Winter Car. Le lanceur se relance sur le jeu choisi. Tout le monde doit être sur le même jeu pour jouer ensemble.",
+    { L"MSC ou MWC", L"Sous le numÃ©ro de version, en haut Ã  gauche : choisis ton jeu, My Summer Car ou My Winter Car. Le lanceur se relance sur le jeu choisi. Tout le monde doit Ãªtre sur le mÃªme jeu pour jouer ensemble.",
       L"MSC or MWC", L"Under the version number, top left: pick your game, My Summer Car or My Winter Car. The launcher restarts on the chosen game. Everyone must be on the same game to play together.", "1.1.0" },
-    { L"Le salon : code et options", L"En hébergeant : Public ou Privé (code de session à COPIER pour tes amis par IP), joueurs au plus (2 à 16) et options de la partie, pour ce salon seulement, envoyées à tes invités.",
+    { L"Le salon : code et options", L"En hÃ©bergeant : Public ou PrivÃ© (code de session Ã  COPIER pour tes amis par IP), joueurs au plus (2 Ã  16) et options de la partie, pour ce salon seulement, envoyÃ©es Ã  tes invitÃ©s.",
       L"The lobby: code and options", L"When hosting: Public or Private (a session code to COPY for your friends by IP), players max (2 to 16) and game options, for this lobby only, sent to your guests.", "0.96.4" },
-    { L"Code de session", L"Pour rejoindre un salon privé par IP : l'adresse de l'hôte et, ici, le code qu'il t'a donné. Salon public : laisse vide. Par Steam, un ami invité entre sans rien taper.",
+    { L"Code de session", L"Pour rejoindre un salon privÃ© par IP : l'adresse de l'hÃ´te et, ici, le code qu'il t'a donnÃ©. Salon public : laisse vide. Par Steam, un ami invitÃ© entre sans rien taper.",
       L"Session code", L"To join a private lobby by IP: the host's address and, here, the code they gave you. Public lobby: leave it empty. Through Steam, an invited friend gets in without typing anything.", "0.96.4" },
     // 0.97.0 (maquette du 17/10) : tchat du salon, Chercher un reglage, onglet Theme, prereglages, onglets Personnage, chiffres
     // des sauvegardes, pistes du CD, onglets du Guide (42..49).
-    { L"Le tchat du salon", L"Dans le Salon, sous les joueurs : les trois derniers messages, « Message au salon » et ENVOYER (ou Entrée). Pour se mettre d'accord avant de lancer, par Steam comme par IP.",
+    { L"Le tchat du salon", L"Dans le Salon, sous les joueurs : les trois derniers messages, Â« Message au salon Â» et ENVOYER (ou EntrÃ©e). Pour se mettre d'accord avant de lancer, par Steam comme par IP.",
       L"The lobby chat", L"In the Lobby, under the players: the last three messages, \"Message to the lobby\" and SEND (or Enter). To agree on things before starting, through Steam as well as by IP.", "0.97.0" },
-    { L"Chercher un réglage", L"Tape « ombre », « port » ou « vocal » : les lignes de tous les onglets qui correspondent s'affichent, avec le nom de leur carte. Échap efface.",
+    { L"Chercher un rÃ©glage", L"Tape Â« ombre Â», Â« port Â» ou Â« vocal Â» : les lignes de tous les onglets qui correspondent s'affichent, avec le nom de leur carte. Ã‰chap efface.",
       L"Search a setting", L"Type \"shadow\", \"port\" or \"voice\": the matching rows of every tab show up, with the name of their card. Esc clears.", "0.97.0" },
-    { L"Onglet Thème", L"Nuit boréale, Plein jour, Aurore verte ou Garage, la couleur d'accent, l'aurore et la neige, le verre dépoli, la densité et la taille du texte. L'aperçu à droite montre le résultat ; Appliquer le garde.",
+    { L"Onglet ThÃ¨me", L"Nuit borÃ©ale, Plein jour, Aurore verte ou Garage, la couleur d'accent, l'aurore et la neige, le verre dÃ©poli, la densitÃ© et la taille du texte. L'aperÃ§u Ã  droite montre le rÃ©sultat ; Appliquer le garde.",
       L"Theme tab", L"Northern night, Daylight, Green aurora or Garage, the accent colour, the aurora and snow, the frosted glass, the density and the text size. The preview on the right shows the result; Apply keeps it.", "0.97.0" },
-    { L"Préréglages", L"Vanilla (le jeu tel quel), Léger, Équilibré, Joli, Ultra : tout d'un coup, chaque ligne reste modifiable ; dès que tu en changes une, la pastille passe sur Perso.",
+    { L"PrÃ©rÃ©glages", L"Vanilla (le jeu tel quel), LÃ©ger, Ã‰quilibrÃ©, Joli, Ultra : tout d'un coup, chaque ligne reste modifiable ; dÃ¨s que tu en changes une, la pastille passe sur Perso.",
       L"Presets", L"Vanilla (the game as is), Light, Balanced, Pretty, Ultra: everything at once, every row stays editable; as soon as you change one, the pill moves to Custom.", "0.97.0" },
-    { L"Tenue, Visage, Voiture", L"Les trois onglets de la page Personnage. Vues Pied, Portrait ou Volant ; glisse pour tourner, molette pour zoomer. Les tuiles montrent chaque choix en 3D ; « + N » : la suite.",
+    { L"Tenue, Visage, Voiture", L"Les trois onglets de la page Personnage. Vues Pied, Portrait ou Volant ; glisse pour tourner, molette pour zoomer. Les tuiles montrent chaque choix en 3D ; Â« + N Â» : la suite.",
       L"Outfit, Face, Car", L"The three tabs of the Character page. Full, Portrait or Wheel views; drag to turn, wheel to zoom. The tiles show every choice in 3D; \"+ N\": the rest.", "0.97.0" },
-    { L"Les chiffres de ta partie", L"Pour la sauvegarde choisie : le jour, l'argent, les heures jouées et la dernière partie (quand, avec qui), notés par le mod à chaque sauvegarde. Dessous : copies de secours, Dupliquer, Exporter (zip), Recommencer.",
+    { L"Les chiffres de ta partie", L"Pour la sauvegarde choisie : le jour, l'argent, les heures jouÃ©es et la derniÃ¨re partie (quand, avec qui), notÃ©s par le mod Ã  chaque sauvegarde. Dessous : copies de secours, Dupliquer, Exporter (zip), Recommencer.",
       L"Your game's figures", L"For the chosen save: the day, the money, the hours played and the last session (when, with whom), noted by the mod at every save. Below: backup copies, Duplicate, Export (zip), Restart.", "0.97.0" },
-    { L"Les pistes du CD", L"Contenu envoyé > CD (ou Radio) : les pistes qui partent chez tes invités. « Ajouter des pistes » (.ogg) ou glisse les fichiers ici : numérotés track1…trackN pour toi. Jauge en bas : 100 Mo au plus.",
-      L"The CD tracks", L"Sent content > CD (or Radio): the tracks that go to your guests. \"Add tracks\" (.ogg) or drop the files here: numbered track1…trackN for you. Gauge at the bottom: 100 MB at most.", "0.97.0" },
-    { L"Guide, Nouveautés, Crédits", L"Les trois onglets de cette page, avec le champ Chercher… qui filtre les articles. En bas de chaque article : ← précédent et suivant →.",
-      L"Guide, What's new, Credits", L"The three tabs of this page, with the Search… field that filters the articles. At the bottom of every article: ← previous and next →.", "0.97.0" },
-    { L"Onglet HUD", L"Le style des jauges en jeu : Vanilla (celui du jeu), Carte, Anneaux ou Bandeau, avec un aperçu. Puis sa taille, sa position, sa couleur, les jauges montrées, le panneau Équipe et les alertes. En jeu aussi : F10 › HUD.",
-      L"HUD tab", L"The style of the in-game gauges: Vanilla (the game's own), Card, Rings or Strip, with a preview. Then its size, position, colour, the gauges shown, the team panel and the alerts. In game too: F10 › HUD.", "0.97.11" },
+    { L"Les pistes du CD", L"Contenu envoyÃ© > CD (ou Radio) : les pistes qui partent chez tes invitÃ©s. Â« Ajouter des pistes Â» (.ogg) ou glisse les fichiers ici : numÃ©rotÃ©s track1â€¦trackN pour toi. Jauge en bas : 100 Mo au plus.",
+      L"The CD tracks", L"Sent content > CD (or Radio): the tracks that go to your guests. \"Add tracks\" (.ogg) or drop the files here: numbered track1â€¦trackN for you. Gauge at the bottom: 100 MB at most.", "0.97.0" },
+    { L"Guide, NouveautÃ©s, CrÃ©dits", L"Les trois onglets de cette page, avec le champ Chercherâ€¦ qui filtre les articles. En bas de chaque article : â† prÃ©cÃ©dent et suivant â†’.",
+      L"Guide, What's new, Credits", L"The three tabs of this page, with the Searchâ€¦ field that filters the articles. At the bottom of every article: â† previous and next â†’.", "0.97.0" },
+    { L"Onglet HUD", L"Le style des jauges en jeu : Vanilla (celui du jeu), Carte, Anneaux ou Bandeau, avec un aperÃ§u. Puis sa taille, sa position, sa couleur, les jauges montrÃ©es, le panneau Ã‰quipe et les alertes. En jeu aussi : F10 â€º HUD.",
+      L"HUD tab", L"The style of the in-game gauges: Vanilla (the game's own), Card, Rings or Strip, with a preview. Then its size, position, colour, the gauges shown, the team panel and the alerts. In game too: F10 â€º HUD.", "0.97.11" },
     // 1.2.0 (20/10) : page OUTILS, l'editeur de carte (51)
-    { L"Outils", L"La clé en haut à droite, à gauche de l'étoile : des programmes à part. Le premier, l'éditeur de carte : un clic pour le télécharger, un autre pour le lancer, sur My Summer Car ou My Winter Car.",
+    { L"Outils", L"La clÃ© en haut Ã  droite, Ã  gauche de l'Ã©toile : des programmes Ã  part. Le premier, l'Ã©diteur de carte : un clic pour le tÃ©lÃ©charger, un autre pour le lancer, sur My Summer Car ou My Winter Car.",
       L"Tools", L"The wrench at the top right, left of the star: separate programs. The first one, the map editor: one click to download it, another to launch it, on My Summer Car or My Winter Car.", "1.2.0" },
-    { L"Addons dans la barre", L"Sous Mods : les voitures addons et la Fiad, chacune avec sa carte et sa livrée (gabarit, ton image).",
+    { L"Addons dans la barre", L"Sous Mods : les voitures addons et la Fiad, chacune avec sa carte et sa livrÃ©e (gabarit, ton image).",
       L"Add-ons in the sidebar", L"Under Mods: the add-on cars and the Fiad, each with its card and its livery (template, your image).", "1.6.6" },
-    // 1.8.9 (22/10) : parler au micro (touche ou automatique), difficulte de depart sous « Nouvelle partie » (52, 53)
-    { L"Parler : touche ou automatique", L"Réglages > Son & vocal, « Parler » : Appuyer sur V (tu parles en tenant la touche, comme avant) ou Automatique (le micro s'ouvre dès que tu parles ; seuil réglable, F6 le coupe). Aussi dans le salon, Options > Les miennes.",
+    // 1.8.9 (22/10) : parler au micro (touche ou automatique), difficulte de depart sous Â« Nouvelle partie Â» (52, 53)
+    { L"Parler : touche ou automatique", L"RÃ©glages > Son & vocal, Â« Parler Â» : Appuyer sur V (tu parles en tenant la touche, comme avant) ou Automatique (le micro s'ouvre dÃ¨s que tu parles ; seuil rÃ©glable, F6 le coupe). Aussi dans le salon, Options > Les miennes.",
       L"Talk: key or automatic", L"Settings > Sound & voice, \"Talk\": Press V (you talk while holding the key, as before) or Automatic (the mic opens as soon as you talk; adjustable threshold, F6 mutes it). Also in the lobby, Options > Mine.", "1.8.9" },
-    { L"Difficulté de départ", L"En hébergeant, choisis « Nouvelle partie » : la difficulté s'affiche juste dessous. Vanilla : le jeu tel quel ; Facile, Moyenne, Difficile : argent et carburant de départ ; Hasard. Pour tous, MWC et MSC. Défaut : Réglages > Co-op.",
+    { L"DifficultÃ© de dÃ©part", L"En hÃ©bergeant, choisis Â« Nouvelle partie Â» : la difficultÃ© s'affiche juste dessous. Vanilla : le jeu tel quel ; Facile, Moyenne, Difficile : argent et carburant de dÃ©part ; Hasard. Pour tous, MWC et MSC. DÃ©faut : RÃ©glages > Co-op.",
       L"Start difficulty", L"When hosting, pick \"New game\": the difficulty shows right below. Vanilla: the game as is; Easy, Medium, Hard: starting money and fuel; Random. For everyone, MWC and MSC. Default: Settings > Co-op.", "1.8.9" },
     // 1.15.11 (26/10) : copies automatiques des sauvegardes (55)
-    { L"Copies de secours", L"Avant chaque lancement, le lanceur copie la partie qui va être chargée, et avant une nouvelle version du mod. Les 10 dernières restent ici : Restaurer en un clic.",
+    { L"Copies de secours", L"Avant chaque lancement, le lanceur copie la partie qui va Ãªtre chargÃ©e, et avant une nouvelle version du mod. Les 10 derniÃ¨res restent ici : Restaurer en un clic.",
       L"Backup copies", L"Before every launch, the launcher copies the game about to be loaded, and before a new mod version. The last 10 stay here: Restore in one click.", "1.15.11" },
     // 1.15.12 (26/10) : Verifier la sauvegarde (56)
-    { L"Vérifier la sauvegarde", L"Une partie qui plante ou des pièces bizarres ? Sur sa fiche, Vérifier la sauvegarde signale ce qui ne va pas et répare ce qui est sûr, après une copie.",
+    { L"VÃ©rifier la sauvegarde", L"Une partie qui plante ou des piÃ¨ces bizarres ? Sur sa fiche, VÃ©rifier la sauvegarde signale ce qui ne va pas et rÃ©pare ce qui est sÃ»r, aprÃ¨s une copie.",
       L"Check the save", L"A game that crashes or odd parts? On its card, Check the save reports what is wrong and repairs what is safe, after a copy.", "1.15.12" },
     // lanceur-1.15.14 (26/10) : placement des sieges, avec une cle d'acces (57 ; sautee sans cle)
-    { L"Placement des sièges", L"Ta clé d'accès ouvre l'outil des places : exporte d'abord tes voitures depuis une partie où elles sont montées, puis ouvre l'outil. Bouton Exporter de l'outil : le zip à envoyer à JD.",
+    { L"Placement des siÃ¨ges", L"Ta clÃ© d'accÃ¨s ouvre l'outil des places : exporte d'abord tes voitures depuis une partie oÃ¹ elles sont montÃ©es, puis ouvre l'outil. Bouton Exporter de l'outil : le zip Ã  envoyer Ã  JD.",
       L"Seat placement", L"Your access key opens the seat tool: first export your cars from a save where they are assembled, then open the tool. The tool's Export button: the zip to send to JD.", "1.15.14" },
     // lanceur-1.15.16 (26/10) : Signaler un bug, a cote des Journaux (58)
-    { L"Signaler un bug", L"L'insecte en haut à droite, à côté des Journaux : tes dossiers et le formulaire, ici dans le lanceur. Connexion par un code (une fois), puis Nouveau dossier : les journaux de la partie se cochent sur place.",
+    { L"Signaler un bug", L"L'insecte en haut Ã  droite, Ã  cÃ´tÃ© des Journaux : tes dossiers et le formulaire, ici dans le lanceur. Connexion par un code (une fois), puis Nouveau dossier : les journaux de la partie se cochent sur place.",
       L"Report a bug", L"The bug icon at the top right, next to the Logs: your reports and the form, right here in the launcher. Sign in with a code (once), then New report: the game session's logs are ticked right there.", "1.15.16" },
     // lanceur-1.15.17 (27/10) : Importer une sauvegarde, en-tete des Sauvegardes (59)
-    { L"Importer une sauvegarde", L"Une sauvegarde téléchargée ou reçue (.zip, .rar, .7z) : elle devient une partie de ta liste, vérifiée tout de suite. Utiliser pour héberger, et tes invités la reçoivent.",
+    { L"Importer une sauvegarde", L"Une sauvegarde tÃ©lÃ©chargÃ©e ou reÃ§ue (.zip, .rar, .7z) : elle devient une partie de ta liste, vÃ©rifiÃ©e tout de suite. Utiliser pour hÃ©berger, et tes invitÃ©s la reÃ§oivent.",
       L"Import a save", L"A save downloaded or received (.zip, .rar, .7z): it becomes a game in your list, checked right away. Use for hosting, and your guests receive it.", "1.15.17" },
     // Kupla (27/10, cachee tant que kKuplaShown est faux : TutoSkip) : Addons s'ouvre sur Voitures / Mods (60)
-    { L"Addons : Voitures et Mods", L"Addons s'ouvre maintenant sur deux cartes : Voitures, les voitures addons comme avant, et Mods, les modules du mod co-op. Le premier : Kupla, l'optimisation co-op (bêta).",
+    { L"Addons : Voitures et Mods", L"Addons s'ouvre maintenant sur deux cartes : Voitures, les voitures addons comme avant, et Mods, les modules du mod co-op. Le premier : Kupla, l'optimisation co-op (bÃªta).",
       L"Add-ons: Cars and Mods", L"Add-ons now opens on two cards: Cars, the add-on cars as before, and Mods, the modules of the co-op mod. The first one: Kupla, the co-op optimization (beta).", KUPLA_SINCE },
     // lanceur-1.16.0 (27/10) : la nouvelle interface, par defaut (61 ; bulle au centre)
-    { L"Nouvelle interface", L"Fenêtre libre (agrandir, F11 plein écran), clair ou sombre, couleur selon le jeu, Ctrl+K pour chercher une page ou un réglage, barre d'état en bas. L'ancienne reste là : Réglages > Lanceur > Fenêtre du lanceur.",
+    { L"Nouvelle interface", L"FenÃªtre libre (agrandir, F11 plein Ã©cran), clair ou sombre, couleur selon le jeu, Ctrl+K pour chercher une page ou un rÃ©glage, barre d'Ã©tat en bas. L'ancienne reste lÃ  : RÃ©glages > Lanceur > FenÃªtre du lanceur.",
       L"New interface", L"Free window (maximize, F11 full screen), light or dark, colour by game, Ctrl+K to search a page or a setting, status bar at the bottom. The previous one is still there: Settings > Launcher > Launcher window.", "1.16.0" },
     // lanceur-1.16.7 (29/10) : le bouton Discord menait sur GitHub (lanceurs compiles sans discord.local.h), repare (62 ;
     // apres une mise a jour seulement, pas dans la visite complete : l'etape 15 presente deja le bouton)
     { L"Le Discord est de retour", L"Le bouton Discord ouvre de nouveau le serveur MWCoop : il menait sur GitHub depuis quelques versions. Viens nous dire bonjour !",
       L"Discord is back", L"The Discord button opens the MWCoop server again: it led to GitHub for a few versions. Come and say hi!", "1.16.7" },
     // lanceur-1.16.11 (01/11) : ombre des nuages corrigee, Reglages > Image > Ombres (63)
-    { L"Ombre des nuages corrigée", L"Réglages > Image > Ombres : l'ombre des nuages au sol n'a plus de grillage. Activée d'office ; coupée, l'ombre d'origine du jeu revient, tramée. Appliquée en direct, même en jeu.",
+    { L"Ombre des nuages corrigÃ©e", L"RÃ©glages > Image > Ombres : l'ombre des nuages au sol n'a plus de grillage. ActivÃ©e d'office ; coupÃ©e, l'ombre d'origine du jeu revient, tramÃ©e. AppliquÃ©e en direct, mÃªme en jeu.",
       L"Fixed cloud shadows", L"Settings > Image > Shadows: cloud shadows on the ground no longer have a grid pattern. On by default; turned off, the game's original dithered shadow comes back. Applied live, even in game.", "1.16.11" },
     // lanceur-1.16.21 (04/11) : accord avant les DLL d'un hote ; hotes de confiance, Reglages > Co-op > Chez moi (65)
-    { L"Tu choisis ce que tu reçois", L"Avant de recevoir les mods d'un hôte, le lanceur montre la liste exacte des fichiers .dll et te demande ton accord. Les hôtes à qui tu fais toujours confiance se retirent ici : Réglages > Co-op > Chez moi.",
+    { L"Tu choisis ce que tu reÃ§ois", L"Avant de recevoir les mods d'un hÃ´te, le lanceur montre la liste exacte des fichiers .dll et te demande ton accord. Les hÃ´tes Ã  qui tu fais toujours confiance se retirent ici : RÃ©glages > Co-op > Chez moi.",
       L"You choose what you receive", L"Before receiving a host's mods, the launcher shows the exact list of .dll files and asks for your OK. The hosts you always trust can be removed here: Settings > Co-op > On my side.", "1.16.21" },
     // lanceur-1.16.23 (06/11) : Mes tenues, page Personnage (66) ; Synchronise dans la barre, sous Guide (67)
     { L"Mes tenues", L"Enregistre plusieurs tenues sous le nom de ton choix (travail, week-end, rallye) et remets-les d'un clic : page Personnage, onglet Mes tenues.",
       L"My outfits", L"Save several outfits under the name of your choice (work, weekend, rally) and put them back on with one click: Character page, My outfits tab.", "1.16.23" },
-    { L"Ce qui est synchronisé", L"Nouvelle ligne dans la barre, sous Guide : tout ce que MWCoop partage entre les joueurs, ce que chacun garde pour lui, et quoi faire si quelque chose diffère.",
+    { L"Ce qui est synchronisÃ©", L"Nouvelle ligne dans la barre, sous Guide : tout ce que MWCoop partage entre les joueurs, ce que chacun garde pour lui, et quoi faire si quelque chose diffÃ¨re.",
       L"What's synced", L"New line in the bar, under Guide: everything MWCoop shares between players, what each player keeps to themselves, and what to do if something differs.", "1.16.23" },
     // lanceur-1.16.23 (06/11) : dossier de mods a part, page Mods (68) ; sauvegarde automatique, Reglages > Co-op (69)
-    { L"Dossier de mods à part", L"Avec le MSCLoader de MWCoop, tu peux garder des mods à part pour la coop : page Mods, « Dossier de mods à part ». Coupé d'office. « Copier mes mods » copie, sans rien déplacer. Le MSCLoader officiel ne change pas.",
+    { L"Dossier de mods Ã  part", L"Avec le MSCLoader de MWCoop, tu peux garder des mods Ã  part pour la coop : page Mods, Â« Dossier de mods Ã  part Â». CoupÃ© d'office. Â« Copier mes mods Â» copie, sans rien dÃ©placer. Le MSCLoader officiel ne change pas.",
       L"Separate mods folder", L"With MWCoop's MSCLoader, you can keep separate mods for co-op: Mods page, \"Separate mods folder\". Off by default. \"Copy my mods\" copies, without moving anything. The official MSCLoader does not change.", "1.16.23" },
-    { L"Sauvegarde automatique", L"L'hôte peut faire sauvegarder la partie toutes les 5 à 30 minutes : Réglages > Co-op, ou dans le salon. Coupée d'office. À chaque sauvegarde, gel de quelques secondes pour tous, plus sur une grosse partie.",
+    { L"Sauvegarde automatique", L"L'hÃ´te peut faire sauvegarder la partie toutes les 5 Ã  30 minutes : RÃ©glages > Co-op, ou dans le salon. CoupÃ©e d'office. Ã€ chaque sauvegarde, gel de quelques secondes pour tous, plus sur une grosse partie.",
       L"Autosave", L"The host can have the game saved every 5 to 30 minutes: Settings > Co-op, or in the lobby. Off by default. At each save, a freeze of a few seconds for everyone, longer on a big game.", "1.16.23" },
     // lanceur-1.16.25 (07/11) : SOLO et SOLO COOP sur l'Accueil (70)
     { L"Solo ou Solo Coop", L"Deux boutons sur l'Accueil : SOLO, le jeu sans le mod ; SOLO COOP, seul avec le mod et ses ajouts, sur la sauvegarde de ton choix.",
       L"Solo or Solo Coop", L"Two buttons on Home: SOLO, the game without the mod; SOLO COOP, alone with the mod and its additions, on the save of your choice.", "1.16.25" },
     // lanceur-1.16.28 (07/11) : onglet Casque de la page Personnage (71)
-    { L"Casque perso", L"Nouvel onglet Casque sur la page Personnage : peins ton casque sur le gabarit, puis achète-le en jeu au magasin CARDINAL.",
+    { L"Casque perso", L"Nouvel onglet Casque sur la page Personnage : peins ton casque sur le gabarit, puis achÃ¨te-le en jeu au magasin CARDINAL.",
       L"Custom helmet", L"New Helmet tab on the Character page: paint your helmet on the template, then buy it in game at the CARDINAL shop.", "1.16.28" },
-    // lanceur-1.16.29 (07/11) : onglet Bobines de la page Médias (72), avec le Guide du cinéma
-    { L"Bobines du cinéma", L"Nouvel onglet Bobines sur la page Médias : les films de chaque partie, avec leur durée et où ils servent. Importe une vidéo, renomme, exporte en .mp4 ou fais de la place.",
+    // lanceur-1.16.29 (07/11) : onglet Bobines de la page MÃ©dias (72), avec le Guide du cinÃ©ma
+    { L"Bobines du cinÃ©ma", L"Nouvel onglet Bobines sur la page MÃ©dias : les films de chaque partie, avec leur durÃ©e et oÃ¹ ils servent. Importe une vidÃ©o, renomme, exporte en .mp4 ou fais de la place.",
       L"Cinema reels", L"New Reels tab on the Media page: the films of each game, with their length and where they are used. Import a video, rename, export as .mp4 or free up space.", "1.16.29" },
     // lanceur-1.16.30 : page Carnet du copilote (73)
-    { L"Carnet du copilote", L"Nouvelle page Carnet : pose tes notes de rallye sur le tracé des spéciales. En jeu, le copilote les lit carnet en main.",
+    { L"Carnet du copilote", L"Nouvelle page Carnet : pose tes notes de rallye sur le tracÃ© des spÃ©ciales. En jeu, le copilote les lit carnet en main.",
       L"Co-driver's pace notes", L"New Pace notes page: place your rally notes on the stages' layout. In game, the co-driver reads them notebook in hand.", "1.16.30" },
-    { L"C'est parti !", L"Bon jeu à plusieurs en Finlande. Et si quelque chose ne va pas : les journaux, et le Discord.",
+    { L"C'est parti !", L"Bon jeu Ã  plusieurs en Finlande. Et si quelque chose ne va pas : les journaux, et le Discord.",
       L"Let's go!", L"Have fun together in Finland. And if something goes wrong: the logs, and the Discord.", "0.42.0" },
 };
 static const int kTutoN = (int)(sizeof(kTuto) / sizeof(kTuto[0]));
-// My Summer Car (19/10, demande de JD : « tout doit parler de la SATSUMA ») : la SATSUMA n'a ni finition ni plaque VIN
+// My Summer Car (19/10, demande de JD : Â« tout doit parler de la SATSUMA Â») : la SATSUMA n'a ni finition ni plaque VIN
 // (etapes 25 et 33 sautees) ; les bulles de la voiture (7, 34) parlent de la SATSUMA.
-static const TutoStep kTutoMsc7 = { L"Personnage et voiture", L"Ton apparence complète (silhouette, chapeau, lunettes, cheveux, visage, haut, pantalon) en 3D, et la couleur de ta SATSUMA.",
+static const TutoStep kTutoMsc7 = { L"Personnage et voiture", L"Ton apparence complÃ¨te (silhouette, chapeau, lunettes, cheveux, visage, haut, pantalon) en 3D, et la couleur de ta SATSUMA.",
     L"Character and car", L"Your full look (build, hat, glasses, hair, face, top, pants) in 3D, and your SATSUMA color.", "0.42.0" };
-static const TutoStep kTutoMsc34 = { L"Peinture perso de la SATSUMA", L"Dans Voiture, en haut de l'aperçu : ta propre peinture sur la SATSUMA, peinte sur le gabarit du jeu. En jeu, achète « Custom paint made by artist » à l'atelier de Fleetari ; l'hôte l'envoie à ses invités.",
+static const TutoStep kTutoMsc34 = { L"Peinture perso de la SATSUMA", L"Dans Voiture, en haut de l'aperÃ§u : ta propre peinture sur la SATSUMA, peinte sur le gabarit du jeu. En jeu, achÃ¨te Â« Custom paint made by artist Â» Ã  l'atelier de Fleetari ; l'hÃ´te l'envoie Ã  ses invitÃ©s.",
     L"SATSUMA custom paint", L"In Car, at the top of the preview: your own paint on the SATSUMA, painted on the game's template. In game, buy \"Custom paint made by artist\" at Fleetari's repair shop; the host sends it to their guests.", "0.83.4" };
 static const TutoStep &TutoStepOf(int i)
 {
@@ -221,7 +221,7 @@ static RectF TutoTarget(int i)
     case 12: return g_navR[TAB_API];   // (raccourci de l'en-tete : ui.inc HeadPage)
     case 13: return g_navR[TAB_COOP];
     case 14: return join(g_btn[B_LANG].r, g_btn[B_THEME].r);
-    case 15: return g_btn[B_DISCORD].r;
+    case 15: return join(g_btn[B_LANG].r, g_btn[B_THEME].r);   // (Discord button removed)
     case 16: { RectF a = kMscSrcOff, b = kMscReinst; return RectF(a.X - 110, a.Y, b.X + b.Width - a.X + 110, a.Height); }
     case 17: return g_setSteamRow;   // (page Reglages, onglet Lanceur : gfx.inc)
     case 18: return g_setUninst;
@@ -261,10 +261,10 @@ static RectF TutoTarget(int i)
     case 50: return TutoSetTab(SET_HUD);                     // onglet HUD (TutoGo l'ouvre)
     // 1.2.0
     case 51: return g_navR[TAB_TOOLS];                       // raccourci Outils de l'en-tete (ui.inc DrawHeader)
-    case 52: return g_navR[TAB_ADDONS];                      // 1.6.6 : Addons dans la barre (cible oubliee jusqu'en 1.8.9 : bulle au centre)
+    case 52: return g_navR[TAB_MODS];                      // 1.6.6 : Addons dans la barre (cible oubliee jusqu'en 1.8.9 : bulle au centre)
     // 1.8.9
     case 53: return TutoSetTab(SET_SON);                     // onglet Son & vocal (SetTutoTab l'ouvre) : Parler
-    case 54: return g_btn[B_HOST].r;                         // HEBERGER : la difficulte sous « Nouvelle partie » (carte de droite du salon)
+    case 54: return g_btn[B_HOST].r;                         // HEBERGER : la difficulte sous Â« Nouvelle partie Â» (carte de droite du salon)
     // 1.15.11
     case 55: return g_saveCopiesR;                           // Copies de secours (carte de droite des Sauvegardes : saves.inc)
     // 1.15.12
@@ -275,19 +275,17 @@ static RectF TutoTarget(int i)
     case 58: return g_btn[B_BUG].r;                          // Signaler un bug (en-tete, a cote des Journaux : ui.inc DrawHeader)
     // 1.15.17
     case 59: return g_saveImportR;                           // Importer une sauvegarde (en-tete des Sauvegardes : ui.inc DrawHeader)
-    case 60: return g_navR[TAB_ADDONS];                      // Addons : Voitures et Mods (barre ; modules.inc)
+    case 60: return g_navR[TAB_MODS];                      // Addons : Voitures et Mods (barre ; modules.inc)
     // 1.16.7
     case 73: return g_navR[TAB_CARNET];                      // Carnet dans la barre
-    case 72: return MediaTabRect(0);                         // Bobines (en-tete de la page Médias : media.inc, bobines.inc)
+    case 72: return MediaTabRect(0);                         // Bobines (en-tete de la page MÃ©dias : media.inc, bobines.inc)
     case 71: return PersoTabRect(3);                         // Casque (en-tete de la page Personnage : tenue.inc, casque.inc)
     case 70: return g_btn[B_SOLOCOOP].r;                     // SOLO COOP (Accueil)
     case 69: return TutoSetTab(SET_COOP);                    // onglet Co-op (SetTutoTab l'ouvre) : sauvegarde automatique
     case 68: return g_mscSepR;                               // Dossier de mods a part (page Mods, MSCLoader de MWCoop ; sinon bulle au centre)
-    case 67: return g_navR[TAB_SYNC];                        // Synchronise dans la barre (sous Guide)
     case 66: return PersoTabRect(2);                         // Mes tenues (en-tete de la page Personnage : tenue.inc)
     case 65: return TutoSetTab(SET_COOP);                    // onglet Co-op (SetTutoTab l'ouvre) : hotes de confiance
     case 63: return TutoSetTab(SET_IMAGE);                   // onglet Image (SetTutoTab l'ouvre) : ombre des nuages corrigee
-    case 62: return g_btn[B_DISCORD].r;                      // le Discord est de retour (bouton de la barre)
     }
     return RectF(0, 0, 0, 0);
 }
@@ -306,7 +304,7 @@ static int VerCmp(const char *a, const char *b)
     for (int i = 0; i < 3; i++) if (x[i] != y[i]) return x[i] < y[i] ? -1 : 1;
     return 0;
 }
-// Version notee « vue jusqu'a » : celle du LANCEUR (les since des bulles depuis 1.15.0 : 1.15.11, 1.15.12...), la meme
+// Version notee Â« vue jusqu'a Â» : celle du LANCEUR (les since des bulles depuis 1.15.0 : 1.15.11, 1.15.12...), la meme
 // sur My Winter Car et My Summer Car. Avant : MWCoopersion.txt, le mod (1.15.8...), toujours plus vieux que les since
 // du lanceur depuis les flux separes -- ces bulles revenaient a chaque lancement (JD, 26/10, Copies de secours).
 static std::wstring TutoSeenVer() { std::wstring v = LauncherVer(); return v.empty() ? Widen(MyVersionRaw()) : v; }
@@ -513,3 +511,4 @@ static void DrawTuto(Graphics &g)
         Text(g, lab, r, 12.5f, FontStyleBold, k == 1 ? kOnAcc : hot ? kAcc : kGrey);
     }
 }
+
