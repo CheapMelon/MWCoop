@@ -318,30 +318,37 @@ static void ShellDrawStatus(Graphics &g, const std::wstring &status, int kind, f
     Pen ln(g_soft.line, 1); g.DrawLine(&ln, s.X, s.Y + 0.5f, s.X + s.Width, s.Y + 0.5f);
     float x = 18, cy = s.Y + s.Height / 2;
     bool ok = !g_gameDir.empty();
-    std::wstring chip; int ck;
-    if (!ok) { chip = T(L"Jeu introuvable", L"Game not found"); ck = SC_BAD; }
-    else if (g_localVer.empty()) { chip = T(L"Mod absent", L"Mod missing"); ck = SC_BAD; }
-    else if (g_busy) { chip = T(L"Mise à jour…", L"Updating…"); ck = SC_WARN; }
-    else if (!UpdAvail().empty()) { chip = T(L"Mise à jour disponible", L"Update available"); ck = SC_WARN; }
-    else { chip = T(L"Mod à jour", L"Mod up to date"); ck = SC_OK; }
-    x += SoftChip(g, x, cy - 12, chip, ck, ck == SC_OK ? IC_CHECK : -1) + 12;
     Graphics &mg = MeasureG();
-    std::wstring gl = ok ? std::wstring(GM().name) + (g_localVer.empty() ? L"" : L" · " + g_localVer.substr(0, g_localVer.find(L'-'))) : std::wstring(T(L"My Winter Car introuvable", L"My Winter Car not found"));
+
+    // MWCoop version chip (left)
+    if (!g_localVer.empty()) {
+        std::wstring mv = L"MWCoop " + g_localVer.substr(0, g_localVer.find(L'-'));
+        int ck = g_busy ? SC_WARN : (!UpdAvail().empty() ? SC_WARN : SC_OK);
+        x += SoftChip(g, x, cy - 12, mv, ck, ck == SC_OK ? IC_CHECK : -1) + 12;
+    } else if (ok) {
+        x += SoftChip(g, x, cy - 12, T(L"Mod absent", L"Mod missing"), SC_BAD) + 12;
+    }
+
+    // Game name + game version (not mod version)
+    std::wstring gl = ok ? std::wstring(GM().name) + L" " + g_gameVer : std::wstring(T(L"My Winter Car introuvable", L"My Winter Car not found"));
     float gw = MeasureW(mg, gl, 12.5f, FontStyleBold) + 4;
     Text(g, gl, RectF(x, cy - 10, gw, 20), 12.5f, FontStyleBold, ok ? g_soft.ink : g_soft.bad, StringAlignmentNear);
     x += gw + 10;
-    {   // changer de dossier / choisir l'exe
+
+    // changer de dossier / choisir l'exe
+    {   
         Button &eb = g_btn[B_EXE];
         const wchar_t *el = ok ? T(L"Changer de dossier", L"Change folder") : T(L"Choisir l'exe…", L"Choose exe…");
         float lw = MeasureW(mg, el, 12, FontStyleRegular) + 4;
         eb.r = DipToCard(RectF(x, cy - 10, lw, 20));
         if (eb.visible) { Text(g, el, RectF(x, cy - 10, lw, 20), 12, FontStyleUnderline, WithA(eb.hover > 0.01f ? g_soft.acc : g_soft.faint, eb.enabled ? 1.0f : 0.4f), StringAlignmentNear); x += lw + 14; }
     }
+
     // droite : langue, version du lanceur
     float rx = s.X + s.Width - 18;
     { const wchar_t *lg = g_fr ? L"FR" : g_ru ? L"RU" : g_ar ? L"AR" : L"EN"; float lw = SoftChipW(lg); rx -= lw; SoftChip(g, rx, cy - 12, lg, SC_ACC); rx -= 10; }
-    if (g_shW >= 1100) { std::wstring lv = std::wstring(T(L"lanceur ", L"launcher ")) + LauncherVer(); float lw = MeasureW(mg, lv, 12, FontStyleRegular) + 4; rx -= lw; Text(g, lv, RectF(rx, cy - 10, lw, 20), 12, FontStyleRegular, g_soft.faint, StringAlignmentNear); rx -= 14; }   // (fenetre etroite : la version du lanceur s'efface, le reste respire)
-    if (g_lobby != LB_NONE) {   // salon en cours : cliquable
+    if (g_shW >= 1100) { std::wstring lv = std::wstring(T(L"lanceur ", L"launcher ")) + LauncherVer(); float lw = MeasureW(mg, lv, 12, FontStyleRegular) + 4; rx -= lw; Text(g, lv, RectF(rx, cy - 10, lw, 20), 12, FontStyleRegular, g_soft.faint, StringAlignmentNear); rx -= 14; }
+    if (g_lobby != LB_NONE) {
         EnterCriticalSection(&g_lcs); int n = (int)g_peers.size(); LeaveCriticalSection(&g_lcs);
         wchar_t b[64]; swprintf_s(b, n > 1 ? T(L"Salon en cours · %d joueurs", L"Lobby open · %d players") : T(L"Salon en cours · %d joueur", L"Lobby open · %d player"), n);
         float cw = SoftChipW(b) + 16; rx -= cw;
@@ -349,6 +356,7 @@ static void ShellDrawStatus(Graphics &g, const std::wstring &status, int kind, f
         HotZone(RectF(rx, cy - 12, cw, 24), UI_STATUS_LOBBY);
         rx -= 14;
     }
+
     // milieu : le message courant (couleur selon son genre), barre de progression dessous
     float sw = rx - x;
     if (sw > 60 && !status.empty()) {

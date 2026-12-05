@@ -34,7 +34,7 @@ if ($Nightly -ne ($Version -match 'nightly')) { throw "-Nightly va avec une vers
 if ($Version -notmatch '^\d+\.\d+\.\d+(-nightly\.\d+)?$') { throw "version attendue : X.Y.Z (ou X.Y.Z-nightly.N)" }
 if ($SansAnnonce -and ($Ping -or $Merci -or $Image)) { throw "-SansAnnonce : -Ping, -Merci et -Image ne servent qu'a l'annonce Discord" }
 $root = Split-Path $PSScriptRoot
-$repo = 'Parricidium/MWCoop'
+$repo = 'CheapMelon/MWCoop'
 $kLastGlobal = '1.15.0'
 $prefix = @{ tout = 'v'; mwc = 'mwc-'; msc = 'msc-'; lanceur = 'lanceur-'; outils = 'outils-' }[$Jeu]
 $tag = "$prefix$Version"
