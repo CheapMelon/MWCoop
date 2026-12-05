@@ -1506,7 +1506,7 @@ static float SigDrawError(Graphics &g, float x, float y, float w, const RectF &c
     auto btn = [&](const std::wstring &s, int id, bool primary, int icon) { float bw = SigBtnW(s, icon >= 0); SoftButton(g, RectF(bx, y, bw, 46), s, id, primary, icon); SigHot(RectF(bx, y, bw, 46), id, clip); bx += bw + 10; };
     btn(T(L"Réessayer", L"Retry"), UI_SIG_RETRY, true, IC_UNDO);
     btn(T(L"Ouvrir le site dans le navigateur", L"Open the site in the browser"), UI_SIG_BROWSER, false, IC_GLOBE);
-    if (BugPanelPossible()) btn(T(L"Le formulaire du site (panneau)", L"The site's form (panel)"), UI_SIG_PANEL, false, IC_BUG);
+    if (!SigActive()) btn(T(L"Le formulaire du site (panneau)", L"The site's form (panel)"), UI_SIG_PANEL, false, IC_BUG);
     y += 46 + 10;
     return y - y0;
 }
@@ -1573,7 +1573,7 @@ static bool SigClick(int id)
     case UI_SIG_REFRESH: g_sigMesOk = false; if (!g_sigCapture) SigGo(SOP_MES); return true;
     case UI_SIG_BACK: case UI_SIG_TOLIST: SigOpenList(); return true;
     case UI_SIG_RETRY: g_sigView = SV_LOADING; g_sigFatal.clear(); SigGo(g_sigTxOk ? (g_sigLogged ? SOP_MOI : SOP_TEXTES) : SOP_TEXTES); if (g_sigTxOk && !g_sigLogged) g_sigView = SV_LOGIN; return true;
-    case UI_SIG_PANEL: WritePrivateProfileStringW(L"Lanceur", L"SignalerNatif", L"0", g_iniLauncher.c_str()); LaunchLog("signalement : repli sur le panneau du site (SignalerNatif=0)"); BugOpen(); return true;
+    case UI_SIG_PANEL: WritePrivateProfileStringW(L"Lanceur", L"SignalerNatif", L"0", g_iniLauncher.c_str()); LaunchLog("signalement : repli sur le panneau du site (SignalerNatif=0)"); SigOpen(); return true;
     case UI_SIG_CAMARCHE: if (g_sigSel >= 0) SigGo(SOP_CAMARCHE, g_sigMes[g_sigSel].n); return true;
     case UI_SIG_TOUJOURS: g_sigAddMode = 2; g_sigAddText.clear(); g_sigFocus = 500; SigZipCount(); return true;
     case UI_SIG_COMPLETER: g_sigAddMode = 1; g_sigAddText.clear(); g_sigFocus = 500; SigZipCount(); return true;
@@ -1646,7 +1646,7 @@ static void SigCaptureState(const std::wstring &st)
     else if (st == L"signaler-natif-formulaire-erreurs") { SigFormBuild(); g_sigView = SV_FORM; SigValidate(); g_sigNote = ST("erCorriger"); g_sigNoteKind = SC_BAD; }
     else if (st == L"signaler-natif-envoi") { g_sigView = SV_SEND; g_sigProg = T(L"Envoi des journaux (2/3)…", L"Sending the logs (2/3)…"); g_sigFrac = 0.4f; }
     else if (st == L"signaler-natif-merci") { g_sigView = SV_DONE; g_sigDoneN = 43; }
-    else if (st == L"signaler-natif-erreur") { g_sigView = SV_ERROR; g_sigFatal = T(L"Site de signalement injoignable (erreur 12029)", L"Bug report site unreachable (error 12029)"); g_bugPossible = 1; }
+    else if (st == L"signaler-natif-erreur") { g_sigView = SV_ERROR; g_sigFatal = T(L"Site de signalement injoignable (erreur 12029)", L"Bug report site unreachable (error 12029)"); }
 }
 
 // ---- essai cache : parcours complet contre le relais local de [Site Tableau] (faux Discord), jamais de fenetre.

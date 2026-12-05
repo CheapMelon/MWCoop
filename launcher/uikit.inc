@@ -95,7 +95,7 @@ enum {
     UI_LOBBY_OPT = 10400,         // + option * 3 + (0 ligne / interrupteur, 1 fleche gauche, 2 fleche droite)
     UI_LANCEUR_UPDATE = 10000,    // NOUVEAUTES / REGLAGES : mettre a jour le lanceur (flux lanceur-, 1.15.0)
     UI_ADDONS_CARS = 10010, UI_ADDONS_MODS, UI_ADDONS_HOME, UI_KUPLA_RENDU,   // ADDONS (modules.inc) : cartes Voitures / Mods, retour a l'accueil, case Rendu de Kupla
-    UI_BUG_ZIP = 10020, UI_BUG_BROWSER, UI_BUG_CLOSE, UI_SET_SIGNALNAV,       // SIGNALER UN BUG (signalement.inc) : la bande du panneau ; Reglages > Lanceur : dans le navigateur
+    UI_SET_SIGNALNAV = 10020,       // REGLAGES > Lanceur : signaler dans le navigateur (legacy fallback)
     UI_KUPLA_NIVEAU = 10030, UI_KUPLA_COMPTEUR = 10033,                       // ADDONS > Mods, carte Kupla (modules.inc) : niveau (+0..2 : leger / moyen / fort), compteur d'images par seconde
     UI_SET_INTERFACE = 10040, UI_SET_FENMEM = 10042, UI_SET_ANIMRED,          // REGLAGES > Lanceur > Fenetre du lanceur (fenetre.inc) : ancienne / nouvelle (+0/1), memoire de la taille, animations reduites
     UI_SET_THEMENOUV = 10044, UI_SET_SIGNALNATIF = 10047,                   // + 0..2 theme ; 10047 : Reglages > Lanceur > Depannage, signalement natif (signalnatif.inc, nouvelle interface)                                                 // + 0..2 : theme de la nouvelle interface, Clair / Sombre / Auto (soft.inc)

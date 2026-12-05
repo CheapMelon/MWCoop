@@ -1999,7 +1999,7 @@ static void UpdateTick()
 
 // ---------------------------------------------------------------- boutons
 // Pages (lanceur 2026, barre de navigation a gauche : ui.inc). TAB_COOP : les reglages ; TAB_SKIN : la tenue.
-enum { TAB_HOME, TAB_LOBBY, TAB_SKIN, TAB_CAR, TAB_CONTENT, TAB_MODS, TAB_NOTES, TAB_LOGS, TAB_COOP, TAB_API, TAB_GFX, TAB_CREDITS, TAB_WIKI, TAB_VHS, TAB_ALBUM, TAB_SAVES, TAB_TOOLS, TAB_BUG, TAB_ADDONS, TAB_SYNC, TAB_CARNET, TAB_COUNT };   // (TAB_ADDONS : raccourci de la barre vers l'onglet Addons de la page Voiture, jamais g_tab ; TAB_SYNC : raccourci vers l'article « Ce qui est synchronise » du Guide, jamais g_tab ; TAB_BUG : Signaler un bug dans le lanceur, signalement.inc, hors de la barre)
+enum { TAB_HOME, TAB_LOBBY, TAB_SKIN, TAB_CAR, TAB_CONTENT, TAB_MODS, TAB_NOTES, TAB_LOGS, TAB_COOP, TAB_API, TAB_GFX, TAB_CREDITS, TAB_WIKI, TAB_VHS, TAB_ALBUM, TAB_SAVES, TAB_TOOLS, TAB_BUG, TAB_ADDONS, TAB_SYNC, TAB_CARNET, TAB_COUNT };   // (TAB_ADDONS : raccourci de la barre vers l'onglet Addons de la page Voiture, jamais g_tab ; TAB_SYNC : raccourci vers l'article « Ce qui est synchronise » du Guide, jamais g_tab ; TAB_BUG : Signaler un bug dans le lanceur (natif), hors de la barre)
 static int g_tab = TAB_HOME;
 
 enum { B_HOST, B_JOIN, B_SOLO, B_EXE, B_BUY, B_THEME, B_CLOSE, B_MIN, B_LOGS, B_COLOR, B_LOGDIR, B_LOGZIP, B_GITHUB, B_KOFI, B_NETIP, B_NETSTEAM, B_UPDATE, B_LANG, B_DISCORD, B_UPDLANCEUR, B_BUG, B_MAX, B_SOLOCOOP, B_COUNT };   // (B_MAX : Agrandir, nouvelle interface seulement -- fenetre.inc)   // (Journaux, API et Credits : raccourcis de page de l'en-tete, ui.inc HeadPage)
@@ -5059,8 +5059,7 @@ static std::wstring FitText(const std::wstring &s, float px, int style, float ma
 #include "es2.inc"   // (lecture et reecriture des sauvegardes du jeu : Verifier la sauvegarde)
 #include "places.inc"   // (outil des places reserve : ID MWCoop, cle d'acces signee par JD, cles retirees)
 #include "outils-places.inc"   // (page Outils : bandeau Placement des sieges, [Addons et Tools])
-#include "signalement.inc"
-#include "signalnatif.inc"   // (refonte L5 : Signaler un bug natif -- API JSON du site, connexion par code, Mes dossiers, formulaire, envoi des zips)   // (Signaler un bug : le site de signalement dans le lanceur, moteur WebView2 ; sinon BugReport)
+#include "signalnatif.inc"   // (refonte L5 : Signaler un bug natif -- API JSON du site, connexion par code, Mes dossiers, formulaire, envoi des zips)
 #include "carnet.inc"   // (page Carnet : editeur du carnet de notes du copilote, 07/11 ; apres signalnatif.inc pour Jv)
 #include "ui.inc"
 #include "wiki.inc"
@@ -7062,19 +7061,11 @@ static std::wstring ZipToDesktop(const std::vector<std::wstring> &files, const s
 }
 static void ZipToDesktop(const std::vector<std::wstring> &files, const std::wstring &tag) { ZipToDesktop(files, tag, L"MWCoop-journaux-", false); }
 
-// Bouton « Signaler un bug » de l'en-tete (a cote des Journaux, demande de JD 26/10) : le formulaire du site
-// (kBugSiteUrl, dans la langue du lanceur) dans le navigateur, et s'il y a des journaux, le zip (comme Journaux > Creer
-// un zip) sur le Bureau, montre dans l'explorateur pour le glisser dans le formulaire.
+// Bouton « Signaler un bug » de l'en-tete (a cote des Journaux, demande de JD 26/10) : formulaire natif
+// (API JSON du site, connexion par code Discord, Mes dossiers, formulaire, envoi des zips).
 static void BugReport()
 {
-    if (g_state == ST_IDLE && BugPanelWanted()) { LaunchLog("signaler un bug : panneau integre"); BugOpen(); return; }   // (partie en cours : le navigateur, la page du serveur reste)   // (27/10 : Windows 10+, pas Wine, moteur WebView2 present, pas de reglage « dans le navigateur »)
-    std::wstring url = std::wstring(kBugSiteUrl) + L"?lang=" + LangCode();
-    ShellOpen(url.c_str());
-    std::vector<std::wstring> files = ZipFiles();
-    LaunchLog("signaler un bug : %s, %d journal(aux)", Narrow(url, CP_UTF8).c_str(), (int)files.size());
-    if (files.empty()) { SetStatus(K_WARN, T(L"Formulaire ouvert, mais aucun journal pour l'instant : lance le jeu avec MWCoop d'abord", L"Form opened, but no logs yet: start the game with MWCoop first")); return; }
-    if (ZipToDesktop(files, L"", L"MWCoop-signalement-", true).empty()) return;
-    SetStatus(K_OK, T(L"Formulaire ouvert : glisses-y le zip des journaux (sur le Bureau)", L"Form opened: drag the logs zip (on the Desktop) into it"));
+    SigOpen();
 }
 
 static void OnButton(int id)
@@ -7149,7 +7140,7 @@ static void Tick()
     LobbySoundsTick();
     SteamTick();
     MscTick();
-    BugPanelSync(); BugTestTick(); SigTick();   // (signalement.inc : la popup du site suit la fenetre, ou se cache)
+    SigTick();
     if (g_debug && (g_state == ST_LAUNCH || g_state == ST_RUNNING) && g_launchT) {   // (DLL du jeu a 5 et 15 s ; 30 s : RunTick)
         static DWORD doneFor, step;
         if (doneFor != g_launchT) { doneFor = g_launchT; step = 0; }
@@ -7239,7 +7230,7 @@ static void Tick()
                 if (g_uiHot != lastUiHot) { for (const HotRect &z : g_zones) if (z.id == lastUiHot || z.id == g_uiHot) InvalidateCard(z.r, 30); lastUiHot = g_uiHot; if (g_uiHot < 0 && lastUiHot < 0) {} }
                 if (g_hot != lastHot) { if (lastHot >= 0 && lastHot < B_COUNT) InvalidateCard(g_btn[lastHot].r, 30); if (g_hot >= 0 && g_hot < B_COUNT) InvalidateCard(g_btn[g_hot].r, 30); lastHot = g_hot; }
             }
-            mix((size_t)(g_railScroll * 4)); mix((size_t)(g_scroll[g_tab] * 4)); mix((size_t)g_setTab); mix((size_t)g_wikiSel); mix((size_t)(g_tuto + 2)); mix((size_t)g_guide); mix((size_t)g_palOpen); mix((size_t)g_bugState);
+            mix((size_t)(g_railScroll * 4)); mix((size_t)(g_scroll[g_tab] * 4)); mix((size_t)g_setTab); mix((size_t)g_wikiSel); mix((size_t)(g_tuto + 2)); mix((size_t)g_guide); mix((size_t)g_palOpen);
             mix((size_t)g_mscHot + 2); mix((size_t)g_logRowHot + 2); mix((size_t)g_carHot + 2); mix((size_t)g_lobbyHot + 2); mix((size_t)g_skinHot + 2); mix((size_t)g_contentHot + 2); mix((size_t)g_srvHot + 2);
             EnterCriticalSection(&g_lcs); mix(g_peers.size()); LeaveCriticalSection(&g_lcs);
             if (sig != lastSig) { lastSig = sig; InvalidateAll(); }
@@ -7336,7 +7327,6 @@ static LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM wp, LPARAM lp)
     switch (m) {
     case WM_TIMER:
         if (wp == 77) { KillTimer(h, 77); TestLog("test : fin (hote garde ouvert)"); DestroyWindow(h); return 0; }
-        if (wp == 79) { KillTimer(h, 79); LaunchLog("testsignal : delai depasse (etat %d)", g_bugState); g_bugTestDone = 1; g_bugTestEndT = 0; return 0; }   // (essai /testsignal panneau)
         if (wp == 78) {   // essai /lancer : le vrai Launch() une fois la recherche de mise a jour finie
             if (g_busy) return 0;
             KillTimer(h, 78);
@@ -7592,10 +7582,9 @@ static LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         }
         return 0;
     }
-    case WM_WINDOWPOSCHANGED: BugPanelSync(); break;   // (signalement.inc : la popup du site suit la fenetre)
+    case WM_WINDOWPOSCHANGED: break;
     case WM_CLOSE: LobbyClose(); g_state = ST_CLOSING; UiNewFlagClear(); return 0;
     case WM_DESTROY:
-        BugPanelClose();
         LobbyClose();
         SteamDown();
         PostQuitMessage(0);
@@ -8269,20 +8258,6 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
                 ((unsigned long long)fa.nFileSizeHigh << 32) | fa.nFileSizeLow, kZipSiteMax, Narrow(kBugSiteUrl, CP_UTF8).c_str(), Narrow(LangCode()).c_str());
         return 0;
     }
-    // Essai : /testsignal <journal> <mode> -- Signaler un bug dans le lanceur (signalement.inc) : win7 / wine / absent (la
-    // decision seulement : navigateur), panneau (le vrai moteur WebView2 sur une fenetre jamais montree : page chargee, puis
-    // une navigation hors liste, refusee ; fin au bout de 30 s au plus). Jamais de navigateur ni de fenetre pendant l'essai.
-    if (argc >= 3 && !_wcsicmp(argv[1], L"/testfenetre")) { g_launcherLog = argv[2]; g_winTest = true; }   // (fenetre.inc : la nouvelle fenetre, jamais montree)
-    if (argc >= 4 && !_wcsicmp(argv[1], L"/testsignalnatif")) return SigSelfTest(argv[2], argv[3]);   // (signalnatif.inc : parcours complet contre le relais local de [Site Tableau])
-    if (argc >= 4 && !_wcsicmp(argv[1], L"/testsignal")) {
-        g_launcherLog = argv[2];
-        std::wstring mode = argv[3];
-        if (mode == L"win7") SetEnvironmentVariableW(L"MWCOOP_WIN7", L"1");
-        else if (mode == L"wine") { g_wine = "9.0"; g_wineSim = true; }
-        else if (mode == L"absent") SetEnvironmentVariableW(L"MWCOOP_SANS_WEBVIEW", L"1");
-        if (mode != L"panneau") { LaunchLog("testsignal : mode %s -> %s", Narrow(mode, CP_UTF8).c_str(), BugPanelWanted() ? "PANNEAU" : "navigateur"); return 0; }
-        g_bugTest = true;
-    }
     // Essai : /testimport <dossier de jeu factice> <journal> <msc|mwc> <archive>... -- Importer une sauvegarde : chaque archive
     // dans une partie-N du jeu factice (refus : mauvais jeu, pas de sauvegarde, format illisible), puis la verification.
     if (argc >= 5 && !_wcsicmp(argv[1], L"/testimport")) {
@@ -8671,11 +8646,6 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
         else if (st == L"menu-ip") g_steamNet = false;
         else if (st == L"survol-bug" || st == L"journaux-survol-bug") { if (st[0] == L'j') g_tab = TAB_LOGS; g_btn[B_BUG].hover = 1.0f; }   // (en-tete : etiquette du bouton Signaler un bug)
         else if (!wcsncmp(st.c_str(), L"signaler-natif", 14)) SigCaptureState(st);   // (signalnatif.inc : connexion, code, liste, dossier, formulaire, envoi, merci, erreur)
-        else if (st == L"signaler" || st == L"signaler-survol-zip" || st == L"signaler-echec") {   // (signalement.inc : la bande et un faux panneau, jamais de fenetre)
-            g_tab = TAB_BUG; g_bugCapture = true; g_bugPossible = 1;
-            if (st == L"signaler-survol-zip") g_uiHot = UI_BUG_ZIP;
-            if (st == L"signaler-echec") BugFail(E_FAIL, "capture");
-        }
         else if (st == L"rail-defile") { UpdSet(L"1.15.2"); EnterCriticalSection(&g_cs); g_updLanc = L"1.15.1"; LeaveCriticalSection(&g_cs); g_tab = TAB_NOTES; g_notesDone = true; }   // (barre de gauche qui defile : les deux mises a jour proposees, Nouveautes -- en bas -- choisie, donc ramenee dans la vue)
         else if (st == L"steam-refus") SetStatus(K_ERR, L"%s", SteamInitWhy().c_str());   // (raison d'un refus de Steam, telle que ce PC la verrait)
         else if (st == L"sansjeu") { g_gameDir.clear(); g_gameVer.clear(); g_localVer.clear(); g_modOk = false; SetStatus(K_ERR, T(L"My Winter Car introuvable : choisis mywintercar.exe", L"My Winter Car not found: choose mywintercar.exe")); }
@@ -9050,7 +9020,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
     bool cmdLine = argc >= 2 && argv[1][0] == L'/';
     std::string cmdName = cmdLine ? Narrow(argv[1], CP_UTF8) : "";
     LocalFree(argv);
-    if (cmdLine && g_testSalon.empty() && g_autoLaunch < 0 && !g_bugTest && !g_winTest) {   // (/testsignal panneau continue aussi : signalement.inc)
+    if (cmdLine && g_testSalon.empty() && g_autoLaunch < 0 && !g_winTest) {
         LaunchLog("commande %s inconnue de ce lanceur : rien n'est fait", cmdName.c_str());
         GdiplusShutdown(gtok); WSACleanup();
         return 2;
@@ -9150,12 +9120,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
 
     RtHiddenMigrate();   // (ray tracing cache : coupe dans les mwcoop.ini des deux jeux, une fois)
     Present();
-    if (g_winTest) { WinSelfTest(); DestroyWindow(g_wnd); }   // (essai /testfenetre : fenetre jamais montree)
-    else if (g_bugTest) {   // (essai /testsignal panneau : fenetre jamais montree, le moteur WebView2 seul ; rien d'autre ne demarre)
-        SetTimer(g_wnd, 1, 16, NULL);
-        SetTimer(g_wnd, 79, 30000, NULL);
-        BugOpen();
-    } else {
+    if (g_winTest) { WinSelfTest(); DestroyWindow(g_wnd); }
+    else {
     if (g_autoLaunch < 0) ShowWindow(g_wnd, SW_SHOW);   // (essai /lancer : fenetre jamais montree)
     else SetTimer(g_wnd, 78, 1500, NULL);
     SetTimer(g_wnd, 1, 16, NULL);
@@ -9180,3 +9146,4 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
     GdiplusShutdown(gtok);
     return 0;
 }
+

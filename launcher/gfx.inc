@@ -544,7 +544,6 @@ static void WikiOpenHost();   // (launcher.cpp : article du guide Heberger une p
 static void HudPreview(Graphics &g, RectF box, int style, bool big);   // (onglet HUD : apercu, plus bas)
 static void LogsZip();
 static void BugReport();   // (Signaler un bug : en-tete, article Journaux du Guide)
-static bool BugPanelPossible();   // (signalement.inc : la ligne « dans le navigateur » n'a de sens qu'avec le panneau)
 static float GfxMaxScroll() { return max(0.0f, g_setContentH - kSetArea.Height); }
 
 enum { SI_GFX, SI_OPT, SI_SEC, SI_BREAK, SI_X };   // reglage du jeu (cle de GfxRows), option du lanceur (cle de g_opts), section, 2e sous-colonne, special (cle = nom)
@@ -910,7 +909,7 @@ static bool SetItemOn(const SetItem &it)
     if (!kRtShown && (IsRtKey(it.key) || it.card == kRtCard)) return false;   // (carte Ray tracing entiere, son pied compris)
     if (it.key && !strcmp(it.key, "TrichesHote") && GfxGet("Triches") <= 0) return false;   // (sous-reglage : seulement triches autorisees)
     if (it.key && !strcmp(it.key, "signalnatif") && !g_newUi) return false;   // (nouvelle interface seulement)
-    if (it.key && !strcmp(it.key, "signalnav") && (!BugPanelPossible() || SigActive())) return false;   // (sans le panneau -- Win7, Wine, moteur absent -- c'est deja le navigateur)
+    if (it.key && !strcmp(it.key, "signalnav") && !SigActive()) return false;   // (si natif actif, pas de fallback navigateur)
     if (it.key && !strcmp(it.key, "themenouv") && !g_newUi) return false;   // (theme de la nouvelle interface : dans la nouvelle seulement ; l'ancienne a son onglet Theme)
     return it.kind != SI_GFX || SetGfxIdx(it.key) >= 0;
 }

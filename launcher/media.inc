@@ -1,4 +1,4 @@
-// ---------------------------------------------------------------- pages MEDIA : VHS et Album (demande de JD, 13/10)
+﻿// ---------------------------------------------------------------- pages MEDIA : VHS et Album (demande de JD, 13/10)
 // VHS : les cassettes de la partie de ce PC (celle qu'on heberge ou joue seul) -- liste lue dans la sauvegarde du jeu
 // (LocalLow\Amistech\My Winter Car\MWCoop-esineet.txt, ecrite par le mod : "id;sorte;donnees;position;rotation"), y
 // compris celles qui sont dans un magnetoscope ou un camescope ("<cassette>|<etat>"). Contenu d'une cassette : "tyhja"
@@ -16,7 +16,7 @@ enum { VP_RENAME, VP_IMPORT, VP_ERASE, VP_OK, VP_CANCEL, VP_SELECT, VP_SEND };
 enum { UI_BOB_TAB = 16000, UI_BOB_PREV, UI_BOB_NEXT, UI_BOB_REFRESH, UI_BOB_DIR, UI_BOB_VIDDIR, UI_BOB_IMPORT, UI_BOB_CANCEL,
        UI_BOB_KIND = 16010 /* + 0 bobine, 1 cassette */, UI_BOB_RENAME = 16020, UI_BOB_REN_OK, UI_BOB_REN_CANCEL, UI_BOB_EXPORT, UI_BOB_DEL,
        UI_BOB_ROW = 16100 /* + ligne * 2 : 0 choisir, 1 cocher */, UI_BOB_END = 17000 };   // (onglet Bobines : bobines.inc)
-static bool g_mediaBob;   // page MEDIA : onglet Bobines a la place de VHS (meme page TAB_VHS : bobines.inc, inclus apres saves.inc)
+static bool g_mediaBob = true;   // page MEDIA : onglet Bobines a la place de VHS (meme page TAB_VHS : bobines.inc, inclus apres saves.inc)
 static float BobMaxScroll(); static void DrawBob(Graphics &g); static bool BobChar(wchar_t c); static bool BobTick(); static void BobEnter();
 
 // ---- donnees
@@ -101,7 +101,7 @@ static void VhsParse(VhsTape &t, const std::wstring &content)
     for (auto &f : t.films) { bool ok; unsigned long long b = 0; t.secs += VhsFilmSecs(f, &ok, &b); t.bytes += b; if (!ok) t.missing++; }
 }
 
-// Cassettes « envoyees aux invites » : les fichiers de leurs films, [Lanceur] FilmsEnvoyes (separes par |) du
+// Cassettes Â« envoyees aux invites Â» : les fichiers de leurs films, [Lanceur] FilmsEnvoyes (separes par |) du
 // mwcoop-lanceur.ini -- la page Contenu envoye les reprendra ; ici on marque et on montre.
 static std::set<std::wstring> g_vhsSent;
 static void VhsSentLoad()
@@ -137,8 +137,8 @@ static void VhsSendToggle(int i)
     for (auto &f : t.films) { if (on) g_vhsSent.insert(f + L".mwv"); else g_vhsSent.erase(f + L".mwv"); }
     VhsSentSave();
     std::wstring title = t.title.empty() ? T(L"(sans titre)", L"(no title)") : t.title;
-    if (on) SetStatus(K_OK, T(L"Cassette « %s » envoyée aux invités de tes prochains salons", L"Tape \"%s\" sent to the guests of your next lobbies"), title.c_str());
-    else SetStatus(K_NORMAL, T(L"Cassette « %s » : plus envoyée", L"Tape \"%s\": no longer sent"), title.c_str());
+    if (on) SetStatus(K_OK, T(L"Cassette Â« %s Â» envoyÃ©e aux invitÃ©s de tes prochains salons", L"Tape \"%s\" sent to the guests of your next lobbies"), title.c_str());
+    else SetStatus(K_NORMAL, T(L"Cassette Â« %s Â» : plus envoyÃ©e", L"Tape \"%s\": no longer sent"), title.c_str());
 }
 static std::wstring VhsSize(unsigned long long b)
 {
@@ -220,7 +220,7 @@ static std::wstring VhsFilmsPart(const VhsTape &t)
 }
 static bool VhsGuard()
 {
-    if (GameOpenRefuse(K_WARN, T(L"Ferme le jeu pour modifier les cassettes (il réécrit leur liste)", L"Close the game to change the tapes (it rewrites their list)"))) { g_vhsGameOn = true; return false; }
+    if (GameOpenRefuse(K_WARN, T(L"Ferme le jeu pour modifier les cassettes (il rÃ©Ã©crit leur liste)", L"Close the game to change the tapes (it rewrites their list)"))) { g_vhsGameOn = true; return false; }
     return true;
 }
 
@@ -237,14 +237,14 @@ static void VhsImportFree() { if (g_vidLib) { FreeLibrary(g_vidLib); g_vidLib = 
 static void VhsImport(int i, const wchar_t *given = NULL)   // (given : essais /vhsimport, sans la fenetre de choix)
 {
     if (!VhsGuard() || i < 0 || i >= (int)g_vhs.size()) return;
-    if (!g_vhsImpFilm.empty()) { SetStatus(K_WARN, T(L"Une vidéo est déjà en cours de conversion", L"A video is already being converted")); return; }
+    if (!g_vhsImpFilm.empty()) { SetStatus(K_WARN, T(L"Une vidÃ©o est dÃ©jÃ  en cours de conversion", L"A video is already being converted")); return; }
     wchar_t file[MAX_PATH] = L"";
     if (given) wcsncpy_s(file, given, _TRUNCATE);
     OPENFILENAMEW of = { sizeof(of) };
     of.hwndOwner = g_wnd;
-    of.lpstrFilter = L"Vidéos\0*.mp4;*.m4v;*.mov;*.wmv;*.avi;*.mkv;*.webm;*.mpg;*.mpeg;*.3gp\0*.*\0*.*\0";
+    of.lpstrFilter = L"VidÃ©os\0*.mp4;*.m4v;*.mov;*.wmv;*.avi;*.mkv;*.webm;*.mpg;*.mpeg;*.3gp\0*.*\0*.*\0";
     of.lpstrFile = file; of.nMaxFile = MAX_PATH;
-    of.lpstrTitle = T(L"Choisir la vidéo à mettre sur la cassette", L"Choose the video to put on the tape");
+    of.lpstrTitle = T(L"Choisir la vidÃ©o Ã  mettre sur la cassette", L"Choose the video to put on the tape");
     of.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
     if (!given && !GetOpenFileNameW(&of)) return;
     std::wstring dll = g_modRoot + L"MWCoop\\MWCoopRT.dll";
@@ -263,12 +263,12 @@ static void VhsImport(int i, const wchar_t *given = NULL)   // (given : essais /
     CreateDirectoryW(VhsFilmDir().c_str(), NULL);
     std::wstring dst = VhsFilmDir() + id + L".mwv";
     if (start(file, dst.c_str(), max(64, min(640, w)), max(48, min(480, hh)), max(1, min(25, fps)), max(12, min(120, mins)) * 60, max(10, min(95, q))) != 0) {
-        VhsImportFree(); SetStatus(K_ERR, T(L"Conversion pas lancée", L"Conversion not started")); return;
+        VhsImportFree(); SetStatus(K_ERR, T(L"Conversion pas lancÃ©e", L"Conversion not started")); return;
     }
     g_vhsImpTape = g_vhs[i].id; g_vhsImpFilm = id; g_vhsImpP = 0;
     const wchar_t *base = wcsrchr(file, L'\\'); g_vhsImpName = base ? base + 1 : file;
     g_progress = 0;
-    SetStatus(K_NORMAL, T(L"Conversion de %s…", L"Converting %s…"), g_vhsImpName.c_str());
+    SetStatus(K_NORMAL, T(L"Conversion de %sâ€¦", L"Converting %sâ€¦"), g_vhsImpName.c_str());
 }
 
 static bool VhsExportTick();
@@ -283,8 +283,8 @@ static void VhsTick()   // (Tick, chaque image)
     std::wstring film = g_vhsImpFilm, tape = g_vhsImpTape, name = g_vhsImpName;
     g_vhsImpFilm.clear(); g_vhsImpP = -1; g_progress = -1;
     VhsImportFree();
-    if (st != 2) { SetStatus(K_ERR, T(L"Conversion ratée : %s", L"Conversion failed: %s"), msg); return; }
-    if (GameOpenRefuse(K_WARN, T(L"Vidéo convertie, mais le jeu est ouvert : ferme-le et refais l'import", L"Video converted, but the game is open: close it and import again"))) return;
+    if (st != 2) { SetStatus(K_ERR, T(L"Conversion ratÃ©e : %s", L"Conversion failed: %s"), msg); return; }
+    if (GameOpenRefuse(K_WARN, T(L"VidÃ©o convertie, mais le jeu est ouvert : ferme-le et refais l'import", L"Video converted, but the game is open: close it and import again"))) return;
     g_vhsEdit = -1; VhsScan();
     for (int i = 0; i < (int)g_vhs.size(); i++)
         if (g_vhs[i].id == tape) {
@@ -292,11 +292,11 @@ static void VhsTick()   // (Tick, chaque image)
             std::wstring films = t.films.empty() ? film : VhsFilmsPart(t) + L"+" + film;
             std::wstring title = t.title;
             if (title.empty()) { title = name; size_t dot = title.rfind(L'.'); if (dot != std::wstring::npos) title.resize(dot); title = VhsClean(title); }
-            if (VhsWrite(i, films + L"~" + title)) SetStatus(K_OK, T(L"Vidéo ajoutée sur la cassette « %s » (%s)", L"Video added to the tape \"%s\" (%s)"), title.c_str(), msg);
-            else SetStatus(K_ERR, T(L"Vidéo convertie, mais la sauvegarde n'a pas pu être modifiée", L"Video converted, but the save couldn't be changed"));
+            if (VhsWrite(i, films + L"~" + title)) SetStatus(K_OK, T(L"VidÃ©o ajoutÃ©e sur la cassette Â« %s Â» (%s)", L"Video added to the tape \"%s\" (%s)"), title.c_str(), msg);
+            else SetStatus(K_ERR, T(L"VidÃ©o convertie, mais la sauvegarde n'a pas pu Ãªtre modifiÃ©e", L"Video converted, but the save couldn't be changed"));
             return;
         }
-    SetStatus(K_WARN, T(L"Vidéo convertie, mais la cassette n'est plus dans la sauvegarde", L"Video converted, but the tape is no longer in the save"));
+    SetStatus(K_WARN, T(L"VidÃ©o convertie, mais la cassette n'est plus dans la sauvegarde", L"Video converted, but the tape is no longer in the save"));
 }
 
 // ---- saisie du titre (WM_CHAR, avant le reste)
@@ -308,7 +308,7 @@ static bool VhsChar(wchar_t c)
     if (g_tab != TAB_VHS || g_vhsEdit < 0) return false;
     if (c == 8) { if (!g_vhsEditText.empty()) g_vhsEditText.pop_back(); }
     else if (c == 127) g_vhsEditText.clear();
-    else if (c == 13) { int i = g_vhsEdit; g_vhsEdit = -1; if (VhsGuard() && i < (int)g_vhs.size()) { std::wstring ti = VhsClean(g_vhsEditText); if (VhsWrite(i, VhsFilmsPart(g_vhs[i]) + L"~" + ti)) SetStatus(K_OK, T(L"Cassette renommée", L"Tape renamed")); else SetStatus(K_ERR, T(L"Sauvegarde pas modifiée", L"Save not changed")); } }
+    else if (c == 13) { int i = g_vhsEdit; g_vhsEdit = -1; if (VhsGuard() && i < (int)g_vhs.size()) { std::wstring ti = VhsClean(g_vhsEditText); if (VhsWrite(i, VhsFilmsPart(g_vhs[i]) + L"~" + ti)) SetStatus(K_OK, T(L"Cassette renommÃ©e", L"Tape renamed")); else SetStatus(K_ERR, T(L"Sauvegarde pas modifiÃ©e", L"Save not changed")); } }
     else if (c == 27) g_vhsEdit = -1;
     else if (c == 22 && OpenClipboard(g_wnd)) {
         HANDLE d = GetClipboardData(CF_UNICODETEXT);
@@ -333,7 +333,7 @@ static float VhsMaxScroll() { if (g_mediaBob) return BobMaxScroll(); return max(
 
 static std::wstring VhsClock(float s) { int t = (int)(s + 0.5f); wchar_t b[32]; if (t >= 3600) swprintf_s(b, L"%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60); else swprintf_s(b, L"%d:%02d", t / 60, t % 60); return b; }
 
-// ---- apercu de la cassette choisie (demande de JD, 13/10 : « une preview de la video comme pour les images ») : les images
+// ---- apercu de la cassette choisie (demande de JD, 13/10 : Â« une preview de la video comme pour les images Â») : les images
 // des prises (.mwv : en-tete de 11 octets puis des blocs sorte / ms / taille / donnees ; sorte 1 = une image JPEG), lues dans
 // le fichier a la demande, jouees en boucle a leur rythme (sans le son).
 static int g_vhsSel = -1;
@@ -470,7 +470,7 @@ static bool VhsJoin(const VhsTape &t, const std::wstring &dst)
 static void VhsExport(int i)
 {
     if (i < 0 || i >= (int)g_vhs.size() || g_vhs[i].films.empty()) return;
-    if (!g_vhsImpFilm.empty() || !g_vhsExpDst.empty()) { SetStatus(K_WARN, T(L"Une conversion ou un export est déjà en cours", L"A conversion or an export is already running")); return; }
+    if (!g_vhsImpFilm.empty() || !g_vhsExpDst.empty()) { SetStatus(K_WARN, T(L"Une conversion ou un export est dÃ©jÃ  en cours", L"A conversion or an export is already running")); return; }
     VhsTape &t = g_vhs[i];
     std::wstring dir = VhsVideoDir();
     SHCreateDirectoryExW(NULL, dir.c_str(), NULL);
@@ -480,7 +480,7 @@ static void VhsExport(int i)
     for (wchar_t &c : name) if (wcschr(L"\\/:*?\"<>|", c)) c = L'_';
     std::wstring dst = dir + name + L"_" + stamp + L".mp4", tmp = VhsFilmDir() + L"export-" + stamp + L".mwv";
     CreateDirectoryW(VhsFilmDir().c_str(), NULL);
-    if (!VhsJoin(t, tmp)) { SetStatus(K_ERR, T(L"Rien à exporter : les films de cette cassette ne sont pas sur ce PC", L"Nothing to export: this tape's films aren't on this PC")); return; }
+    if (!VhsJoin(t, tmp)) { SetStatus(K_ERR, T(L"Rien Ã  exporter : les films de cette cassette ne sont pas sur ce PC", L"Nothing to export: this tape's films aren't on this PC")); return; }
     VhsImportFree();
     g_vidLib = LoadLibraryW((g_modRoot + L"MWCoop\\MWCoopRT.dll").c_str());
     VidExportFn ex = g_vidLib ? (VidExportFn)GetProcAddress(g_vidLib, "VidExportStart") : NULL;
@@ -489,9 +489,9 @@ static void VhsExport(int i)
     std::wstring ini = ModIni();
     int scale = max(1, min(6, (int)GetPrivateProfileIntW(L"Boutique", L"ExportEchelle", 3, ini.c_str())));
     std::wstring logo = GetPrivateProfileIntW(L"Boutique", L"ExportLogo", 1, ini.c_str()) != 0 && FileExists(VhsFilmDir() + L"logo-mwcoop.png") ? VhsFilmDir() + L"logo-mwcoop.png" : L"";
-    if (ex(tmp.c_str(), dst.c_str(), scale, logo.c_str()) != 0) { VhsImportFree(); DeleteFileW(tmp.c_str()); SetStatus(K_ERR, T(L"Export pas lancé", L"Export not started")); return; }
+    if (ex(tmp.c_str(), dst.c_str(), scale, logo.c_str()) != 0) { VhsImportFree(); DeleteFileW(tmp.c_str()); SetStatus(K_ERR, T(L"Export pas lancÃ©", L"Export not started")); return; }
     g_vhsExpDst = dst; g_vhsExpTmp = tmp; g_vhsExpP = 0; g_progress = 0;
-    SetStatus(K_NORMAL, T(L"Export de « %s » en .mp4…", L"Exporting \"%s\" as .mp4…"), name.c_str());
+    SetStatus(K_NORMAL, T(L"Export de Â« %s Â» en .mp4â€¦", L"Exporting \"%s\" as .mp4â€¦"), name.c_str());
 }
 static bool VhsExportTick()
 {
@@ -503,30 +503,30 @@ static bool VhsExportTick()
     g_vhsExpDst.clear(); g_vhsExpP = -1; g_progress = -1;
     VhsImportFree();
     DeleteFileW(g_vhsExpTmp.c_str()); g_vhsExpTmp.clear();
-    if (st == 2) { SetStatus(K_OK, T(L"Vidéo exportée : %s", L"Video exported: %s"), dst.c_str()); std::wstring a = L"/select,\"" + dst + L"\""; ShellExecuteW(g_wnd, L"open", L"explorer.exe", a.c_str(), NULL, SW_SHOWNORMAL); }
-    else SetStatus(K_ERR, T(L"Export raté : %s", L"Export failed: %s"), msg);
+    if (st == 2) { SetStatus(K_OK, T(L"VidÃ©o exportÃ©e : %s", L"Video exported: %s"), dst.c_str()); std::wstring a = L"/select,\"" + dst + L"\""; ShellExecuteW(g_wnd, L"open", L"explorer.exe", a.c_str(), NULL, SW_SHOWNORMAL); }
+    else SetStatus(K_ERR, T(L"Export ratÃ© : %s", L"Export failed: %s"), msg);
     return true;
 }
 
-// Onglets de la page MEDIA (VHS / Bobines / Album), dessines par l'en-tete : zones UI_VHS_TAB (VHS), UI_BOB_TAB (Bobines,
+// Onglets de la page MEDIA (Bobines / Album), dessines par l.en-tete : zones UI_BOB_TAB (Bobines, bobines.inc) et UI_VHS_TAB + 1 (Album).
 // bobines.inc) et UI_VHS_TAB + 1 (Album).
-static float MediaTabsW() { return PillW(L"VHS", 13) + 16 + 6 + PillW(T(L"Bobines", L"Reels"), 13) + 16 + 6 + PillW(T(L"Album", L"Album"), 13) + 16; }
+static float MediaTabsW() { return PillW(T(L"Bobines", L"Reels"), 13) + 16 + 6 + PillW(T(L"Album", L"Album"), 13) + 16; }
 static RectF MediaTabRect(int k)   // (bulle du tuto : onglet k)
 {
-    const std::wstring lab[3] = { L"VHS", T(L"Bobines", L"Reels"), T(L"Album", L"Album") };
+    const std::wstring lab[2] = { T(L"Bobines", L"Reels"), T(L"Album", L"Album") };
     float x = g_mediaTabRight - MediaTabsW();
     for (int i = 0; i < k; i++) x += PillW(lab[i], 13) + 16 + 6;
     return RectF(x, 26, PillW(lab[k], 13) + 16, 36);
 }
 static void MediaTabsDraw(Graphics &g)
 {
-    const std::wstring labS[3] = { L"VHS", T(L"Bobines", L"Reels"), T(L"Album", L"Album") }; const wchar_t *lab[3] = { labS[0].c_str(), labS[1].c_str(), labS[2].c_str() };
-    const int ids[3] = { UI_VHS_TAB, UI_BOB_TAB, UI_VHS_TAB + 1 };
+    const std::wstring labS[2] = { T(L"Bobines", L"Reels"), T(L"Album", L"Album") }; const wchar_t *lab[2] = { labS[0].c_str(), labS[1].c_str() };
+    const int ids[2] = { UI_BOB_TAB, UI_VHS_TAB + 1 };
     float x = g_mediaTabRight - MediaTabsW();
-    for (int k = 0; k < 3; k++) {
+    for (int k = 0; k < 2; k++) {
         float w = PillW(lab[k], 13) + 16;
         RectF r(x, 26, w, 36);
-        bool on = k == 2 ? g_tab == TAB_ALBUM : g_tab == TAB_VHS && g_mediaBob == (k == 1), hot = g_uiHot == ids[k];
+        bool on = k == 1 ? g_tab == TAB_ALBUM : g_tab == TAB_VHS && g_mediaBob, hot = g_uiHot == ids[k];
         GraphicsPath p; RoundRect(p, r, r.Height / 2);
         SolidBrush b(on ? kAcc : hot ? TH(cardSel) : TH(btn2)); g.FillPath(&b, &p);
         if (!on) { Pen pen(TH(fieldBorder), 1); g.DrawPath(&pen, &p); }
@@ -559,10 +559,10 @@ static void MediaChip(Graphics &g, RectF r, const std::wstring &s, int kind)
     Pen pen(edge, 1); g.DrawPath(&pen, &p);
     Text(g, s, r, 11.5f, FontStyleBold, ink);
 }
-// Film importe par le lanceur (VhsImport : « fL-<hex> ») : cassette « Perso ».
+// Film importe par le lanceur (VhsImport : Â« fL-<hex> Â») : cassette Â« Perso Â».
 static bool VhsIsPerso(const VhsTape &t) { for (auto &f : t.films) if (!f.compare(0, 3, L"fL-")) return true; return false; }
 
-// Onglet VHS : a gauche « Mes cassettes · N » (liste, Importer une video, bande de la cassette choisie) ; a droite l'apercu.
+// Onglet VHS : a gauche Â« Mes cassettes Â· N Â» (liste, Importer une video, bande de la cassette choisie) ; a droite l'apercu.
 static void DrawVhs(Graphics &g)
 {
     if (g_mediaBob) { DrawBob(g); return; }   // (onglet Bobines : bobines.inc)
@@ -574,8 +574,8 @@ static void DrawVhs(Graphics &g)
     if (g_vhsSel >= (int)g_vhs.size()) g_vhsSel = -1;
     bool can = !g_vhsGameOn && g_vhsImpFilm.empty() && g_vhsExpDst.empty();
     float lx = c.X + 18, lw = c.Width - 36;   // (marges de 18 de la maquette)
-    Title(g, T(L"Mes cassettes", L"My tapes") + (g_vhs.empty() ? L"" : L" · " + std::to_wstring(g_vhs.size())), RectF(lx, c.Y + 14, 300, 36), 16, kInk);
-    UiButton(g, RectF(lx + lw - 150, c.Y + 14, 150, 36), T(L"Importer une vidéo", L"Import a video"), UI_VHS_IMPORT, true, -1, can && !g_vhs.empty(), 11);   // (bouton « glace » sm)
+    Title(g, T(L"Mes cassettes", L"My tapes") + (g_vhs.empty() ? L"" : L" Â· " + std::to_wstring(g_vhs.size())), RectF(lx, c.Y + 14, 300, 36), 16, kInk);
+    UiButton(g, RectF(lx + lw - 150, c.Y + 14, 150, 36), T(L"Importer une vidÃ©o", L"Import a video"), UI_VHS_IMPORT, true, -1, can && !g_vhs.empty(), 11);   // (bouton Â« glace Â» sm)
     UiButton(g, RectF(lx + lw - 150 - 8 - 36, c.Y + 14, 36, 36), L"", UI_VHS_REFRESH, false, IC_UNDO, true, 11);
     float subW = lw;
     if (g_vhsGameOn) {
@@ -584,11 +584,11 @@ static void DrawVhs(Graphics &g)
         MediaChip(g, RectF(lx + lw - pw, c.Y + 52, pw, 22), w, 2);
         subW -= pw + 12;
     }
-    Text(g, T(L"Une vidéo (mp4, mkv, webm…) devient une cassette pour la télé du jeu, chez toi comme chez tes invités.", L"A video (mp4, mkv, webm…) becomes a tape for the game's TV, at your place and at your guests'."),
+    Text(g, T(L"Une vidÃ©o (mp4, mkv, webmâ€¦) devient une cassette pour la tÃ©lÃ© du jeu, chez toi comme chez tes invitÃ©s.", L"A video (mp4, mkv, webmâ€¦) becomes a tape for the game's TV, at your place and at your guests'."),
          RectF(lx, c.Y + 52, subW, 18), 12, FontStyleRegular, kGrey, StringAlignmentNear);
     // la liste
     if (!g_vhsFileFound || g_vhs.empty()) {
-        Para(g, !g_vhsFileFound ? T(L"Aucune cassette pour l'instant : achète-en à la boutique OSUUSKAUPPA en jeu (à l'ouest du parking de la PSK).", L"No tape yet: buy some at the OSUUSKAUPPA shop in game (west of the PSK car park).")
+        Para(g, !g_vhsFileFound ? T(L"Aucune cassette pour l'instant : achÃ¨te-en Ã  la boutique OSUUSKAUPPA en jeu (Ã  l'ouest du parking de la PSK).", L"No tape yet: buy some at the OSUUSKAUPPA shop in game (west of the PSK car park).")
                                 : T(L"Aucune cassette dans ta partie.", L"No tape in your game."), RectF(kVhsList.X, kVhsList.Y + 12, kVhsList.Width - 30, 60), 13.5f, kGrey);
     } else {
         float sc = g_scroll[TAB_VHS] = min(g_scroll[TAB_VHS], VhsMaxScroll()), ms = VhsMaxScroll();
@@ -616,31 +616,31 @@ static void DrawVhs(Graphics &g)
                     Pen cp(kAcc, 1.6f); g.DrawLine(&cp, cx, fr.Y + 8, cx, fr.Y + fr.Height - 8);
                 }
                 if (vis) {
-                    UiButton(g, RectF(bx - 84, r.Y + 13, 84, 34), T(L"Écrire", L"Write"), UI_VHS + i * 8 + VP_OK, true, -1, true, 10);
+                    UiButton(g, RectF(bx - 84, r.Y + 13, 84, 34), T(L"Ã‰crire", L"Write"), UI_VHS + i * 8 + VP_OK, true, -1, true, 10);
                     UiButton(g, RectF(bx - 84 - 8 - 84, r.Y + 13, 84, 34), T(L"Annuler", L"Cancel"), UI_VHS + i * 8 + VP_CANCEL, false, -1, true, 10);
                 }
                 continue;
             }
             // etat : Prete (des prises), Perso (video importee), Vierge, En cours (conversion) ; devant : Envoyee
-            std::wstring pill = importing ? T(L"En cours", L"Converting") : t.films.empty() ? T(L"Vierge", L"Blank") : VhsIsPerso(t) ? T(L"Perso", L"Custom") : T(L"Prête", L"Ready");
+            std::wstring pill = importing ? T(L"En cours", L"Converting") : t.films.empty() ? T(L"Vierge", L"Blank") : VhsIsPerso(t) ? T(L"Perso", L"Custom") : T(L"PrÃªte", L"Ready");
             int kind = importing ? 2 : t.films.empty() || VhsIsPerso(t) ? 0 : 1;
             float pw = PillW(pill, 11.5f) + 4;
             MediaChip(g, RectF(bx - pw, r.Y + (r.Height - 26) / 2, pw, 26), pill, kind);
             float right = bx - pw;
-            if (sent && !importing) { std::wstring sl = T(L"Envoyée", L"Sent"); float sw = PillW(sl, 11.5f) + 4; MediaChip(g, RectF(right - 6 - sw, r.Y + (r.Height - 26) / 2, sw, 26), sl, 3); right -= 6 + sw; }
+            if (sent && !importing) { std::wstring sl = T(L"EnvoyÃ©e", L"Sent"); float sw = PillW(sl, 11.5f) + 4; MediaChip(g, RectF(right - 6 - sw, r.Y + (r.Height - 26) / 2, sw, 26), sl, 3); right -= 6 + sw; }
             float tw = right - 12 - tx;
             Text(g, t.title.empty() ? T(L"(sans titre)", L"(no title)") : t.title, RectF(tx, r.Y + 9, tw, 22), 14.5f, FontStyleBold, t.title.empty() ? kGrey : kInk, StringAlignmentNear);
             std::wstring info;
             if (t.films.empty()) info = T(L"Rien dessus pour l'instant", L"Nothing on it yet");
             else {
-                info = std::to_wstring(t.films.size()) + T(L" prise", L" take") + (t.films.size() > 1 ? L"s" : L"") + L" · " + VhsClock(t.secs);
-                if (t.bytes) info += L" · " + VhsSize(t.bytes);
-                if (t.missing) info += L" · " + std::to_wstring(t.missing) + T(L" film(s) pas sur ce PC", L" film(s) not on this PC");
-                if (sent) info += T(L" · envoyée aux invités", L" · sent to the guests");
+                info = std::to_wstring(t.films.size()) + T(L" prise", L" take") + (t.films.size() > 1 ? L"s" : L"") + L" Â· " + VhsClock(t.secs);
+                if (t.bytes) info += L" Â· " + VhsSize(t.bytes);
+                if (t.missing) info += L" Â· " + std::to_wstring(t.missing) + T(L" film(s) pas sur ce PC", L" film(s) not on this PC");
+                if (sent) info += T(L" Â· envoyÃ©e aux invitÃ©s", L" Â· sent to the guests");
             }
-            if (t.kind == L"nauhuri") info += T(L" · dans un magnétoscope", L" · in a VCR");
-            else if (t.kind == L"kamera") info += T(L" · dans un caméscope", L" · in a camcorder");
-            if (importing) info = T(L"Conversion de ", L"Converting ") + g_vhsImpName + L"… " + std::to_wstring((int)(g_vhsImpP * 100)) + L" %";
+            if (t.kind == L"nauhuri") info += T(L" Â· dans un magnÃ©toscope", L" Â· in a VCR");
+            else if (t.kind == L"kamera") info += T(L" Â· dans un camÃ©scope", L" Â· in a camcorder");
+            if (importing) info = T(L"Conversion de ", L"Converting ") + g_vhsImpName + L"â€¦ " + std::to_wstring((int)(g_vhsImpP * 100)) + L" %";
             Text(g, info, RectF(tx, r.Y + 30, tw, 18), 12, FontStyleRegular, importing ? kAcc : kGrey, StringAlignmentNear);
             if (importing) DrawBar(g, RectF(tx, r.Y + 50, min(tw, 260.0f), 6), g_vhsImpP);
             if (vis) HotZone(r, UI_VHS + i * 8 + VP_SELECT);
@@ -654,7 +654,7 @@ static void DrawVhs(Graphics &g)
         PersoStripBg(g, s);
         if (g_vhsSel < 0) {
             Text(g, T(L"Aucune cassette choisie", L"No tape selected"), RectF(s.X + 12, s.Y + 11, s.Width - 24, 20), 13, FontStyleBold, kInk, StringAlignmentNear);
-            Text(g, T(L"Clique sur une cassette : la voir à droite, la renommer, l'exporter, l'envoyer aux invités ou y mettre une vidéo.", L"Click a tape: watch it on the right, rename it, export it, send it to the guests or put a video on it."), RectF(s.X + 12, s.Y + 31, s.Width - 24, 18), 12, FontStyleRegular, kGrey, StringAlignmentNear);
+            Text(g, T(L"Clique sur une cassette : la voir Ã  droite, la renommer, l'exporter, l'envoyer aux invitÃ©s ou y mettre une vidÃ©o.", L"Click a tape: watch it on the right, rename it, export it, send it to the guests or put a video on it."), RectF(s.X + 12, s.Y + 31, s.Width - 24, 18), 12, FontStyleRegular, kGrey, StringAlignmentNear);
         } else {
             VhsTape &t = g_vhs[g_vhsSel];
             bool arm = g_vhsDel == g_vhsSel && GetTickCount() - g_vhsDelT < 4000;
@@ -662,10 +662,10 @@ static void DrawVhs(Graphics &g)
             UiButton(g, RectF(bx - bw, s.Y + 13, bw, 36), arm ? T(L"Confirmer ?", L"Confirm?") : T(L"Effacer", L"Erase"), UI_VHS + g_vhsSel * 8 + VP_ERASE, false, -1, can && !t.films.empty(), 11);
             UiButton(g, RectF(bx - 2 * bw - 8, s.Y + 13, bw, 36), T(L"Renommer", L"Rename"), UI_VHS + g_vhsSel * 8 + VP_RENAME, false, -1, can && g_vhsEdit < 0, 11);
             float tw = bx - 2 * bw - 8 - 12 - (s.X + 12);
-            Text(g, T(L"Cassette sélectionnée : ", L"Selected tape: ") + (t.title.empty() ? T(L"(sans titre)", L"(no title)") : t.title), RectF(s.X + 12, s.Y + 11, tw, 20), 13, FontStyleBold, kInk, StringAlignmentNear);
-            std::wstring sub = g_vhsEdit == g_vhsSel ? T(L"Entrée : écrire · Échap : annuler · 24 caractères au plus", L"Enter: write · Esc: cancel · 24 characters at most")
-                             : t.films.empty() ? T(L"Vierge · « Importer une vidéo » la remplit (qualité VHS, 4:3)", L"Blank · \"Import a video\" fills it (VHS quality, 4:3)")
-                             : T(L"Qualité VHS, son mono, 4:3 · exporter en vidéo normale possible.", L"VHS quality, mono sound, 4:3 · can be exported as a normal video.");
+            Text(g, T(L"Cassette sÃ©lectionnÃ©e : ", L"Selected tape: ") + (t.title.empty() ? T(L"(sans titre)", L"(no title)") : t.title), RectF(s.X + 12, s.Y + 11, tw, 20), 13, FontStyleBold, kInk, StringAlignmentNear);
+            std::wstring sub = g_vhsEdit == g_vhsSel ? T(L"EntrÃ©e : Ã©crire Â· Ã‰chap : annuler Â· 24 caractÃ¨res au plus", L"Enter: write Â· Esc: cancel Â· 24 characters at most")
+                             : t.films.empty() ? T(L"Vierge Â· Â« Importer une vidÃ©o Â» la remplit (qualitÃ© VHS, 4:3)", L"Blank Â· \"Import a video\" fills it (VHS quality, 4:3)")
+                             : T(L"QualitÃ© VHS, son mono, 4:3 Â· exporter en vidÃ©o normale possible.", L"VHS quality, mono sound, 4:3 Â· can be exported as a normal video.");
             Text(g, sub, RectF(s.X + 12, s.Y + 31, tw, 18), 12, FontStyleRegular, kGrey, StringAlignmentNear);
         }
     }
@@ -673,7 +673,7 @@ static void DrawVhs(Graphics &g)
     // a droite : la cassette choisie (apercu, export) et les dossiers
     float fy = v.Y + v.Height - 16 - 40, hw = (v.Width - 48 - 10) / 2;
     UiButton(g, RectF(v.X + 24, fy, hw, 40), T(L"Dossier des films", L"Films folder"), UI_VHS_OPEN, false, IC_FOLDER, true, 12);
-    UiButton(g, RectF(v.X + 24 + hw + 10, fy, hw, 40), T(L"Vidéos exportées", L"Exported videos"), UI_VHS_VIDDIR, false, IC_FOLDER, true, 12);
+    UiButton(g, RectF(v.X + 24 + hw + 10, fy, hw, 40), T(L"VidÃ©os exportÃ©es", L"Exported videos"), UI_VHS_VIDDIR, false, IC_FOLDER, true, 12);
     if (g_vhsSel < 0) {
         Icon(g, IC_FILM, v.X + v.Width / 2, v.Y + 220, 56, WithA(kGrey, 0.45f), 1.4f);
         Para(g, T(L"Clique sur une cassette pour la voir ici.", L"Click a tape to see it here."), RectF(v.X + 24, v.Y + 270, v.Width - 48, 50), 13, kGrey, StringAlignmentNear);
@@ -697,7 +697,7 @@ static void DrawVhs(Graphics &g)
     } else Text(g, t.films.empty() ? T(L"CASSETTE VIERGE", L"BLANK TAPE") : T(L"Films pas sur ce PC", L"Films not on this PC"), pr, 15, FontStyleBold, kGrey);
     float y = pr.Y + pr.Height + 10;
     if (!g_pvFrames.empty()) {
-        UiButton(g, RectF(v.X + 24, y, 44, 36), g_pvPause ? L"" : L"❚❚", UI_VHS_PLAY, false, g_pvPause ? IC_PLAY : -1);
+        UiButton(g, RectF(v.X + 24, y, 44, 36), g_pvPause ? L"" : L"âšâš", UI_VHS_PLAY, false, g_pvPause ? IC_PLAY : -1);
         RectF bar(v.X + 80, y + 15, v.Width - 80 - 24 - 90, 6);
         DrawBar(g, bar, g_pvTotal > 0 ? now / g_pvTotal : 0);
         Text(g, VhsClock(now) + L" / " + VhsClock(g_pvTotal), RectF(bar.X + bar.Width + 8, y, 90, 36), 12, FontStyleRegular, kGrey, StringAlignmentNear);
@@ -706,10 +706,10 @@ static void DrawVhs(Graphics &g)
     Text(g, t.title.empty() ? T(L"(sans titre)", L"(no title)") : t.title, RectF(v.X + 24, y, v.Width - 48, 26), 15, FontStyleBold, kInk, StringAlignmentNear);
     y += 34;
     bool exporting = !g_vhsExpDst.empty(), sent = VhsSent(t);
-    UiButton(g, RectF(v.X + 24, y, v.Width - 48, 42), exporting ? T(L"Export… ", L"Exporting… ") + std::to_wstring((int)(max(0.0f, g_vhsExpP) * 100)) + L" %" : T(L"Exporter en .mp4", L"Export as .mp4"), UI_VHS_EXPORT, true, IC_DOWNLOAD, !t.films.empty() && g_pvFrames.size() > 0 && g_vhsImpFilm.empty() && !exporting);
+    UiButton(g, RectF(v.X + 24, y, v.Width - 48, 42), exporting ? T(L"Exportâ€¦ ", L"Exportingâ€¦ ") + std::to_wstring((int)(max(0.0f, g_vhsExpP) * 100)) + L" %" : T(L"Exporter en .mp4", L"Export as .mp4"), UI_VHS_EXPORT, true, IC_DOWNLOAD, !t.films.empty() && g_pvFrames.size() > 0 && g_vhsImpFilm.empty() && !exporting);
     y += 52;
     // envoyer aux invites (marque dans le mwcoop-lanceur.ini : la page Contenu envoye s'en sert) ; un second clic retire
-    UiButton(g, RectF(v.X + 24, y, v.Width - 48, 42), sent ? T(L"Envoyée aux invités", L"Sent to the guests") : T(L"Envoyer aux invités", L"Send to the guests"), UI_VHS + g_vhsSel * 8 + VP_SEND, false, sent ? IC_CHECK : IC_USERS, !t.films.empty() && !t.missing);
+    UiButton(g, RectF(v.X + 24, y, v.Width - 48, 42), sent ? T(L"EnvoyÃ©e aux invitÃ©s", L"Sent to the guests") : T(L"Envoyer aux invitÃ©s", L"Send to the guests"), UI_VHS + g_vhsSel * 8 + VP_SEND, false, sent ? IC_CHECK : IC_USERS, !t.films.empty() && !t.missing);
     if (sent) Text(g, T(L"Clique encore pour ne plus l'envoyer.", L"Click again to stop sending it."), RectF(v.X + 24, y + 46, v.Width - 48, 18), 11.5f, FontStyleRegular, kGrey, StringAlignmentCenter);
 }
 
@@ -747,8 +747,8 @@ static void VhsClick(int id)
     if (part == VP_ERASE) {
         if (g_vhsDel == i && GetTickCount() - g_vhsDelT < 4000) {
             g_vhsDel = -1;
-            if (VhsWrite(i, L"tyhja~" + g_vhs[i].title)) SetStatus(K_OK, T(L"Cassette effacée (le titre reste)", L"Tape erased (the title stays)"));
-            else SetStatus(K_ERR, T(L"Sauvegarde pas modifiée", L"Save not changed"));
+            if (VhsWrite(i, L"tyhja~" + g_vhs[i].title)) SetStatus(K_OK, T(L"Cassette effacÃ©e (le titre reste)", L"Tape erased (the title stays)"));
+            else SetStatus(K_ERR, T(L"Sauvegarde pas modifiÃ©e", L"Save not changed"));
         } else { g_vhsDel = i; g_vhsDelT = GetTickCount(); SetStatus(K_WARN, T(L"Clique encore sur Confirmer pour effacer cette cassette", L"Click Confirm again to erase this tape")); }
     }
 }
@@ -830,7 +830,7 @@ static void AlbScan()
     for (int i = 0; i < (int)g_alb.size(); i++) if (g_alb[i].path == sel) g_albSel = i;
 }
 
-// Jour local d'une photo (nombre de jours) et son etiquette : « Aujourd'hui », « Hier », sinon la date.
+// Jour local d'une photo (nombre de jours) et son etiquette : Â« Aujourd'hui Â», Â« Hier Â», sinon la date.
 static ULONGLONG AlbDayOf(const FILETIME &ft)
 {
     FILETIME lt; if (!FileTimeToLocalFileTime(&ft, &lt)) return 0;
@@ -886,7 +886,7 @@ static Bitmap *AlbThumb(AlbPhoto &p, float w, float h)
     return p.thumb;
 }
 
-// Date d'une photo pour sa pastille : « Aujourd'hui 22:03 », « Hier 21:40 », sinon « 15/10 14:32 ».
+// Date d'une photo pour sa pastille : Â« Aujourd'hui 22:03 Â», Â« Hier 21:40 Â», sinon Â« 15/10 14:32 Â».
 static std::wstring AlbWhen(const FILETIME &ft)
 {
     FILETIME lt; SYSTEMTIME st, now;
@@ -925,9 +925,9 @@ static void DrawAlbum(Graphics &g)
     std::vector<AlbCell> cells; std::vector<AlbDay> days; float total = 0;
     AlbLayout(cells, days, total);
     if (g_albSlide && GetTickCount() - g_albSlideT >= kAlbSlideMs) AlbSlideNext(cells);
-    Title(g, T(L"Album", L"Album") + (g_alb.empty() ? L"" : L" · " + std::to_wstring(g_alb.size()) + T(L" photo", L" photo") + (g_alb.size() > 1 && !g_ru && !g_ar ? L"s" : L"")), RectF(lx, c.Y + 14, 300, 36), 16, kInk);
-    UiSeg(g, RectF(lx + lw - 252, c.Y + 15, 252, 34), { T(L"Récentes", L"Recent"), T(L"Par partie", L"By session"), T(L"Favoris", L"Favorites") }, g_albView, UI_ALB_VIEW, 12);
-    Text(g, T(L"Photos prises au drone (F8 en jeu, clic gauche). Clic sur une photo : en grand à droite.", L"Photos taken with the drone (F8 in game, left click). Click a photo: large on the right."),
+    Title(g, T(L"Album", L"Album") + (g_alb.empty() ? L"" : L" Â· " + std::to_wstring(g_alb.size()) + T(L" photo", L" photo") + (g_alb.size() > 1 && !g_ru && !g_ar ? L"s" : L"")), RectF(lx, c.Y + 14, 300, 36), 16, kInk);
+    UiSeg(g, RectF(lx + lw - 252, c.Y + 15, 252, 34), { T(L"RÃ©centes", L"Recent"), T(L"Par partie", L"By session"), T(L"Favoris", L"Favorites") }, g_albView, UI_ALB_VIEW, 12);
+    Text(g, T(L"Photos prises au drone (F8 en jeu, clic gauche). Clic sur une photo : en grand Ã  droite.", L"Photos taken with the drone (F8 in game, left click). Click a photo: large on the right."),
          RectF(lx, c.Y + 52, lw, 18), 12, FontStyleRegular, kGrey, StringAlignmentNear);
     float ms = max(0.0f, total - kAlbGrid.Height), sc = g_scroll[TAB_ALBUM] = min(g_scroll[TAB_ALBUM], ms);
     int budget = 3;   // (vignettes chargees par image : pas de gel a l'ouverture)
@@ -961,12 +961,12 @@ static void DrawAlbum(Graphics &g)
     }
     g.Restore(st);
     if (ms > 0) DrawScrollBar(g, kAlbGrid, sc, ms);
-    if (g_alb.empty()) Para(g, T(L"Pas encore de photo. En jeu, F8 lance la caméra drone ; clic gauche prend la photo.", L"No photo yet. In game, F8 starts the drone camera; left click takes the photo."), RectF(kAlbGrid.X, kAlbGrid.Y + 12, kAlbGrid.Width - 30, 60), 13.5f, kGrey);
-    else if (cells.empty()) Para(g, T(L"Pas encore de favori : choisis une photo, puis « Favori » à droite.", L"No favorite yet: pick a photo, then \"Favorite\" on the right."), RectF(kAlbGrid.X, kAlbGrid.Y + 12, kAlbGrid.Width - 30, 60), 13.5f, kGrey);
+    if (g_alb.empty()) Para(g, T(L"Pas encore de photo. En jeu, F8 lance la camÃ©ra drone ; clic gauche prend la photo.", L"No photo yet. In game, F8 starts the drone camera; left click takes the photo."), RectF(kAlbGrid.X, kAlbGrid.Y + 12, kAlbGrid.Width - 30, 60), 13.5f, kGrey);
+    else if (cells.empty()) Para(g, T(L"Pas encore de favori : choisis une photo, puis Â« Favori Â» Ã  droite.", L"No favorite yet: pick a photo, then \"Favorite\" on the right."), RectF(kAlbGrid.X, kAlbGrid.Y + 12, kAlbGrid.Width - 30, 60), 13.5f, kGrey);
     {   // rangee du bas : ouvrir le dossier, diaporama, le chemin
         float fy = c.Y + c.Height - 14 - 36;
         UiButton(g, RectF(lx, fy, 150, 36), T(L"Ouvrir le dossier", L"Open the folder"), UI_ALB_FOLDER, false, IC_FOLDER, true, 11);
-        UiButton(g, RectF(lx + 160, fy, 118, 36), g_albSlide ? T(L"Arrêter", L"Stop") : T(L"Diaporama", L"Slideshow"), UI_ALB_SLIDE, g_albSlide, g_albSlide ? -1 : IC_PLAY, !cells.empty(), 11);
+        UiButton(g, RectF(lx + 160, fy, 118, 36), g_albSlide ? T(L"ArrÃªter", L"Stop") : T(L"Diaporama", L"Slideshow"), UI_ALB_SLIDE, g_albSlide, g_albSlide ? -1 : IC_PLAY, !cells.empty(), 11);
         Text(g, T(L"Dossier : ", L"Folder: ") + AlbDir(), RectF(lx + 290, fy, lw - 290, 36), 12, FontStyleRegular, kGrey, StringAlignmentFar);
     }
     // a droite : la photo choisie
@@ -984,11 +984,11 @@ static void DrawAlbum(Graphics &g)
         RectF dr(ir.X + (ir.Width - iw * k) / 2, ir.Y + (ir.Height - ih * k) / 2, iw * k, ih * k);
         GraphicsPath p; RoundRect(p, dr, 10);
         GraphicsState s2 = g.Save(); g.SetClip(&p, CombineModeIntersect); g.SetInterpolationMode(InterpolationModeHighQualityBicubic); g.DrawImage(g_albBig, dr); g.Restore(s2);
-        wchar_t sz[64]; swprintf_s(sz, L"%u × %u · ", g_albBig->GetWidth(), g_albBig->GetHeight());
-        info = sz + VhsSize(ph.bytes) + L" · " + info;
+        wchar_t sz[64]; swprintf_s(sz, L"%u Ã— %u Â· ", g_albBig->GetWidth(), g_albBig->GetHeight());
+        info = sz + VhsSize(ph.bytes) + L" Â· " + info;
         if (g_albSlide) {   // pastille d'avancement du diaporama, sur la photo
             int pos = 0; for (int k = 0; k < (int)cells.size(); k++) if (cells[k].idx == g_albSel) pos = k;
-            std::wstring lab = T(L"Diaporama · ", L"Slideshow · ") + std::to_wstring(pos + 1) + L" / " + std::to_wstring(cells.size());
+            std::wstring lab = T(L"Diaporama Â· ", L"Slideshow Â· ") + std::to_wstring(pos + 1) + L" / " + std::to_wstring(cells.size());
             float pw = PillW(lab, 11) + 4;
             Pill(g, RectF(dr.X + dr.Width - 8 - pw, dr.Y + 8, pw, 22), Color(170, 10, 20, 45), lab, Color(255, 255, 255, 255), 11);
             DrawBar(g, RectF(dr.X + 10, dr.Y + dr.Height - 10, dr.Width - 20, 4), min(1.0f, (GetTickCount() - g_albSlideT) / (float)kAlbSlideMs));
@@ -1042,9 +1042,10 @@ static void AlbClick(int id)
             op.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;
             if (SHFileOperationW(&op) == 0 && !op.fAnyOperationsAborted) {
                 if (g_albFav.erase(ph.name)) AlbFavSave();
-                SetStatus(K_OK, T(L"Photo mise à la Corbeille", L"Photo moved to the Recycle Bin")); delete g_albBig; g_albBig = NULL; g_albBigOf.clear(); g_albSel = -1; AlbScan();
+                SetStatus(K_OK, T(L"Photo mise Ã  la Corbeille", L"Photo moved to the Recycle Bin")); delete g_albBig; g_albBig = NULL; g_albBigOf.clear(); g_albSel = -1; AlbScan();
             }
-            else SetStatus(K_ERR, T(L"Photo pas supprimée", L"Photo not deleted"));
-        } else { g_albDel = g_albSel; g_albDelT = GetTickCount(); SetStatus(K_WARN, T(L"Clique encore pour mettre la photo à la Corbeille", L"Click again to move the photo to the Recycle Bin")); }
+            else SetStatus(K_ERR, T(L"Photo pas supprimÃ©e", L"Photo not deleted"));
+        } else { g_albDel = g_albSel; g_albDelT = GetTickCount(); SetStatus(K_WARN, T(L"Clique encore pour mettre la photo Ã  la Corbeille", L"Click again to move the photo to the Recycle Bin")); }
     }
 }
+

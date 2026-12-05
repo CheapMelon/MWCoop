@@ -397,12 +397,12 @@ static const NavItem kNav[] = {
     { TAB_GFX, IC_SLIDERS, L"Jeu", L"Game" }, { TAB_COOP, IC_GLOBE, L"Co-op", L"Co-op" }, { TAB_MODS, IC_PUZZLE, L"Mods", L"Mods" },
     { TAB_ADDONS, IC_CAR, L"Addons", L"Add-ons" },   // (sous Mods : les voitures addons et la VAZ, chacune avec sa livree -- suggestion d'un joueur, 21/10)
     { TAB_CARNET, IC_PENCIL, L"Carnet", L"Pace notes" },
-    { TAB_VHS, IC_FILM, L"VHS", L"VHS" }, { TAB_ALBUM, IC_IMAGE, L"Album", L"Album" },   // (MEDIA : media.inc, demande de JD, 13/10)
+    { TAB_ALBUM, IC_IMAGE, L"Album", L"Album" },   // (MEDIA : media.inc, demande de JD, 13/10)
     { TAB_WIKI, IC_BOOK, L"Guide", L"Guide" },   // (guide des joueurs, wiki.inc)
     { TAB_SYNC, IC_LAYERS, L"Synchronis\351", L"What's synced" },   // (sous Guide : son article « Ce qui est synchronise » -- suggestion de Markos, forum 01/11)
     { TAB_NOTES, IC_SPARK, L"Nouveaut\351s", L"What's new" } };
 // Journaux et API moddeurs : boutons de l'en-tete, a gauche de la langue (demande de JD, 07/10 : place liberee a gauche).
-static const int kNavGroupN[] = { 3, 3, 5, 5 };   // pages de chaque groupe, dans l'ordre de kNav
+static const int kNavGroupN[] = { 3, 3, 5, 4 };   // pages de chaque groupe, dans l'ordre de kNav
 static const int kNavGroups = 4;
 static const wchar_t *kNavGroupFr[] = { L"JOUER", L"MOI", L"RÉGLAGES", L"MÉDIA & AIDE" }, *kNavGroupEn[] = { L"PLAY", L"ME", L"SETTINGS", L"MEDIA & HELP" };
 static Bitmap *g_logo;
@@ -1700,7 +1700,7 @@ static void DrawUI(Graphics &g)
     case TAB_VHS: DrawVhs(g); break;
     case TAB_ALBUM: DrawAlbum(g); break;
     case TAB_SAVES: DrawSaves(g); break;
-    case TAB_BUG: if (SigActive() || g_sigCapture) DrawSigPage(g); else DrawBugPage(g); break;   // (signalnatif.inc : la version native ; sinon   // (signalement.inc : la bande ; le site, dans sa popup par-dessus)
+    case TAB_BUG: DrawSigPage(g); break;   // (signalnatif.inc : la version native)
     default: DrawHome(g); break;
     }
     DrawHeader(g);
@@ -1717,7 +1717,7 @@ static bool UiClick(int id)
 {
     if (id == UI_NONE) return true;
     if (id >= UI_SIG && id < UI_SIG + 1000) return SigClick(id);   // (signalnatif.inc)
-    if (id == UI_SET_SIGNALNATIF) { bool on = SigNativeOn(); WritePrivateProfileStringW(L"Lanceur", L"SignalerNatif", on ? L"0" : NULL, g_iniLauncher.c_str()); if (on) { g_sigView = SV_LOADING; } else BugPanelClose(); return true; }
+    if (id == UI_SET_SIGNALNATIF) { bool on = SigNativeOn(); WritePrivateProfileStringW(L"Lanceur", L"SignalerNatif", on ? L"0" : NULL, g_iniLauncher.c_str()); if (on) { g_sigView = SV_LOADING; } return true; }
     if (id >= UI_ADDON_VIEW && id < UI_ADDON_VIEW + 2) { AddonsSetView(id - UI_ADDON_VIEW); return true; }
     if (id >= UI_ADDON_FILTER && id < UI_ADDON_FILTER + 8) { AddonsSetFilter(id - UI_ADDON_FILTER); return true; }
     if (id >= UI_ADDON_GET && id < UI_ADDON_GET + 20) { int i = id - UI_ADDON_GET; if (i < (int)g_addonList.size()) AddonDownload(g_addonList[i].key); return true; }   // (catalogue : Telecharger / Mettre a jour)
@@ -1811,7 +1811,6 @@ static bool UiClick(int id)
     case UI_KUPLA_RENDU: KuplaRenduToggle(); return true;
     case UI_KUPLA_NIVEAU: case UI_KUPLA_NIVEAU + 1: case UI_KUPLA_NIVEAU + 2: if (KuplaRenduGet()) KuplaNiveauSet(id - UI_KUPLA_NIVEAU + 1); return true;   // (grise quand Kupla est eteint)
     case UI_KUPLA_COMPTEUR: KuplaCompteurToggle(); return true;
-    case UI_BUG_ZIP: case UI_BUG_BROWSER: case UI_BUG_CLOSE: return BugClick(id);   // (signalement.inc : la bande du panneau)
     case UI_RAIL_COLLAPSE: case UI_STATUS_LOBBY: case UI_PALETTE_OPEN: return ShellClick(id);   // (coque.inc)
     case UI_SET_SIGNALNAV: {   // (Reglages > Lanceur > Depannage : Signaler un bug dans le navigateur)
         bool on = GetPrivateProfileIntW(L"Lanceur", L"SignalerNavigateur", 0, g_iniLauncher.c_str()) != 0;
