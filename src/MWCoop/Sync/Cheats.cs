@@ -87,13 +87,13 @@ namespace MWCoop
             new Place { Key = "cabane", Alias = "cottage", Fr = "Cabane", En = "Cottage", At = new Vector3(-170f, -2.5f, 1010f), Face = new Vector3(-170f, -3.8f, 1022f) },
             new Place { Key = "chalet", Alias = "cabin", Fr = "Chalet", En = "Cabin", At = new Vector3(-840.1f, -2.3f, 517.9f), Face = new Vector3(-849.3f, -3.7f, 510.2f) },
             // cinema KINO TAHTI (JD, 22/10) : sur le parking, devant les portes du hall (Kauppa.KinoFrame : local 0, 16), face au hall
-            new Place { Key = "cinema", Alias = "kino", Fr = "Cinéma", En = "Cinema", At = new Vector3(-469.2f, 5.0f, 1613.6f), Face = new Vector3(-468f, 5f, 1629.5f), Need = () => Kauppa.Active && Kauppa.KinoOn },
+            new Place { Key = "cinema", Alias = "kino", Fr = "Cinéma", En = "Cinema", At = new Vector3(-469.2f, 5.0f, 1613.6f), Face = new Vector3(-468f, 5f, 1629.5f), Need = () => false },
             // magasin de pieces CARDINAL VARAOSAT (JD, 23/10) : sur le parvis, face a la vitrine (Kauppa.OsatFrame : local 0, 6,5)
-            new Place { Key = "pieces", Alias = "parts", Fr = "CARDINAL VARAOSAT", En = "CARDINAL VARAOSAT", At = new Vector3(-1749.3f, 7.2f, -136.2f), Face = new Vector3(-1755.8f, 7f, -136.7f), Need = () => Kauppa.Active && Kauppa.OsatOn },
+            new Place { Key = "pieces", Alias = "parts", Fr = "CARDINAL VARAOSAT", En = "CARDINAL VARAOSAT", At = new Vector3(-1749.3f, 7.2f, -136.2f), Face = new Vector3(-1755.8f, 7f, -136.7f), Need = () => false },
             new Place { Key = "vuokra", Alias = "vuokraamo", Fr = "RALLI-VUOKRAAMO", En = "RALLI-VUOKRAAMO", Need = () => Kauppa.VuokraOn },
             // musee de la Corse et boutique OSUUSKAUPPA s21 (coin s21 de Perajarvi) : devant leurs portes, face a eux
-            new Place { Key = "musee", Alias = "museum", Fr = "Musée de la Corse", En = "Museum of Corsica", At = new Vector3(-1570.3f, 5.5f, 1096.1f), Face = new Vector3(-1574.6f, 5f, 1085.4f), Need = () => Kauppa.Active && Ajouts.Museum },
-            new Place { Key = "boutique", Alias = "shop", Fr = "OSUUSKAUPPA s21", En = "OSUUSKAUPPA s21", At = new Vector3(-1592.3f, 6.0f, 1105.1f), Face = new Vector3(-1591.1f, 5f, 1098.5f), Need = () => Kauppa.ShopOn },
+            new Place { Key = "musee", Alias = "museum", Fr = "Musée de la Corse", En = "Museum of Corsica", At = new Vector3(-1570.3f, 5.5f, 1096.1f), Face = new Vector3(-1574.6f, 5f, 1085.4f), Need = () => false },
+            new Place { Key = "boutique", Alias = "shop", Fr = "OSUUSKAUPPA s21", En = "OSUUSKAUPPA s21", At = new Vector3(-1592.3f, 6.0f, 1105.1f), Face = new Vector3(-1591.1f, 5f, 1098.5f), Need = () => false },
         };
         // My Summer Car (19/10, vidage du jeu v.250908-04) : la meme carte pour les lieux communs ; le magasin de Teimo est a la
         // place du pub Nappo ; pas d'appartement ni de port ; les dragsters, le depart du rallye et Rykipohja en plus. (Alias :
@@ -112,12 +112,12 @@ namespace MWCoop
             new Place { Key = "dragsters", Alias = "drag", Fr = "Dragsters", En = "Drag strip", At = new Vector3(-1326.3f, 5.5f, -938.9f) },
             new Place { Key = "rallye", Alias = "rally", Fr = "Rallye", En = "Rally", At = new Vector3(-770.0f, 3.5f, 1273.0f) },
             // (cinema KINO TAHTI, 25/10 : meme champ que dans My Winter Car)
-            new Place { Key = "cinema", Alias = "kino", Fr = "Cinéma", En = "Cinema", At = new Vector3(-469.2f, 5.0f, 1613.6f), Face = new Vector3(-468f, 5f, 1629.5f), Need = () => Kauppa.Active && Kauppa.KinoOn },
+            new Place { Key = "cinema", Alias = "kino", Fr = "Cinéma", En = "Cinema", At = new Vector3(-469.2f, 5.0f, 1613.6f), Face = new Vector3(-468f, 5f, 1629.5f), Need = () => false },
             // (autres batiments du village, VillagePlace donne leurs places)
-            new Place { Key = "pieces", Alias = "parts", Fr = "CARDINAL VARAOSAT", En = "CARDINAL VARAOSAT", Need = () => Ville.On && Kauppa.OsatOn },
+            new Place { Key = "pieces", Alias = "parts", Fr = "CARDINAL VARAOSAT", En = "CARDINAL VARAOSAT", Need = () => false },
             new Place { Key = "vuokra", Alias = "vuokraamo", Fr = "RALLI-VUOKRAAMO", En = "RALLI-VUOKRAAMO", Need = () => Kauppa.VuokraOn },
-            new Place { Key = "musee", Alias = "museum", Fr = "Musée de la Corse", En = "Museum of Corsica", Need = () => Ville.On && Ajouts.Museum },
-            new Place { Key = "boutique", Alias = "s21", Fr = "OSUUSKAUPPA s21", En = "OSUUSKAUPPA s21", Need = () => Ville.On && Kauppa.ShopOn },
+            new Place { Key = "musee", Alias = "museum", Fr = "Musée de la Corse", En = "Museum of Corsica", Need = () => false },
+            new Place { Key = "boutique", Alias = "s21", Fr = "OSUUSKAUPPA s21", En = "OSUUSKAUPPA s21", Need = () => false },
         };
 
         static bool hostAllows, hostOnly;

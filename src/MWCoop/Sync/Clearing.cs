@@ -45,11 +45,11 @@ namespace MWCoop
             if (!Kauppa.Active) return;   // (sans les ajouts COOP ni la boutique : la foret reste -- revu tant qu'ils sont coupes : l'annonce de l'hote peut arriver apres)
             done = true;
             if (Config.GetInt("Boutique", "Defrichage", 1) == 0) { Log.Info("defrichage : coupe ([Boutique] Defrichage=0)"); return; }
-            s21On = Ajouts.Shop || Ajouts.Museum;
-            kinoOn = Kauppa.KinoOn;
-            kinoPlot = kinoOn ? Kauppa.KinoPlot() : new Vector2[0];
-            osatOn = Kauppa.OsatOn;
-            osatPlot = osatOn ? Kauppa.OsatPlot() : new Vector2[0];
+            s21On = false;
+            kinoOn = false;
+            kinoPlot = new Vector2[0];
+            osatOn = false;
+            osatPlot = new Vector2[0];
             GameObject mesh = GameObject.Find("MAP/MESH");
             if (mesh == null) { Log.Info("defrichage : MAP/MESH introuvable"); return; }
             var sw = System.Diagnostics.Stopwatch.StartNew();

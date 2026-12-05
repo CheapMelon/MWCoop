@@ -2432,18 +2432,10 @@ namespace MWCoop
                 case "@outil": { int t = r.U8(); HandTools.OnRemote(who, t, r.U8()); break; }
                 case "@sac": { string sid = r.Str(); bool fo = r.Bool(); Vector3 sp2 = r.Vec(); SleepingBags.OnState(who, sid, fo, sp2, r.Quat()); break; }
                 case "@sacs": SleepingBags.OnList(r); break;
-                case "@sacosto": { Vector3 bp = r.Vec(); SleepingBags.OnBuyRequest(who, bp, r.Quat()); break; }
                 case "@kovi": Kauppa.OnDoor(who, r.Bool()); break;
-                case "@kino": Kauppa.OnKino(who, r); break;   // (cinema : portes des salles, projecteurs)
-                case "@kinojako": Kauppa.OnKinoJako(who, r); break;   // (cinema : film d'une bobine propose aux autres avant la seance)
-                case "@osat": Kauppa.OnOsat(who, r); break;   // (magasin de pieces : stock d'occasion, achats)
                 case "@kassi": Kauppa.OnBag(who, r); break;
                 case "@esine": Kauppa.OnItem(who, r); break;
                 case "@esineosto": Kauppa.OnSpawnRequest(who, r); break;
-                case "@filmi": Kauppa.OnFilmPart(who, r); break;
-                case "@filmia": Kauppa.OnFilmPartTo(who, r); break;
-                case "@filmir": Kauppa.OnFilmResume(who, r); break;   // (morceaux manquants redemandes a celui qui envoie le film)   // (morceau de film adresse : cinema, a ceux qui l'ont accepte)
-                case "@filmi?": Kauppa.OnFilmAsk(who, r); break;
                 case "@vet": Wear.OnList(r); break;
                 case "@vetosto": Wear.OnOstoList(r); break;   // (casques achetes a l'Osuuskauppa)
                 case "@vetostoa": { Vector3 kp = r.Vec(); Quaternion kq = r.Quat(); Wear.OnBuyRequest(who, kp, kq, r.More ? r.Str() : ""); break; }

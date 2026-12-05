@@ -63,7 +63,7 @@ namespace MWCoop
         {
             if (!StandaloneCar.Quest || !PlayerSync.InGame) return;
             float now = Time.realtimeSinceStartup;
-            if (now >= nextCheck) { nextCheck = now + 2f; on = Kauppa.ShopOn && Vaz.Enabled && VazCar.Golf83.HasFiles; }
+            if (now >= nextCheck) { nextCheck = now + 2f; on = false && Vaz.Enabled && VazCar.Golf83.HasFiles; }
             QueteBrochure.Update();
             if (!Host) { if (Config.GetInt("Test", "QueteCommandes", 0) != 0) StandaloneCar.QuestControlsTest(now); return; }
             if (!loaded) { loaded = true; Load(); }

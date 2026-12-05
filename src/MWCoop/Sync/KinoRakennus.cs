@@ -28,7 +28,7 @@ namespace MWCoop
         static float kinoOpen, kinoNear;
         static readonly List<Light> kinoSalLights = new List<Light>();
 
-        public static bool KinoOn { get { return Ajouts.Kino && Config.GetInt("Kino", "Active", 1) != 0; } }
+        public static bool KinoOn { get { return false; } }
 
         static void ResetKino() { OnLevelLoadedKino(); kino = null; kinoDrives = null; kinoLeaves = null; kinoOpen = 0f; kinoNear = -10f; kinoSalLights.Clear(); ResetKinoKassa(); ResetKinoSali(); }
 

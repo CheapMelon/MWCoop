@@ -33,7 +33,7 @@ namespace MWCoop
         // (le pont du jeu, a sa vraie place : le cadre jaune du sol)
         const float VaLiftX = 7.73f, VaLiftZ = 10.13f;
 
-        public static bool VuokraOn { get { return Ajouts.Osat && Ville.On && Vaz.Enabled && Config.GetInt("Vuokraamo", "Active", 1) != 0 && Config.GetInt("Test", "VuokraCoupe", 0) == 0; } }
+        public static bool VuokraOn { get { return false; } }
         // (voiture louee reprise : le garage est construit ; sa premiere place libre)
         public static bool VuokraReady { get { return vuokra != null; } }
         public static bool VuokraSpot(out Vector3 pos, out float yaw) { pos = Vector3.zero; yaw = 0f; return vuokra != null && VuokraBay(out pos, out yaw); }

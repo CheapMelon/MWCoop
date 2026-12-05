@@ -108,7 +108,7 @@ namespace MWCoop
 
         /// <summary>True when the CARDINAL VARAOSAT parts shop exists in this game (add-on on; the host's choice
         /// applies to everyone). Items can be added at any time anyway: they show up when the shop is built.</summary>
-        public static bool ShopAvailable { get { return Ajouts.Osat; } }
+        public static bool ShopAvailable { get { return false; } }
 
         /// <summary>Puts an item of your mod on sale in the CARDINAL VARAOSAT parts shop (left wing). Version 2.
         /// <para><paramref name="id"/>: unique and the same on every player's game (e.g. "MyMod.Exhaust"); adding the same id
@@ -120,11 +120,11 @@ namespace MWCoop
         /// with <see cref="Send"/>. Returns false if the arguments are wrong.</para></summary>
         public static bool AddShopItem(string id, string name, float price, GameObject model, Action<int, bool, Vector3, Quaternion> onBought)
         {
-            return Kauppa.OsatAddModItem(id, name, price, model, onBought);
+            return false;
         }
 
         /// <summary>Takes an item added with <see cref="AddShopItem"/> off the shelves.</summary>
-        public static void RemoveShopItem(string id) { Kauppa.OsatRemoveModItem(id); }
+        public static void RemoveShopItem(string id) { }
 
         /// <summary>v3. Adds a place of your mod to the M map and to the /place cheat (same key again: replaced). <paramref name="key"/>
         /// and <paramref name="alias"/>: one lower-case word each (/place key or /place alias) ; <paramref name="at"/>: where the player

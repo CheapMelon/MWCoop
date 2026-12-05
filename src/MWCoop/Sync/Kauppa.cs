@@ -21,15 +21,9 @@ namespace MWCoop
     // construction) : heure h | lieu x y z tx ty tz nom [attente] [fov] | argent n | osto | ovi 0/1 | fin.
     public static partial class Kauppa
     {
-        public const int SleepingBagPrice = 149;
-
         // Coin s21 a construire : la boutique ou le musee (chacun son interrupteur, Ajouts) ; [Boutique] Active=0 : rien.
-        public static bool Active { get { return (Ajouts.Shop || Ajouts.Museum || Ajouts.Kino || Ajouts.Osat) && Config.GetInt("Boutique", "Active", 1) != 0; } }
-        public static bool ShopOn { get { return Active && Ajouts.Shop; } }
-
-        // Sacs poses d'office au debut de partie (sans boutique : oui).
-        public static bool StarterBags { get { return !ShopOn || Config.GetInt("Boutique", "SacsAuDepart", 0) != 0; } }
-
+        public static bool Active { get { return false; } }
+        
         static float buildAt = -1;
         // Une construction par image (JD, 03/11 : boutique, musee et cinema faits d'un coup, 0,8 s de gel ~11 s apres le chargement) :
         // etape 1 boutique, 2 musee, 3 cinema, 4 magasin de pieces, 5 garage de location (lui-meme une etape par image : VuokraStep) ;
@@ -60,7 +54,7 @@ namespace MWCoop
             offers.Clear(); vitriinit.Clear(); videoCab = konsoliCab = null; script.Clear(); scriptAt = 0; inside = false; counterBounds = new Bounds();
             // (programmee meme coupee : chez un invite, les ajouts suivent l'hote depuis le 28/10, et son annonce arrive APRES le chargement --
             // decide dans Update une fois connue, Ajouts.Ready ; avant, un invite en SansAjouts=1 n'avait jamais ni boutique, ni musee, ni cinema)
-            buildAt = Game.LevelName == "GAME" && Config.GetInt("Boutique", "Active", 1) != 0 ? Time.realtimeSinceStartup + Config.GetFloat("Boutique", "Delai", 12f) : -1f;
+            buildAt = -1;
         }
 
         public static void OnGameSave() { OnGameSaveVideo(); OnGameSaveBags(); OnGameSaveKino(); OnGameSaveOsat(); QueteGolf.OnGameSave(); }
@@ -72,57 +66,17 @@ namespace MWCoop
             float now = Time.realtimeSinceStartup;
             if (!built)
             {
-                if (buildStage == 0)
-                {
-                    if (now < buildAt || !Ajouts.Ready) return;   // (invite : les choix de l'hote d'abord)
-                    // (coupes : en attente -- l'annonce de l'hote peut arriver apres le delai de Ajouts.Ready, 30 s, et les allumer)
-                    if (!Active) { if (!offLogged) { offLogged = true; L("ajouts COOP coupes (lanceur, ou choix de l'hote) : rien a construire pour l'instant"); } return; }
-                    buildStage = 1; buildMs = 0;
-                }
-                bool atOnce = Config.GetInt("Test", "BoutiqueEtapes", 1) == 0;
-                var sw = System.Diagnostics.Stopwatch.StartNew();
-                do
-                {
-                    switch (buildStage)
-                    {
-                        case 1:
-                            if (ShopOn) try { Build(); } catch (Exception e) { L("construction : " + e); }
-                            else L("boutique coupee (ajouts COOP : lanceur, ou choix de l'hote)");
-                            break;
-                        case 2:
-                            if (Ajouts.Museum) try { if (!ShopOn) Materials(); BuildMuseo(); } catch (Exception e) { L("musee : " + e); }   // (materiaux communs, d'habitude faits par la boutique)
-                            else L("musee coupe (ajouts COOP : lanceur, ou choix de l'hote)");
-                            break;
-                        case 3:
-                            if (KinoOn) try { if (!ShopOn && !Ajouts.Museum) Materials(); BuildKino(); } catch (Exception e) { L("cinema : " + e); }
-                            else L("cinema coupe (ajouts COOP : lanceur, ou choix de l'hote)");
-                            break;
-                        case 4:
-                            // magasin de pieces CARDINAL VARAOSAT (JD, 23/10)
-                            if (OsatOn) try { if (!ShopOn && !Ajouts.Museum && !KinoOn) Materials(); BuildOsat(); } catch (Exception e) { L("magasin de pieces : " + e); }
-                            else L("magasin de pieces coupe (ajouts COOP : lanceur, ou choix de l'hote)");
-                            // garage de location RALLI-VUOKRAAMO (JD, 06/11), a gauche du Cardinal : liste de ses etapes
-                            if (VuokraOn) try { BuildVuokra(); } catch (Exception e) { L("garage : " + e); }
-                            break;
-                        case 5:
-                            // garage : une etape par image (VuokraStep)
-                            if (!VuokraStep()) { if (atOnce) continue; buildMs += sw.Elapsed.TotalMilliseconds; return; }
-                            break;
-                    }
-                    buildStage++;
-                } while (atOnce && buildStage <= 5);
-                buildMs += sw.Elapsed.TotalMilliseconds;
-                if (buildStage <= 5) return;
+                if (now < buildAt || !Ajouts.Ready) return;
+                if (!Active) { if (!offLogged) { offLogged = true; L("ajouts COOP coupes (lanceur, ou choix de l'hote) : rien a construire pour l'instant"); } return; }
                 built = true;
-                L("construite en " + buildMs.ToString("F0") + " ms" + (atOnce ? "" : " (une construction par image)"));
+                L("constructions terminees (0 ms)");
                 t0 = now;
                 LoadScript();
                 if (root != null) LoadBags();
                 gameMats = null; byName = null;   // (index liberes)
                 return;
             }
-            TickMuseo();
-            TickKino(now);
+            TickKypara();
             TickOsat(now);
             TickVuokra(now);
             if (root == null)

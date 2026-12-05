@@ -3,14 +3,14 @@ using UnityEngine;
 
 namespace MWCoop
 {
-    // Ajouts de MWCoop au jeu (ce qui n'existe pas dans le jeu de base) : camera drone (F8), sacs de couchage, boutique
-    // OSUUSKAUPPA (coin video, KARTTURI), musee de la Corse. Dans le lanceur (Options du jeu > Coop > Ajouts COOP) :
-    //  - « Tout desactiver » ([Coop] SansAjouts=1 ; demande de Menor, 12/10 : « un jeu 100 % vanilla », et de JD : un bouton
+    // Ajouts de MWCoop au jeu (ce qui n'existe pas dans le jeu de base) : camera drone (F8), sacs de couchage, VAZ-2108 (F10).
+    // Dans le lanceur (Options du jeu > Coop > Ajouts COOP) :
+    //  - "Tout desactiver" ([Coop] SansAjouts=1 ; demande de Menor, 12/10 : "un jeu 100 % vanilla", et de JD : un bouton
     //    pour tous, presents et a venir) ;
-    //  - et un interrupteur par ajout (demande de JD, 13/10 : garder le drone mais retirer la boutique et le musee...) :
-    //    [Coop] AjoutDrone, AjoutSacs, AjoutBoutique, AjoutMusee, AjoutVaz, AjoutKino, AjoutOsat (1 par defaut ; VAZ-2108 du F10 : demande de JD, 18/10).
+    //  - et un interrupteur par ajout (demande de JD, 13/10 : garder le drone, les sacs, et la VAZ) :
+    //    [Coop] AjoutDrone, AjoutSacs, AjoutVaz (1 par defaut ; VAZ-2108 du F10 : demande de JD, 18/10).
     // En partie, les choix de l'HOTE valent pour tous ses invites (JD, 13/10) : il les annonce (@ajouts, toutes les 10 s et a
-    // chaque arrivee). Depuis le 28/10 (JD : « Le deux oui change la regle », cas #20 de Markos : SansAjouts=1 chez un invite,
+    // chaque arrivee). Depuis le 28/10 (JD : "Le deux oui change la regle", cas #20 de Markos : SansAjouts=1 chez un invite,
     // cinema et boutique s21 absents chez lui seul), l'invite les suit TELS QUELS et ignore les siens, sur MWC et MSC ; avant,
     // il gardait les siens en plus (couper pour lui seul). Tant que l'annonce n'est pas arrivee : les siens. [Test] AjoutsLesMiens=1 : avant.
     // La boutique et le musee (construits 12 s apres le chargement) et le defrichage attendent l'annonce de l'hote (Ready ;
@@ -19,27 +19,25 @@ namespace MWCoop
     // bit dans B_Msc et sa cle dans les premiers de kAjoutKeys, launcher/gfx.inc).
     public static class Ajouts
     {
-        const int B_Drone = 1, B_Bags = 2, B_Shop = 4, B_Museum = 8, B_Vaz = 16, B_Kino = 32, B_Osat = 64;
+        const int B_Drone = 1, B_Bags = 2, B_Vaz = 16;
         static int hostBits = -1;
         static float nextSend, loadedAt;
         static int lastRemote;
 
-        // My Summer Car (19/10) : le drone ; depuis le 24/10 (JD : « une version du musee et du shop avec toutes les
-        // fonctionnalites ... au launcher MSC ») aussi les sacs de couchage, la boutique s21 (coin video, KARTTURI, casques) et
+        // My Summer Car (19/10) : le drone ; depuis le 24/10 (JD : "une version du musee et du shop avec toutes les
+        // fonctionnalites ... au launcher MSC") aussi les sacs de couchage, la boutique s21 (coin video, KARTTURI, casques) et
         // le musee, au meme endroit (la carte de Perajarvi est la meme), et les voitures (VAZ et addons, sur la Ruscko).
         // Cinema KINO TAHTI aussi depuis le 25/10 (meme champ au nord de la route, la carte est la meme). Magasin de pieces : coupe.
-        const int B_Msc = B_Drone | B_Bags | B_Shop | B_Museum | B_Vaz | B_Kino | B_Osat;   // (magasin CARDINAL sur My Summer Car : petite ville de JD, 04/11)
+        const int B_Msc = B_Drone | B_Bags | B_Vaz;
         public static bool On { get { return Config.GetInt("Coop", "SansAjouts", 0) == 0; } }
         static int LocalBits
         {
             get
             {
-                if (MapExport.Active) return Game.Msc ? B_Msc : B_Drone | B_Bags | B_Shop | B_Museum | B_Vaz | B_Kino | B_Osat;   // (carte de l'editeur : toujours avec le village, quels que soient les ajouts du joueur -- JD 05/11)
+                if (MapExport.Active) return Game.Msc ? B_Msc : B_Drone | B_Bags | B_Vaz;   // (carte de l'editeur : toujours avec le village, quels que soient les ajouts du joueur -- JD 05/11)
                 if (!On) return 0;
                 int b = (Config.GetInt("Coop", "AjoutDrone", 1) != 0 ? B_Drone : 0) | (Config.GetInt("Coop", "AjoutSacs", 1) != 0 ? B_Bags : 0)
-                      | (Config.GetInt("Coop", "AjoutBoutique", 1) != 0 ? B_Shop : 0) | (Config.GetInt("Coop", "AjoutMusee", 1) != 0 ? B_Museum : 0)
-                      | (Config.GetInt("Coop", "AjoutVaz", 1) != 0 ? B_Vaz : 0) | (Config.GetInt("Coop", "AjoutKino", 1) != 0 ? B_Kino : 0)
-                      | (Config.GetInt("Coop", "AjoutOsat", 1) != 0 ? B_Osat : 0);
+                      | (Config.GetInt("Coop", "AjoutVaz", 1) != 0 ? B_Vaz : 0);
                 return Game.Msc ? b & B_Msc : b;
             }
         }
@@ -57,17 +55,11 @@ namespace MWCoop
         public static bool Drone { get { return (Bits & B_Drone) != 0; } }
         public static bool LocalDrone { get { return (LocalBits & B_Drone) != 0; } }
         public static bool Bags { get { return (Bits & B_Bags) != 0; } }
-        public static bool Shop { get { return (Bits & B_Shop) != 0; } }
-        public static bool Museum { get { return (Bits & B_Museum) != 0; } }
         // (hote d'une version sans la VAZ : son annonce n'a pas le bit -> coupee chez l'invite aussi, rien a suivre chez lui)
         public static bool Vaz { get { return (Bits & B_Vaz) != 0; } }
-        // cinema KINO TAHTI (JD, 22/10 ; hote d'une version sans lui : pas de bit -> coupe chez l'invite aussi)
-        public static bool Kino { get { return (Bits & B_Kino) != 0; } }
-        // magasin de pieces CARDINAL VARAOSAT (JD, 23/10)
-        public static bool Osat { get { return (Bits & B_Osat) != 0; } }
 
-        // Choix de l'hote connus (ou pas besoin) : la boutique, le musee et le defrichage peuvent se faire.
-        // (repli sans annonce : 120 s -- 30 s jusqu'au 28/10 ; un invite « tous » chez un hote « aucun » dont l'annonce arrivait plus
+        // Choix de l'hote connus (ou pas besoin) : les sacs et la VAZ peuvent se faire.
+        // (repli sans annonce : 120 s -- 30 s jusqu'au 28/10 ; un invite "tous" chez un hote "aucun" dont l'annonce arrivait plus
         // tard construisait boutique, musee et cinema d'apres ses propres choix, et on ne les retire pas. [Coop] AjoutsAttente=s)
         public static bool Ready { get { return !Guest || hostBits >= 0 || Time.realtimeSinceStartup - loadedAt > Config.GetFloat("Coop", "AjoutsAttente", 120f); } }
 
@@ -96,7 +88,7 @@ namespace MWCoop
         static string Names(int b)
         {
             if (b == 0) return "aucun";
-            return (((b & B_Drone) != 0 ? "drone " : "") + ((b & B_Bags) != 0 ? "sacs " : "") + ((b & B_Shop) != 0 ? "boutique " : "") + ((b & B_Museum) != 0 ? "musee " : "") + ((b & B_Vaz) != 0 ? "vaz " : "") + ((b & B_Kino) != 0 ? "cinema " : "") + ((b & B_Osat) != 0 ? "pieces" : "")).TrimEnd();
+            return (((b & B_Drone) != 0 ? "drone " : "") + ((b & B_Bags) != 0 ? "sacs " : "") + ((b & B_Vaz) != 0 ? "vaz " : "")).TrimEnd();
         }
 
     }

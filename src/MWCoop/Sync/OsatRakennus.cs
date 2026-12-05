@@ -34,7 +34,7 @@ namespace MWCoop
         static Transform[] osatLeaves;
         static float osatOpen, osatNear = -10f, osatDrop;
 
-        public static bool OsatOn { get { return Ajouts.Osat && Config.GetInt("Osat", "Active", 1) != 0; } }
+        public static bool OsatOn { get { return false; } }
 
         static void ResetOsat() { osat = null; osatLeaves = null; osatOpen = 0f; osatNear = -10f; ResetOsatMyynti(); }
 

@@ -21,7 +21,7 @@ namespace MWCoop
     // sont plus poses d'office au debut ([Boutique] SacsAuDepart). En solo aussi : le joueur seul tient la liste.
     public static class SleepingBags
     {
-        class Bag
+        public class Bag
         {
             public string Id; public GameObject Go; public Rigidbody Rb; public MeshFilter Mf; public BoxCollider Col;
             public Transform Sleep; public PlayMakerFSM Fsm; public bool Folded = true;
@@ -84,7 +84,7 @@ namespace MWCoop
             }
         }
 
-        static bool Prepare()
+        public static bool Prepare()
         {
             if (prepared) return sleepTpl != null;
             prepared = true;
@@ -131,7 +131,7 @@ namespace MWCoop
             return new Color(r, g, b, 1f);
         }
 
-        static Bag Create(string id, Vector3 pos, Quaternion rot)
+        public static Bag Create(string id, Vector3 pos, Quaternion rot)
         {
             var go = new GameObject("sleeping bag(itemx)");
             go.transform.position = pos; go.transform.rotation = rot;
@@ -207,7 +207,15 @@ namespace MWCoop
         }
 
         public static bool Wanted { get { return Ajouts.Bags; } }
-        static bool hiddenByOption;
+
+        // Spawn a free sleeping bag (for KauppaOsto - free item from bag)
+        public static void SpawnFree(Vector3 pos, Quaternion rot)
+        {
+            if (!Prepare()) return;
+            int n = bags.Count + 1;
+            while (Find("sac_free_" + n) != null) n++;
+            Create("sac_free_" + n, pos, rot);
+        }
 
         static Bag Find(string id) { foreach (Bag b in bags) if (b.Id == id) return b; return null; }
 
@@ -226,14 +234,14 @@ namespace MWCoop
                     Load();
                 }
                 if (sleepTpl == null) return;
-                if (Session.Active && Kauppa.StarterBags) EnsureCount();
+                if (Session.Active) EnsureCount();
                 if (Session.Active && now >= nextHost) { nextHost = now + 10f; SendList(); }
             }
             if (bags.Count == 0) return;
             // Ajouts coop coupes (lanceur, Partie ; demande de Menor, 12/10 : « un jeu 100 % vanilla ») : sacs caches ici
             // (la liste reste tenue et sauvegardee par l'hote, ils reviennent si on rallume).
-            if (!Wanted) { hiddenByOption = true; foreach (Bag b in bags) if (b.Go != null && b.Go.activeSelf) b.Go.SetActive(false); return; }
-            if (hiddenByOption) { hiddenByOption = false; foreach (Bag b in bags) if (b.Go != null) b.Go.SetActive(true); }
+            if (!Wanted) { foreach (Bag b in bags) if (b.Go != null && b.Go.activeSelf) b.Go.SetActive(false); return; }
+            if (bags.Count == 0) return;
             bool park = now >= nextPark;
             if (park) nextPark = now + 1f;
             foreach (Bag b in bags)
@@ -509,42 +517,6 @@ namespace MWCoop
                 if (b == null) { b = Create(id, p, q); if (!folded) ApplyFolded(b, false, false); Log.Info("sac de couchage " + id + " recu de l'hote"); }
                 else if (b.Folded != folded) SetState(b, folded, p, q, false);
             }
-        }
-
-        // ---------------------------------------------------------------- boutique
-        // Modele plie et sa matiere, pour la vitrine.
-        public static bool DisplayModel(out Mesh m, out Material material)
-        {
-            m = null; material = null;
-            if (!Prepare() || mFold == null) return false;
-            m = mFold; material = mat;
-            return true;
-        }
-
-        // Sac achete : cree ici par l'hote ou le joueur seul, sinon demande a l'hote.
-        public static void Purchase(Vector3 pos, Quaternion rot)
-        {
-            if (Authority) { BuyHere(pos, rot, Session.LocalId); return; }
-            Session.SendAll(new NetWriter(Msg.Job).U8(Session.LocalId).Str("@sacosto").Vec(pos).Quat(rot), true);
-            Log.Info("sac de couchage achete : demande envoyee a l'hote");
-        }
-
-        public static void OnBuyRequest(int who, Vector3 pos, Quaternion rot)
-        {
-            if (!Session.IsHost) return;
-            BuyHere(pos, rot, who);
-        }
-
-        static void BuyHere(Vector3 pos, Quaternion rot, int who)
-        {
-            if (!Prepare()) return;
-            listed = true;
-            int n = bags.Count + 1;
-            while (Find("sac" + n) != null) n++;
-            Bag b = Create("sac" + n, pos, rot);
-            b.Parked = false; b.Rb.isKinematic = false;
-            SendList();
-            Log.Info("sac de couchage sac" + n + " achete par #" + who + " (boutique), pose en " + pos.ToString("F1"));
         }
 
         // Sauvegarde du jeu (SaveHook) : seul moment ou la liste s'ecrit, comme les objets du jeu (JD, 14/10). Sacs coupes par
