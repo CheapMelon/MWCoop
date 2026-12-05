@@ -205,10 +205,8 @@ Pick the network on the home page: **STEAM** (easiest) or **IP / VPN**.
 - **Cheats** (**F7**, or chat commands `/help`): go to a player, bring one, places, heal, money, time, snow — only if host allows, and each one is announced to everyone.
 - **Ice race**: race with the Fiad 131 or an add-on car (F10 > Ice race).
 - **Drone camera** (**F8**): photo mode — your character stays put while a small drone flies around (viewfinder, zoom, tilt, flash); photos land in Pictures\CoopPictures. Others see the drone and its flash.
-- **OSUUSKAUPPA 𝔰21 shop** (Peräjärvi): a co-op village shop — sleeping bags and a **video corner**: VHS tapes, VCRs, a TV, and a 90s camcorder; films are sent to every player and play on the TV for everyone. Step-by-step guide: [docs/GUIDE-VIDEO.md](docs/GUIDE-VIDEO.md).
-- **Museum of Corsica** (next to the shop): a small museum built in the village, with French/English plaques.
-- **Rally co-driver — KARTTURI 2000** (690 mk at the shop): an old rally GPS; seated as a passenger, F holds it up: rotating stage map and the next pace notes to call out to your driver.
-- **MWCoop additions**: the drone, sleeping bags, shop, and museum can each be turned off (All / Pick / None); the host's choice holds for everyone.
+- **Sleeping bags**: cozy sleeping bags in the starting bedroom, one per player.
+- **MWCoop additions**: the drone, sleeping bags can each be turned off (All / Pick / None); the host's choice holds for everyone.
 - **Graphics**: presets from Vanilla to Ultra, borderless window, shadows, distances, comfort options, and **ray tracing** (in development, DXR 1.1 cards): sun and lamp shadows, ambient occlusion, reflections.
 
 The detailed list, version by version, is in [docs/FEUILLE-DE-ROUTE.md](docs/FEUILLE-DE-ROUTE.md) (French) and in the launcher's *What's new* page.

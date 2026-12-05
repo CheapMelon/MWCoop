@@ -254,14 +254,8 @@ static const std::vector<GfxRow> &GfxRows()
         // (et un interrupteur par ajout -- JD, 13/10 : garder le drone, retirer la boutique et le musee...)
         { "AjoutDrone", L"Caméra drone (F8)", L"Drone camera (F8)", 1, {}, {}, {}, 0, 15, "Coop" },
         { "AjoutSacs", L"Sacs de couchage", L"Sleeping bags", 1, {}, {}, {}, 0, 15, "Coop" },
-        { "AjoutBoutique", L"Boutique s21 (vidéo, KARTTURI)", L"s21 shop (video, KARTTURI)", 1, {}, {}, {}, 0, 15, "Coop" },
-        { "AjoutMusee", L"Musée de la Corse", L"Museum of Corsica", 1, {}, {}, {}, 0, 15, "Coop" },
         // (VAZ-2108 Rally des joueurs, au F10 : une couleur et un numero chacun -- JD, 18/10 ; Sync/Vaz.cs)
         { "AjoutVaz", L"Fiad 131 des joueurs (F10)", L"Players' Fiad 131 (F10)", 1, {}, {}, {}, 0, 15, "Coop" },
-        // (cinema KINO TAHTI, a l'est des silos MAATALOUS -- JD, 22/10 ; Sync/Kino*.cs)
-        { "AjoutKino", L"Cinéma KINO TÄHTI", L"KINO TÄHTI cinema", 1, {}, {}, {}, 0, 15, "Coop" },
-        // (magasin de pieces CARDINAL VARAOSAT, pres du camping de la station de ski -- JD, 23/10 ; Sync/Osat*.cs)
-        { "AjoutOsat", L"Magasin de pièces CARDINAL", L"CARDINAL parts shop", 1, {}, {}, {}, 0, 15, "Coop" },
         { "Touche:Tchat", L"Écrire aux autres (tchat)", L"Write to the others (chat)", 0, {}, {}, {}, 0, 9, "Touches" },
         { "Touche:PorteMonnaie", L"Porte-monnaie (donner de l'argent)", L"Wallet (give money)", 0, {}, {}, {}, 0, 9, "Touches" },
         { "Touche:Vocal", L"Parler (vocal, touche tenue)", L"Talk (voice, hold the key)", 0, {}, {}, {}, 0, 9, "Touches" },
@@ -1230,8 +1224,8 @@ static void SetThemePreview(Graphics &g, RectF r, Color sky0, Color sky1, Color 
 // (voitures sur la Ruscko) ; cinema et pieces CARDINAL : My Winter Car seul ; le mod les coupe aussi, Sync/Ajouts.cs B_Msc). Ceux des deux jeux
 // d'abord : kAjoutKeys et kAjoutN (aussi le salon,
 // launcher.cpp : « for (k : kAjoutKeys) », « kAjoutN ») ne parcourent que les kAjoutMsc premiers sur My Summer Car.
-static const char *kAjoutAll[] = { "AjoutDrone", "AjoutSacs", "AjoutBoutique", "AjoutMusee", "AjoutVaz", "AjoutKino", "AjoutOsat" };
-static const int kAjoutMsc = 7;   // (25/10 : + le cinema ; 04/11 : + le magasin CARDINAL, petite ville de JD)
+static const char *kAjoutAll[] = { "AjoutDrone", "AjoutSacs", "AjoutVaz" };
+static const int kAjoutMsc = 3;
 static int AjoutCount() { return g_game == GAME_MSC ? kAjoutMsc : (int)(sizeof(kAjoutAll) / sizeof(kAjoutAll[0])); }
 struct AjoutList {
     const char *const *begin() const { return kAjoutAll; }
@@ -1243,7 +1237,7 @@ static const AjoutList kAjoutKeys = {};
 // le mod ne lit plus que les bits de l'hote) : en invite, le choix des Reglages est grise, « Réglé par l'hôte ».
 static bool AjoutsParHote() { return g_lobby == LB_GUEST || g_lobby == LB_CONNECTING; }
 #define kAjoutN (AjoutCount())
-static const wchar_t *kAjoutFr[] = { L"Caméra drone (F8)", L"Sacs de couchage", L"Boutique s21", L"Musée de la Corse", L"Fiad 131 (F10)", L"Cinéma", L"Pièces CARDINAL" }, *kAjoutEn[] = { L"Drone camera (F8)", L"Sleeping bags", L"s21 shop", L"Museum of Corsica", L"Fiad 131 (F10)", L"Cinema", L"CARDINAL parts" };
+static const wchar_t *kAjoutFr[] = { L"Caméra drone (F8)", L"Sacs de couchage", L"Fiad 131 (F10)" }, *kAjoutEn[] = { L"Drone camera (F8)", L"Sleeping bags", L"Fiad 131 (F10)" };
 static_assert(sizeof(kAjoutFr) / sizeof(kAjoutFr[0]) == sizeof(kAjoutAll) / sizeof(kAjoutAll[0]) && sizeof(kAjoutEn) / sizeof(kAjoutEn[0]) == sizeof(kAjoutAll) / sizeof(kAjoutAll[0]), "un nom FR/EN par ajout (1.10.0 : le 6e plantait la page Co-op)");
 static_assert(sizeof(kAjoutAll) / sizeof(kAjoutAll[0]) <= 9, "identifiants des ajouts : 2951-2959 (UI_SET_AJOUT)");
 static float g_chipW = 458;
