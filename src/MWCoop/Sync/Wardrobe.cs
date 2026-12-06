@@ -82,14 +82,22 @@ namespace MWCoop
                 Transform cam = PlayerSync.LocalCamera;
                 if (cam != null && on)
                 {
-                    RaycastHit[] hits = Physics.RaycastAll(cam.position, cam.forward, 2.6f);
+                    // Use a layermask to ignore player layer (typically layer 8 or 9 for player, sometimes 10)
+                    int playerLayer = (1 << 8) | (1 << 9) | (1 << 10); // Common player layers
+                    int mask = ~playerLayer;
+                    // Offset raycast start slightly forward to avoid hitting player's own collider
+                    Vector3 rayStart = cam.position + cam.forward * 0.3f;
+                    RaycastHit[] hits = Physics.RaycastAll(rayStart, cam.forward, 3.5f, mask);
                     System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
                     bool hitCloset = false;
                     foreach (RaycastHit h in hits)
                     {
                         if (closets.Contains(h.collider)) { hitCloset = true; break; }
-                        // If we hit something that's not a closet (a wall/obstruction), stop checking
-                        if (h.collider.gameObject.layer != 0 && h.collider.gameObject.layer != 2) break; // Ignore IgnoreRaycast and transparent layers
+                        // If we hit a solid object that's not a closet (wall, furniture, etc), stop checking
+                        if (!h.collider.isTrigger && h.collider.gameObject.layer != 2)
+                        {
+                            break;
+                        }
                     }
                     if (hitCloset) lastHit = now;
                 }
