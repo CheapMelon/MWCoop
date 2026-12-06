@@ -9,7 +9,7 @@ static const WikiCat kWikiCat[] = {
     { IC_GEAR, L"Réglages et options", L"Settings and options" },
     { IC_ALERT, L"Problèmes et solutions", L"Problems and fixes" },
 };
-enum { WA_INSTALL, WA_IDEAL, WA_UPDATE, WA_TOUR, WA_HOST, WA_JOIN, WA_NET, WA_SAVE, WA_INGAME, WA_DRONE, WA_VAZ, WA_MSC, WA_MODS, WA_CONTENT, WA_START, WA_SETTINGS, WA_LOOK, WA_NOLOAD, WA_NOJOIN, WA_MODSKO, WA_AV, WA_LOGS, WA_SAVES, WA_MODCOMPAT, WA_HUD, WA_LINUX, WA_MSCBETA, WA_EDITOR, WA_ADDONS, WA_OSAT, WA_VOYAGE, WA_PLACES, WA_INTERFACE, WA_VILLE, WA_SYNCHRO, WA_DUMMY1, WA_DUMMY2, WA_DUMMY3, WA_CARNET };   // (WA_SAVES ... WA_EDITOR : ajoutes en fin de kWikiArt)
+enum { WA_INSTALL=0, WA_IDEAL=1, WA_UPDATE=2, WA_TOUR=3, WA_HOST=4, WA_JOIN=5, WA_NET=6, WA_SAVE=7, WA_INGAME=8, WA_DRONE=9, WA_VAZ=10, WA_MSC=11, WA_MODS=12, WA_CONTENT=13, WA_START=14, WA_SETTINGS=15, WA_LOOK=16, WA_NOLOAD=17, WA_NOJOIN=18, WA_MODSKO=19, WA_AV=19, WA_LOGS=20, WA_SAVES=21, WA_MODCOMPAT=21, WA_HUD=22, WA_LINUX=23, WA_MSCBETA=22, WA_EDITOR=23, WA_ADDONS=23, WA_OSAT=24, WA_VOYAGE=25, WA_PLACES=26, WA_INTERFACE=27, WA_VILLE=28, WA_SYNCHRO=29, WA_DUMMY1=31, WA_DUMMY2=32, WA_DUMMY3=33, WA_DUMMY4=34, WA_CARNET=34 };   // (WA_SAVES ... WA_EDITOR : ajoutes en fin de kWikiArt)
 
 struct WikiKey { const wchar_t *key, *fr, *en; int game; };   // game : WG_* (wiki.inc)
 static const WikiKey kWikiKeys[] = {
@@ -1135,9 +1135,4 @@ static const WikiArticle kWikiArt[] = {   // (ordre = WA_*)
     WARTG(WG_ALL, 1, L"Le village d'Ässäkylä", L"The village of Ässäkylä", L"Où il est, quand il apparaît", L"Where it is, when it appears", kW_Ville),   // (WA_VILLE)
     WART(1, L"Ce qui est synchronisé", L"What is synced", L"Partagé entre les joueurs, ou gardé par chacun", L"Shared between players, or kept by each", kW_Sync),   // (WA_SYNCHRO ; ligne de la barre : TAB_SYNC)
     WARTG(WG_ALL, 1, L"Le carnet du copilote", L"The co-driver's notebook", L"Tes notes sur le tracé des spéciales", L"Your notes on the stages' layout", kW_Carnet),   // (WA_CARNET ; page Carnet : TAB_CARNET)
-    // Dummy entries to match WA_CARNET + 1 = 39
-    WART(0, L"", L"", L"", L"", kW_Install),
-    WART(0, L"", L"", L"", L"", kW_Ideal),
-    WART(0, L"", L"", L"", L"", kW_Update),
-    WART(0, L"", L"", L"", L"", kW_Tour),
 };
