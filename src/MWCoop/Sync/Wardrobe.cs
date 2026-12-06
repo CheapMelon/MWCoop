@@ -82,10 +82,18 @@ namespace MWCoop
                 Transform cam = PlayerSync.LocalCamera;
                 if (cam != null && on)
                 {
-                    foreach (RaycastHit h in Physics.RaycastAll(cam.position, cam.forward, 2.6f))
-                        if (closets.Contains(h.collider)) { lastHit = now; break; }
-                    if (Config.GetInt("Test", "ArmoireEssai", 0) == 2 && Time.timeSinceLevelLoad > 30f) lastHit = now;   // (essais : comme visee, ou que l'on soit)
+                    RaycastHit[] hits = Physics.RaycastAll(cam.position, cam.forward, 2.6f);
+                    System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+                    bool hitCloset = false;
+                    foreach (RaycastHit h in hits)
+                    {
+                        if (closets.Contains(h.collider)) { hitCloset = true; break; }
+                        // If we hit something that's not a closet (a wall/obstruction), stop checking
+                        if (h.collider.gameObject.layer != 0 && h.collider.gameObject.layer != 2) break; // Ignore IgnoreRaycast and transparent layers
+                    }
+                    if (hitCloset) lastHit = now;
                 }
+                if (Config.GetInt("Test", "ArmoireEssai", 0) == 2 && Time.timeSinceLevelLoad > 30f) lastHit = now;   // (essais : comme visee, ou que l'on soit)
             }
             bool hit = on && now - lastHit < 0.3f;
             if (hit != aimed || (hit && !Game.GlobalBool("GUIuse")))
