@@ -77,32 +77,16 @@ static void AnimReducedSet(bool on) { WritePrivateProfileStringW(L"Lanceur", L"A
 static bool WinMemoryOn() { return GetPrivateProfileIntW(L"Lanceur", L"FenetreMemoire", 1, g_iniLauncher.c_str()) != 0; }
 // Sortie de la refonte (lanceur-1.16.0, GO de JD 27/10) : la nouvelle interface par defaut pour qui n'a rien choisi ; le choix au
 // premier lancement reste (la nouvelle preselectionnee), et Reglages > Lanceur > Fenetre du lanceur a tout moment.
-static const bool kUiNewDefault = true;
+static const bool kUiNewDefault = false;
 static void UiNewRead()
 {
-    wchar_t v[16] = L"";
-    GetPrivateProfileStringW(L"Lanceur", L"Interface", kUiNewDefault ? L"nouvelle" : L"ancienne", v, 16, g_iniLauncher.c_str());
-    g_newUi = !_wcsicmp(v, L"nouvelle");
-    if (g_newUi && GetPrivateProfileIntW(L"Lanceur", L"NouvelleEnCours", 0, g_iniLauncher.c_str())) {   // filet : elle a plante la derniere fois
-        // (JD 27/10 : la bascule MWC <-> MSC relance le lanceur ; le drapeau est maintenant efface aux sorties propres, et un seul
-        // echec ne rend plus l'ancienne interface permanente : il en faut deux de suite)
-        int fails = GetPrivateProfileIntW(L"Lanceur", L"NouvelleEchecs", 0, g_iniLauncher.c_str()) + 1;
-        wchar_t fb[8]; swprintf_s(fb, L"%d", fails);
-        WritePrivateProfileStringW(L"Lanceur", L"NouvelleEchecs", fb, g_iniLauncher.c_str());
-        WritePrivateProfileStringW(L"Lanceur", L"NouvelleEnCours", NULL, g_iniLauncher.c_str());
-        g_newUi = false; g_uiCrashed = true;
-        if (fails >= 2) { WritePrivateProfileStringW(L"Lanceur", L"Interface", L"ancienne", g_iniLauncher.c_str()); LaunchLog("interface : la nouvelle n'a pas passe son premier demarrage deux fois de suite : Interface=ancienne"); }
-        else LaunchLog("interface : la nouvelle n'a pas passe son premier demarrage la derniere fois : ancienne interface pour cette fois (echec %d)", fails);
-    }
-    LaunchLog("interface : %s", g_newUi ? "nouvelle (refonte, lot L0)" : "ancienne");
-    if (g_newUi) SoftThemeApply();
+    g_newUi = false;
+    LaunchLog("interface : ancienne (seule interface)");
 }
 static void UiNewSet(bool on)   // (Reglages, ou la fenetre de choix) : ecrit, puis le lanceur redemarre
 {
-    WritePrivateProfileStringW(L"Lanceur", L"Interface", on ? L"nouvelle" : L"ancienne", g_iniLauncher.c_str());
-    WritePrivateProfileStringW(L"Lanceur", L"InterfaceChoisie", L"1", g_iniLauncher.c_str());
-    LaunchLog("interface : %s choisie, relance", on ? "nouvelle" : "ancienne");
-    PostMessageW(g_wnd, WM_APP_RELAUNCH, 0, 0);
+    // Disabled: new interface removed
+    (void)on;
 }
 // ---- PPP, DWM (charges a la volee)
 static UINT WinDpi(HWND h)
@@ -539,7 +523,6 @@ static void WinAnimTest()
     UiClick(UI_NAV + TAB_COOP); InvalidateAll(); WinAnimCheck("barre, Reglages");
     for (int t = 0; t < 8; t++) { SoftPressNote(2900 + t); UiClick(2900 + t); InvalidateAll(); char what[64]; sprintf_s(what, "Reglages, onglet %d", t); WinAnimCheck(what); }   // (gfx.inc UI_SET_TAB)
     UiClick(2900 + 7); InvalidateAll(); WinAnimCheck("Reglages, onglet Lanceur");
-    for (int k = 0; k < 3; k++) { SoftPressNote(UI_SET_THEMENOUV + k); UiClick(UI_SET_THEMENOUV + k); InvalidateAll(); char what[64]; sprintf_s(what, "segment du theme %d", k); WinAnimCheck(what); }
     SoftPressNote(UI_SET_FENMEM); UiClick(UI_SET_FENMEM); InvalidateAll(); WinAnimCheck("interrupteur memoire de la fenetre (1)");
     SoftPressNote(UI_SET_FENMEM); UiClick(UI_SET_FENMEM); InvalidateAll(); WinAnimCheck("interrupteur memoire de la fenetre (2)");
     SoftThemeCircle(PointF(1150, 44)); SoftModeSet(g_dark ? 0 : 1); InvalidateAll(); WinAnimCheck("cercle du theme");

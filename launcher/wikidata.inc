@@ -616,15 +616,6 @@ static const WikiBlock kW_Av[] = {
     { WB_S, L"Gérer les paramètres > Exclusions : ajoute le dossier du jeu.", L"Manage settings > Exclusions: add the game folder." },
     { WB_WARN, L"Autre antivirus (Avast, Norton, Bitdefender…) : même principe, dans son historique / sa quarantaine et ses exclusions.", L"Other antivirus (Avast, Norton, Bitdefender…): same idea, in its history / quarantine and exclusions." },
 };
-static const WikiBlock kW_Interface[] = {   // (refonte Soft UI, fenetre.inc : les deux interfaces, changer a tout moment)
-    { WB_P, L"Le lanceur a deux interfaces : l'ancienne (fenêtre fixe, thèmes Aurore, Garage, Été) et la nouvelle « Soft UI » (fenêtre libre, agrandir, plein écran, clair ou sombre, animations). Tu choisis au premier lancement, et tu peux changer à tout moment.",
-            L"The launcher has two interfaces: the old one (fixed window, Aurora, Garage, Summer themes) and the new \"Soft UI\" one (free window, maximize, full screen, light or dark, animations). You choose at the first start, and you can switch any time." },
-    { WB_H, L"Changer d'interface", L"Switch interface" },
-    { WB_S, L"Réglages > Lanceur > Fenêtre du lanceur > Interface : Ancienne ou Nouvelle. Le lanceur redémarre aussitôt ; tes réglages sont gardés.", L"Settings > Launcher > Launcher window > Interface: Old or New. The launcher restarts right away; your settings are kept." },
-    { WB_S, L"Nouvelle interface : F11 pour le plein écran, Agrandir à côté de Réduire, bords et coins pour redimensionner ; la taille est retenue (« Se souvenir de la taille de la fenêtre »).", L"New interface: F11 for full screen, Maximize next to Minimize, edges and corners to resize; the size is remembered (\"Remember the window size\")." },
-    { WB_TIP, L"Si la nouvelle interface ne démarre pas, l'ancienne revient toute seule au lancement suivant : Signaler un bug (l'insecte) envoie les journaux.", L"If the new interface fails to start, the old one comes back by itself at the next start: Report a bug (the bug icon) sends the logs." },
-    { WB_GO, L"Ouvrir les Réglages", L"Open Settings", TAB_COOP },
-};
 static const WikiBlock kW_Logs[] = {
     { WB_P, L"Un souci ? Le zip des journaux contient tout ce qu'il faut pour comprendre : journaux du mod et du lanceur, réglages, MSCLoader.",
             L"A problem? The logs zip has everything needed to understand: mod and launcher logs, settings, MSCLoader." },
@@ -1131,8 +1122,8 @@ static const WikiArticle kWikiArt[] = {   // (ordre = WA_*)
     WART(2, L"Les addons", L"Add-ons", L"Voitures en extension, livrée perso", L"Extension cars, custom livery", kW_Addons),   // (WA_ADDONS = 34 ; My Summer Car aussi depuis le 24/10)
     WART(2, L"Le convertisseur de circuits", L"The track converter", L"Tes circuits Assetto Corsa, en avion depuis l'aérodrome", L"Your Assetto Corsa tracks, by plane from the airfield", kW_Voyage),   // (WA_VOYAGE = 37)
     WART(2, L"Le placement des sièges", L"Seat placement", L"Accès réservé : places, postures, ceintures", L"Reserved access: seats, postures, belts", kW_Places),   // (WA_PLACES = 38)
-    WART(3, L"Ancienne ou nouvelle interface", L"Old or new interface", L"Changer à tout moment", L"Switch any time", kW_Interface),   // (refonte Soft UI : fenetre.inc)
     WARTG(WG_ALL, 1, L"Le village d'Ässäkylä", L"The village of Ässäkylä", L"Où il est, quand il apparaît", L"Where it is, when it appears", kW_Ville),   // (WA_VILLE)
     WART(1, L"Ce qui est synchronisé", L"What is synced", L"Partagé entre les joueurs, ou gardé par chacun", L"Shared between players, or kept by each", kW_Sync),   // (WA_SYNCHRO ; ligne de la barre : TAB_SYNC)
     WARTG(WG_ALL, 1, L"Le carnet du copilote", L"The co-driver's notebook", L"Tes notes sur le tracé des spéciales", L"Your notes on the stages' layout", kW_Carnet),   // (WA_CARNET ; page Carnet : TAB_CARNET)
+    WART(0, L"", L"", L"", L"", kW_Install),   // dummy
 };
