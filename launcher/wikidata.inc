@@ -9,8 +9,8 @@ static const WikiCat kWikiCat[] = {
     { IC_GEAR, L"Réglages et options", L"Settings and options" },
     { IC_ALERT, L"Problèmes et solutions", L"Problems and fixes" },
 };
-enum { WA_INSTALL, WA_IDEAL, WA_UPDATE, WA_TOUR, WA_HOST, WA_JOIN, WA_NET, WA_SAVE, WA_INGAME, WA_DRONE, WA_SHOP, WA_VIDEO, WA_IMPORT, WA_MONTAGE, WA_MUSEO, WA_VAZ, WA_KARTTURI, WA_MSC, WA_MODS, WA_CONTENT,
-       WA_START, WA_SETTINGS, WA_LOOK, WA_NOLOAD, WA_NOJOIN, WA_MODSKO, WA_AV, WA_LOGS, WA_SAVES, WA_MODCOMPAT, WA_HUD, WA_LINUX, WA_MSCBETA, WA_EDITOR, WA_ADDONS, WA_KINO, WA_OSAT, WA_VOYAGE, WA_PLACES, WA_INTERFACE, WA_VILLE, WA_SYNCHRO, WA_CARNET };   // (WA_SAVES ... WA_EDITOR : ajoutes en fin de kWikiArt)
+enum { WA_INSTALL, WA_IDEAL, WA_UPDATE, WA_TOUR, WA_HOST, WA_JOIN, WA_NET, WA_SAVE, WA_INGAME, WA_DRONE, WA_SHOP, WA_VAZ, WA_KARTTURI, WA_MSC, WA_MODS, WA_CONTENT,
+        WA_START, WA_SETTINGS, WA_LOOK, WA_NOLOAD, WA_NOJOIN, WA_MODSKO, WA_AV, WA_LOGS, WA_SAVES, WA_MODCOMPAT, WA_HUD, WA_LINUX, WA_MSCBETA, WA_EDITOR, WA_ADDONS, WA_OSAT, WA_VOYAGE, WA_PLACES, WA_INTERFACE, WA_VILLE, WA_SYNCHRO, WA_CARNET };   // (WA_SAVES ... WA_EDITOR : ajoutes en fin de kWikiArt)
 
 struct WikiKey { const wchar_t *key, *fr, *en; int game; };   // game : WG_* (wiki.inc)
 static const WikiKey kWikiKeys[] = {
@@ -671,15 +671,6 @@ static const WikiBlock kW_Drone[] = {
     { WB_GO, L"Voir mes photos (Album)", L"See my photos (Album)", TAB_ALBUM },
 };
 
-static const WikiBlock kW_Museo[] = {
-    { WB_P, L"Le musée de la Corse (Korsikan museo) est à l'ouest du village d'Ässäkylä. Entrée libre : les portes coulissantes s'ouvrent devant chaque joueur.",
-            L"The Museum of Corsica (Korsikan museo) stands on the west side of the village of Ässäkylä. Free entry: the sliding doors open for every player." },
-    { WB_H, L"À voir", L"What to see", 0 },
-    { WB_B, L"Le hall : la Corse en relief sous vitrine, les bustes de Napoléon et de Pascal Paoli, et de grands tableaux du XIXe siècle.", L"The hall: Corsica in relief under glass, busts of Napoleon and Pasquale Paoli, and large 19th-century paintings." },
-    { WB_B, L"La salle « La Corse » (à droite en entrant) : histoire, villes et villages, vieilles cartes postales, la carte génoise.", L"The \"Corsica\" room (on the right as you enter): history, towns and villages, old postcards, the Genoese map." },
-    { WB_B, L"La salle « Sport automobile » (à gauche) : le Tour de Corse et les grandes voitures de rallye, jusqu'en 1999.", L"The \"Motorsport\" room (on the left): the Tour de Corse and the great rally cars, up to 1999." },
-    { WB_TIP, L"Chaque œuvre a sa plaque en français et en anglais. Les auteurs et licences des images et des modèles 3D sont dans les crédits (Guide > onglet Crédits).", L"Every piece has its plaque in French and English. The authors and licences of the pictures and 3D models are in the credits (Guide > Credits tab)." },
-};
 
 static const WikiBlock kW_Addons[] = {   // (1.5.1, JD : comment installer une voiture addon et faire sa livree ; WB_GO 2000 = onglet Addons)
     { WB_P, L"Les addons sont des voitures en plus, téléchargées depuis le lanceur. En partie, chaque joueur en loue une au garage RALLI-VUOKRAAMO : avec sa couleur et son numéro, ou avec sa propre livrée. La Fiad 131, elle, reste gratuite au F10.",
@@ -809,78 +800,8 @@ static const WikiBlock kW_Shop[] = {
     { WB_S, L"Tes achats arrivent dans un sac de courses sur le comptoir. Prends-le comme n'importe quel objet.", L"Your purchases come in a shopping bag on the counter. Pick it up like any object." },
     { WB_S, L"Vise le sac, ou tiens-le en main, n'importe où : F sort un article, F tenu sort tout. Vide, le sac disparaît.", L"Look at the bag, or hold it in your hand, anywhere: F takes one item out, hold F takes everything out. An empty bag disappears." },
     { WB_TIP, L"Chacun paie avec son propre porte-monnaie. Les achats et les sacs sont vus par tous les joueurs.", L"Everyone pays from their own wallet. Purchases and bags are seen by every player." },
-    { WB_GO, L"Filmer et regarder", L"Film and watch", 1000 + WA_VIDEO },
-    { WB_GO, L"Le cinéma KINO TÄHTI", L"The KINO TÄHTI cinema", 1000 + WA_KINO },
-};
-static const WikiBlock kW_Video[] = {
-    { WB_P, L"Filme vos aventures avec un caméscope VHS des années 90 et regardez-les ensemble sur une télé, avec le son. Il faut : un caméscope, une cassette, un magnétoscope et une télé (celle de la boutique, ou une télé du jeu : maison, prison, maison de retraite, chez Jokke).",
-            L"Film your adventures with a 90s VHS camcorder and watch them together on a TV, with sound. You need: a camcorder, a tape, a VCR and a TV (the shop's, or one of the game's TVs: home, prison, retirement home, Jokke's)." },
-    { WB_H, L"Mettre une cassette", L"Loading a tape", 0 },
-    { WB_S, L"Pose le caméscope (ou le magnétoscope), par exemple sur une table.", L"Put the camcorder (or the VCR) down, for example on a table." },
-    { WB_S, L"Prends une cassette en main, vise l'appareil et fais un clic gauche : elle entre.", L"Pick up a tape, look at the device and left click: it goes in." },
-    { WB_S, L"Pour la ressortir : vise l'appareil posé et tiens F.", L"To take it out: look at the device (set down) and hold F." },
-    { WB_H, L"Filmer", L"Filming", 0 },
-    { WB_B, L"Caméscope en main : F le porte à l'œil (comme la raclette à givre ; les autres te voient filmer) et ouvre le viseur VHS. Clic gauche : filmer, puis pause, puis reprise. Molette : zoom. F : le rebaisser dans tes mains (fin de la prise) ; ensuite un clic droit le jette.",
-            L"Camcorder in hand: F raises it to your eye (like the ice scraper; the others see you filming) and opens the VHS viewfinder. Left click: film, then pause, then resume. Wheel: zoom. F: lower it back into your hands (end of the take); then a right click throws it." },
-    { WB_B, L"Caméscope posé : vise-le, R lance l'enregistrement, R à nouveau l'arrête. Il filme droit devant lui ; quand tu le lâches, il se tourne vers là où tu regardais. Pratique pour se filmer à plusieurs.",
-            L"Camcorder set down: look at it, R starts recording, R again stops it. It films straight ahead; when you drop it, it turns to where you were looking. Handy to film yourselves together." },
-    { WB_B, L"Chaque prise s'ajoute à la suite des précédentes sur la cassette (40 au plus, 10 minutes chacune). Le son enregistré est ce que tu entends, voix des autres joueurs comprises, plus ta propre voix quand tu parles (V).",
-            L"Each take is added after the previous ones on the tape (40 at most, 10 minutes each). The sound recorded is what you hear, other players' voices included, plus your own voice when you talk (V)." },
-    { WB_B, L"Un voyant rouge clignote sur le caméscope pendant l'enregistrement : tout le monde le voit.", L"A red light blinks on the camcorder while recording: everybody sees it." },
-    { WB_H, L"Regarder", L"Watching", 0 },
-    { WB_S, L"Pose le magnétoscope à moins de 2,5 m d'une télé et mets-y la cassette.", L"Put the VCR less than 2.5 m from a TV and load the tape." },
-    { WB_S, L"Vise le magnétoscope : F lance ou arrête la lecture, F tenu éjecte.", L"Look at the VCR: F plays or stops, hold F ejects." },
-    { WB_S, L"Le film passe sur la télé chez tous les joueurs en même temps, avec le son. Cassette vierge ou fin de bande : de la neige.", L"The film plays on the TV for all players at the same time, with sound. Blank tape or end of tape: static." },
-    { WB_H, L"Écrire un titre sur la cassette", L"Writing a title on the tape", 0 },
-    { WB_P, L"Cassette en main, ouvre le tchat (T) et tape /titre suivi du nom (24 caractères au plus). Il s'écrit sur la tranche. /titre seul l'efface.",
-            L"Holding the tape, open the chat (T) and type /title followed by the name (24 characters max). It is written on the spine. /title alone wipes it." },
-    { WB_TIP, L"À la fin d'une prise, le film part chez les autres joueurs en tâche de fond. Les films sont rangés dans MWCoop\\videot (fichiers .mwv, environ 4 Mo par minute).",
-              L"When a take ends, the film is sent to the other players in the background. Films are stored in MWCoop\\videot (.mwv files, about 4 MB per minute)." },
-    { WB_GO, L"Monter et exporter une cassette", L"Edit and export a tape", 1000 + WA_MONTAGE },
-    { WB_GO, L"Tes vidéos sur une cassette", L"Your videos on a tape", 1000 + WA_IMPORT },
-};
-static const WikiBlock kW_Import[] = {
-    { WB_P, L"Tu peux mettre une vraie vidéo (un clip de ton téléphone, un court métrage, un clip musical...) sur une cassette et la regarder dans le jeu avec tes amis.",
-            L"You can put a real video (a clip from your phone, a short film, a music video...) on a tape and watch it in the game with your friends." },
-    { WB_H, L"Étape par étape", L"Step by step", 0 },
-    { WB_S, L"Mets le fichier dans le dossier du jeu, sous MWCoop\\videot\\importer (créé au premier chargement d'une partie). Tout ce que Windows sait lire marche : mp4, wmv, avi, mov, m4v...",
-            L"Put the file in the game folder, under MWCoop\\videot\\importer (created the first time you load a game). Anything Windows can play works: mp4, wmv, avi, mov, m4v..." },
-    { WB_S, L"En jeu, prends une cassette en main (vierge ou non).", L"In the game, pick up a tape (blank or not)." },
-    { WB_S, L"Ouvre le tchat (T) et tape /importer suivi du nom du fichier (le début suffit). /importer seul liste les vidéos du dossier.",
-            L"Open the chat (T) and type /import followed by the file name (the beginning is enough). /import alone lists the videos in the folder." },
-    { WB_S, L"La conversion se fait en tâche de fond : continue à jouer, l'avancement s'affiche en bas de l'écran.", L"The conversion runs in the background: keep playing, the progress shows at the bottom of the screen." },
-    { WB_S, L"La vidéo s'ajoute après les prises de la cassette, qui prend le nom du fichier comme titre. Mets-la dans un magnétoscope : tout le monde la voit, avec le son.",
-            L"The video is added after the tape's takes, and the tape gets the file name as its title. Put it in a VCR: everybody sees it, with sound." },
-    { WB_H, L"Bon à savoir", L"Good to know", 0 },
-    { WB_B, L"L'image passe au rendu VHS du jeu : 320×240, 12 images par seconde. Une vieille cassette sur une vieille télé, c'est voulu !",
-            L"The picture gets the game's VHS look: 320×240, 12 frames per second. An old tape on an old TV, on purpose!" },
-    { WB_B, L"20 minutes au plus par vidéo (au-delà, elle est coupée). Envoi aux autres : environ une minute par tranche de 5 minutes de vidéo.",
-            L"20 minutes at most per video (longer ones are cut). Sending to the others: about one minute per 5 minutes of video." },
-    { WB_WARN, L"Windows 7 et les éditions « N » de Windows (sans le Media Feature Pack) ne peuvent pas convertir de vidéo : le reste du coin vidéo marche.",
-               L"Windows 7 and the \"N\" editions of Windows (without the Media Feature Pack) can't convert videos: the rest of the video corner works." },
-    { WB_GO, L"Filmer et regarder", L"Film and watch", 1000 + WA_VIDEO },
 };
 
-static const WikiBlock kW_Montage[] = {
-    { WB_P, L"Vise une cassette posée ou tiens-la en main, et appuie sur R : le panneau de montage s'ouvre (souris libre ; Échap pour fermer).",
-            L"Look at a tape (set down) or hold it, and press R: the editing panel opens (mouse free; Esc to close)." },
-    { WB_H, L"Dans le panneau", L"In the panel", 0 },
-    { WB_B, L"Titre : tape-le puis ÉCRIRE (ou Entrée), il s'écrit sur la tranche.", L"Title: type it then WRITE (or Enter), it's written on the spine." },
-    { WB_B, L"Petit écran : LIRE / PAUSE avec le son ; clique ou glisse sur la barre de temps pour te déplacer.", L"Small screen: PLAY / PAUSE with sound; click or drag the time bar to move." },
-    { WB_B, L"DÉBUT ICI / FIN ICI : le morceau à garder ou à exporter (en bleu). TOUT : toute la cassette.", L"START HERE / END HERE: the part to keep or export (in blue). ALL: the whole tape." },
-    { WB_B, L"ROGNER : ne garde que la sélection (deux clics). Les prochains enregistrements s'ajoutent à la suite.", L"TRIM: keeps only the selection (two clicks). Next recordings are added after it." },
-    { WB_B, L"EFFACER LA CASSETTE : elle redevient vierge (deux clics), le titre reste.", L"ERASE THE TAPE: it becomes blank again (two clicks), the title stays." },
-    { WB_H, L"Exporter en .mp4", L"Export as .mp4", 0 },
-    { WB_P, L"EXPORTER EN .MP4 écrit la sélection en vrai fichier vidéo (H.264 avec le son, image ×3, logo de MWCoop en haut à gauche) dans Vidéos\\CoopVideos. CHANGER ouvre le choix de dossier de Windows, OUVRIR ouvre le dossier.",
-            L"EXPORT AS .MP4 writes the selection as a real video file (H.264 with sound, picture ×3, MWCoop logo at the top left) in Videos\\CoopVideos. CHANGE opens the Windows folder picker, OPEN opens the folder." },
-    { WB_TIP, L"Rogner, effacer et le titre changent la cassette pour tout le monde ; l'export ne concerne que ton PC (pas sous Windows 7).",
-              L"Trim, erase and the title change the tape for everybody; the export is only on your PC (not on Windows 7)." },
-    { WB_H, L"Depuis le lanceur", L"From the launcher", 0 },
-    { WB_P, L"Page Médias (MÉDIA & AIDE ; l'onglet Album est à côté) : toutes les cassettes de ta partie (même dans un magnétoscope ou un caméscope). Choisis-en une : son aperçu se joue à droite, « Exporter en .mp4 » en fait une vidéo (dans Vidéos\\CoopVideos), « Envoyer aux invités » la leur donne, et tu peux la renommer, l'effacer ou y mettre une vidéo de ton PC (« Importer une vidéo », jeu fermé).",
-      L"Media page (MEDIA & HELP; the Album tab is next to it): every tape of your game (even inside a VCR or a camcorder). Pick one: its preview plays on the right, \"Export as .mp4\" makes a video of it (in Videos\\CoopVideos), \"Send to the guests\" gives it to them, and you can rename it, erase it or put a video from your PC on it (\"Import a video\", game closed)." },
-    { WB_GO, L"Ouvrir la page Médias", L"Open the Media page", TAB_VHS },
-    { WB_GO, L"Filmer et regarder", L"Film and watch", 1000 + WA_VIDEO },
-};
 
 static const WikiBlock kW_Kartturi[] = {
     { WB_P, L"Le KARTTURI 2000 est un vieux GPS de rallye à écran vert, façon console de poche. Assis à côté du pilote, tu y lis la route qui arrive et tu annonces les virages à voix haute (vocal) : un vrai copilote.",
@@ -1103,50 +1024,6 @@ static const WikiBlock kW_Ville[] = {   // (village Assakyla, Sync/Ville.cs -- J
     { WB_TIP, L"Partie déjà commencée : ce que tu avais laissé dans ces bâtiments reste à leur ancienne place, au sol. Va le chercher là-bas.",
             L"Game already started: whatever you left in these buildings stays at their old spot, on the ground. Go and fetch it there." },
 };
-static const WikiBlock kW_Kino[] = {   // (cinema KINO TAHTI, 1.10.1 -- JD, 22/10 : « un guide dans le wiki »)
-    { WB_P, L"Le cinéma KINO TÄHTI est dans le village d'Ässäkylä, à l'est des silos MAATALOUS : un cinéma finlandais des années 80-90, avec son parking, son hall, son comptoir et deux salles. Sur la carte (M), c'est le point « Cinéma » ; dans les triches, /lieu cinema y emmène.",
-            L"The KINO TÄHTI cinema stands in the village of Ässäkylä, east of the MAATALOUS silos: a Finnish cinema from the 80s-90s, with its parking, lobby, counter and two screen rooms. On the map (M) it is the \"Cinema\" spot; in the cheats, /place cinema takes you there." },
-    { WB_H, L"Au comptoir",
-            L"At the counter", 0 },
-    { WB_S, L"Vise un article sur le comptoir : son prix s'affiche. Clic gauche pour l'acheter, avec ton porte-monnaie.",
-            L"Look at an item on the counter: its price shows up. Left click buys it, from your wallet." },
-    { WB_B, L"Billet, 35 mk : valable toute la journée, pour les deux salles.",
-            L"Ticket, 35 mk: valid all day, for both screen rooms." },
-    { WB_B, L"Popcorn 12 mk, chips 8 mk, limonade 9 mk, bonbons 6 mk : en main, F mange ou boit une bouchée (faim et soif baissent). Le paquet vide tombe à la fin.",
-            L"Popcorn 12 mk, chips 8 mk, soda 9 mk, candy 6 mk: in hand, F takes a bite or a sip (hunger and thirst go down). The empty pack drops at the end." },
-    { WB_H, L"Dans la salle",
-            L"In the screen room", 0 },
-    { WB_S, L"Les portes des salles sont en haut des marches, au fond du hall. Avec un billet, clic gauche pour ouvrir ; elles se referment seules.",
-            L"The screen room doors are at the top of the steps, at the back of the lobby. With a ticket, left click to open; they close by themselves." },
-    { WB_S, L"Pour t'asseoir, place-toi devant un fauteuil et accroupis-toi (C), comme sur une chaise du jeu. Les autres joueurs te voient assis.",
-            L"To sit, stand in front of a seat and crouch (C), like on one of the game's chairs. The other players see you seated." },
-    { WB_B, L"Il fait 21 °C dans le cinéma : on s'y réchauffe.",
-            L"It's 21 °C inside the cinema: a good place to warm up.", 0, WG_MWC },
-    { WB_H, L"Passer un film",
-            L"Showing a film", 0 },
-    { WB_S, L"Achète une bobine de film au comptoir du cinéma (49 mk, à côté de la limonade).",
-            L"Buy a film reel at the cinema counter (49 mk, next to the soda)." },
-    { WB_S, L"Bobine en main, appuie sur R : IMPORTER UNE VIDÉO… choisit un fichier sur ton PC (il est partagé avec tous les joueurs), ou colle un lien direct vers une vidéo (.mp4) puis METTRE LE LIEN.",
-            L"Reel in hand, press R: IMPORT A VIDEO… picks a file on your PC (it is shared with every player), or paste a direct link to a video (.mp4) then SET THE LINK." },
-    { WB_S, L"Entre dans une salle : la cabine de projection s'ouvre au fond, côté salle. Vise le projecteur, bobine en main, et fais un clic gauche pour la mettre.",
-            L"Go into a screen room: the projection booth opens at the back, on the room side. Look at the projector with the reel in hand and left click to load it." },
-    { WB_S, L"Vise le projecteur : F lance ou arrête la séance, F tenu retire la bobine. Les lumières baissent et tout le monde voit et entend le film en même temps.",
-            L"Look at the projector: F starts or stops the show, hold F takes the reel out. The lights dim and everybody sees and hears the film at the same time." },
-    { WB_B, L"Ton film (importé) n'est pas encore chez les autres : en posant la bobine, chacun reçoit une question avec le poids du film ([Y] oui, [U] non) ; s'il n'a pas assez de place sur son disque, il le lit dans le tchat. Le film part chez ceux qui disent oui, et la séance commence dès que chacun en a assez reçu : la suite arrive pendant la projection.",
-            L"Your (imported) film isn't on the others' games yet: when you load the reel, each of them gets a question with the film's size ([Y] yes, [U] no); without enough disk space, they read it in the chat. The film goes to those who say yes, and the show starts as soon as everyone has received enough of it: the rest arrives during the screening." },
-    { WB_B, L"Une bobine prend une vidéo de n'importe quelle durée. Les films reçus des autres joueurs sont effacés au chargement suivant de la partie, sauf ceux d'une bobine ou d'une cassette gardée dans la partie ; les tiens (filmés, montés, importés) ne le sont jamais.",
-            L"A reel takes a video of any length. Films received from other players are deleted at the next game load, except those on a reel or tape kept in the game; yours (recorded, edited, imported) never are." },
-    { WB_B, L"Dans le lanceur, page Médias, onglet Bobines : les films de chaque partie, leur durée, où ils servent et d'où ils viennent. Importe une vidéo pour une bobine, renomme, exporte en .mp4 ou supprime (jeu fermé) ; en jeu, bobine en main, R : FILMS PRÊTS.",
-      L"In the launcher, Media page, Reels tab: the films of each game, their length, where they are used and where they come from. Import a video for a reel, rename, export as .mp4 or delete (game closed); in game, reel in hand, R: READY FILMS." },
-    { WB_B, L"Pendant la séance, les lumières de la salle s'éteignent ; à la fin, elles se rallument et l'issue de secours s'ouvre.",
-            L"During the show, the room's lights go out; at the end they come back on and the emergency exit opens." },
-    { WB_WARN, L"YouTube, VK Video et Rutube ne donnent pas leur fichier vidéo : leurs liens ne se lisent pas. Il faut un lien qui finit par .mp4 (archive.org, ton propre serveur…). Chaque joueur lit le lien lui-même : il lui faut la connexion pour.",
-            L"YouTube, VK Video and Rutube don't give out their video file: their links don't play. You need a link ending in .mp4 (archive.org, your own server…). Each player streams the link themselves: they need the connection for it." },
-    { WB_TIP, L"Les bobines sur les projecteurs restent en place à la sauvegarde. Désactivable comme les autres ajouts : Réglages > Co-op > Ajouts MWCoop, jeton Cinéma (le choix de l'hôte vaut pour tous).",
-            L"Reels on the projectors stay there when you save. Can be turned off like the other additions: Settings > Co-op > MWCoop additions, Cinema chip (the host's choice applies to everyone)." },
-    { WB_GO, L"Ouvrir les Réglages", L"Open Settings", TAB_COOP },
-    { WB_GO, L"Monter et exporter une cassette", L"Edit and export a tape", 1000 + WA_MONTAGE },
-};
 static const WikiBlock kW_Osat[] = {   // (magasin de pieces CARDINAL VARAOSAT -- JD, 23/10)
     { WB_P, L"Le magasin de pièces CARDINAL VARAOSAT est à l'entrée est du village d'Ässäkylä. Sur la carte (M), c'est le point « CARDINAL VARAOSAT » ; dans les triches, /lieu pieces y emmène.",
             L"The CARDINAL VARAOSAT parts shop is at the east entrance of the village of Ässäkylä. On the map (M) it is the \"CARDINAL VARAOSAT\" spot; in the cheats, /place parts takes you there." },
@@ -1301,10 +1178,6 @@ static const WikiArticle kWikiArt[] = {   // (ordre = WA_*)
     WART(1, L"En jeu : touches et menu", L"In game: keys and menu", L"F10, discussion, places passager…", L"F10, chat, passenger seats…", kW_InGame),
     WART(1, L"Caméra drone (photos)", L"Drone camera (photos)", L"F8 : viseur, zoom, flash", L"F8: viewfinder, zoom, flash", kW_Drone),
     WART(1, L"La boutique OSUUSKAUPPA s21", L"The OSUUSKAUPPA s21 shop", L"Épicerie : vitrines, rayons, caisse", L"Village store: cabinets, shelves, till", kW_Shop),
-    WART(1, L"Filmer et regarder (VHS)", L"Film and watch (VHS)", L"Caméscope, magnétoscope, télé", L"Camcorder, VCR, TV", kW_Video),
-    WART(1, L"Tes vidéos sur une cassette", L"Your videos on a tape", L"/importer : une vraie vidéo dans le jeu", L"/import: a real video in the game", kW_Import),
-    WART(1, L"Monter et exporter une cassette", L"Edit and export a tape", L"Touche R : rogner, effacer, .mp4", L"Press R: trim, erase, .mp4", kW_Montage),
-    WART(1, L"Le musée de la Corse", L"The Museum of Corsica", L"Relief, bustes, tableaux, rallye", L"Relief model, busts, paintings, rallying", kW_Museo),
     WART(1, L"La Fiad 131 de rallye", L"The rally Fiad 131", L"Une couleur et un numéro par joueur", L"A colour and a number per player", kW_Vaz),   // (My Summer Car aussi depuis le 24/10)
     WART(1, L"Copilote de rallye (KARTTURI 2000)", L"Rally co-driver (KARTTURI 2000)", L"Le GPS qui annonce les virages", L"The GPS that calls the corners", kW_Kartturi),
     WART(2, L"MSCLoader : officiel ou MWCoop", L"MSCLoader: official or MWCoop", L"Les deux choix de l'onglet Mods", L"The two choices of the Mods tab", kW_Msc),
@@ -1325,7 +1198,6 @@ static const WikiArticle kWikiArt[] = {   // (ordre = WA_*)
     WARTG(WG_MSC, 0, L"My Summer Car", L"My Summer Car", L"Ce qui est partagé", L"What's shared", kW_MscBeta),   // (WA_MSCBETA = 32)
     WART(2, L"L'éditeur de carte", L"The map editor", L"Objets, routes, relief, végétation, lumières, co-op", L"Objects, roads, terrain, plants, lights, co-op", kW_Editor),   // (WA_EDITOR = 33)
     WART(2, L"Les addons", L"Add-ons", L"Voitures en extension, livrée perso", L"Extension cars, custom livery", kW_Addons),   // (WA_ADDONS = 34 ; My Summer Car aussi depuis le 24/10)
-    WARTG(WG_ALL, 1, L"Le cinéma KINO TÄHTI", L"The KINO TÄHTI cinema", L"Billet, popcorn, fauteuils, vos films", L"Ticket, popcorn, seats, your films", kW_Kino),   // (WA_KINO = 35)
     WARTG(WG_ALL, 1, L"Le magasin de pièces CARDINAL", L"The CARDINAL parts shop", L"Pièces des mods, pièces d'occasion", L"Mod parts, used parts", kW_Osat),   // (WA_OSAT = 36)
     WART(2, L"Le convertisseur de circuits", L"The track converter", L"Tes circuits Assetto Corsa, en avion depuis l'aérodrome", L"Your Assetto Corsa tracks, by plane from the airfield", kW_Voyage),   // (WA_VOYAGE = 37)
     WART(2, L"Le placement des sièges", L"Seat placement", L"Accès réservé : places, postures, ceintures", L"Reserved access: seats, postures, belts", kW_Places),   // (WA_PLACES = 38)

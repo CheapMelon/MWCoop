@@ -662,7 +662,7 @@ static void GuideTabsDraw(Graphics &g)
         if (!on) { Pen pen(TH(fieldBorder), 1); g.DrawPath(&pen, &p); }
         std::wstring chip = k == 1 ? GuideNewChip() : L"";
         float tw = PillW(GuideTabLabel(k), 13) - 16;
-        Text(g, GuideTabLabel(k), RectF(r.X + 14, r.Y, tw + 4, r.Height), 13, FontStyleBold, on ? kOnAcc : kInk, StringAlignmentNear);
+        Text(g, GuideTabLabel(k), r, 13, FontStyleBold, on ? kOnAcc : kInk, StringAlignmentCenter);
         if (!chip.empty()) WikiChip(g, RectF(r.X + 14 + tw + 6, r.Y + 9, PillW(chip, 9.5f) - 2, 18), chip, 9.5f, true);
         HotZone(r, UI_WIKI_TAB + k);
         if (k == 2) g_credBtnRect = r;
