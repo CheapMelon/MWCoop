@@ -566,6 +566,7 @@ static const WikiBlock kW_ModCompat[] = {
     { WB_B, L"Jonne Food System : nourriture et boissons.", L"Jonne Food System: food and drinks." },
     { WB_B, L"Utility Tow Cart : le chariot, tiré à la main ou attelé.", L"Utility Tow Cart: the cart, pulled by hand or hitched." },
     { WB_B, L"Jack Stands (avec OASIS) : les chandelles sous la voiture.", L"Jack Stands (with OASIS): the stands under the car." },
+    { WB_B, L"ClosePit : plaque et bouton du trou de visite dans le garage (ouverture/fermeture, anims, sons).", L"ClosePit: garage pit cover and button (open/close, animations, sounds)." },
     { WB_B, L"Suitcase : la valise.", L"Suitcase: the suitcase." },
     { WB_H, L"Rien à synchroniser (marchent tels quels)", L"Nothing to sync (work as they are)" },
     { WB_B, L"BetterFPS, NOP : réglages d'image, à chacun les siens.", L"BetterFPS, NOP: picture settings, each player their own.", 0, WG_MWC },
