@@ -2429,6 +2429,7 @@ namespace MWCoop
                 case "@300d": ModMachtwagen300D.OnRemote(who, r.Bool()); break;
                 case "@300f": { string ty = r.Str(), pa = r.Str(); ModMachtwagen300D.OnPart(who, ty, pa, r.F32()); break; }
                 case "@300k": ModMachtwagen300D.OnKeys(who); break;
+                case "@cpit": ModClosePit.OnRemote(who, r.U8(), r.Vec()); break;
                 case "@outil": { int t = r.U8(); HandTools.OnRemote(who, t, r.U8()); break; }
                 case "@sac": { string sid = r.Str(); bool fo = r.Bool(); Vector3 sp2 = r.Vec(); SleepingBags.OnState(who, sid, fo, sp2, r.Quat()); break; }
                 case "@sacs": SleepingBags.OnList(r); break;

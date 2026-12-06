@@ -374,10 +374,10 @@ namespace MWCoop
             pl.transform.rotation = Quaternion.Euler(0f, pl.transform.eulerAngles.y, 0f);
             if (cc != null) cc.enabled = true;
             Needs();
-            RestartNeeds("reapparition");
-            Log.Info("reapparition : a " + place.Name + " en " + to.ToString("F2"));
-            Hud.Toast(Lang.T("De retour \u00E0 ", "Back at ") + Lang.T(place.Name, place.NameEn));
-            if (Session.Active) Chat.Send("* revient a " + place.Name + " *");
+            RestartNeeds("respawn");
+            Log.Info("respawn: at " + place.NameEn + " in " + to.ToString("F2"));
+            Hud.Toast("Back at " + place.NameEn);
+            if (Session.Active) Chat.Send("* respawned at " + place.NameEn + " *");
         }
 
         // Paupieres : l'intoxication au monoxyde (FPSCamera/Carbon/PassoutEyes) ferme deux barres noires devant la
@@ -528,20 +528,20 @@ namespace MWCoop
             float w = Mathf.Min(Style.Px(600), Screen.width - Style.Px(32)), h = Style.Px(330), pad = Style.Px(30);
             float x = Mathf.Round((Screen.width - w) / 2), y = Mathf.Round((Screen.height - h) / 2);
             Style.Glass(new Rect(x, y, w, h), Style.Px(24));
-            Style.Title(new Rect(x, y + Style.Px(26), w, Style.Px(52)), Lang.T("Vous \u00EAtes mort", "You are dead"), Style.White, TextAnchor.MiddleCenter, 38);
-            Style.Text(new Rect(x + pad, y + Style.Px(88), w - 2 * pad, Style.Px(26)), Lang.T("Cause : ", "Cause: ") + cause, 18, TextAnchor.MiddleCenter, Style.Warn, false);
-            Style.Text(new Rect(x + pad, y + Style.Px(122), w - 2 * pad, Style.Px(26)), Game.Msc ? Lang.T("Vous revenez \u00E0 la maison.", "You come back home.")
-                       : Lang.T("O\u00F9 voulez-vous r\u00E9appara\u00EEtre ?", "Where do you want to come back?"), 18, TextAnchor.MiddleCenter, Style.Dim, false);
+            Style.Title(new Rect(x, y + Style.Px(26), w, Style.Px(52)), "You are dead", Style.White, TextAnchor.MiddleCenter, 38);
+            Style.Text(new Rect(x + pad, y + Style.Px(88), w - 2 * pad, Style.Px(26)), "Cause: " + cause, 18, TextAnchor.MiddleCenter, Style.Warn, false);
+            Style.Text(new Rect(x + pad, y + Style.Px(122), w - 2 * pad, Style.Px(26)), Game.Msc ? "You come back home."
+                        : "Where do you want to come back?", 18, TextAnchor.MiddleCenter, Style.Dim, false);
             float bw = (w - 2 * pad - Style.Px(14)) / 2, by = y + Style.Px(172), bh = Style.Px(58);
             if (Game.Msc)   // (My Summer Car : pas d'appartement, la maison seulement -- un bouton ; JD 19/10)
             {
-                if (Style.Button(new Rect(x + pad, by, w - 2 * pad, bh), Lang.T("R\u00E9appara\u00EEtre", "Respawn"), true, 20)) Choose(1);
-                Style.Text(new Rect(x + pad, by + bh + Style.Px(22), w - 2 * pad, Style.Px(24)), Lang.T("La partie continue pour les autres joueurs.", "The game goes on for the other players."), 15, TextAnchor.MiddleCenter, Style.Dim, false);
-                return;
-            }
-            if (Style.Button(new Rect(x + pad, by, bw, bh), Lang.T("1  \u00B7  L'appartement", "1  \u00B7  The apartment"), true, 19)) Choose(0);
-            if (Style.Button(new Rect(x + pad + bw + Style.Px(14), by, bw, bh), Lang.T("2  \u00B7  Chez les parents", "2  \u00B7  Parents' house"), true, 19)) Choose(1);
-            Style.Text(new Rect(x + pad, by + bh + Style.Px(22), w - 2 * pad, Style.Px(24)), Lang.T("La partie continue pour les autres joueurs.", "The game goes on for the other players."), 15, TextAnchor.MiddleCenter, Style.Dim, false);
+            if (Style.Button(new Rect(x + pad, by, w - 2 * pad, bh), "Respawn", true, 20)) Choose(1);
+            Style.Text(new Rect(x + pad, by + bh + Style.Px(22), w - 2 * pad, Style.Px(24)), "The game goes on for the other players.", 15, TextAnchor.MiddleCenter, Style.Dim, false);
+            return;
+        }
+        if (Style.Button(new Rect(x + pad, by, bw, bh), "1  \u00B7  The apartment", true, 19)) Choose(0);
+        if (Style.Button(new Rect(x + pad + bw + Style.Px(14), by, bw, bh), "2  \u00B7  Parents' house", true, 19)) Choose(1);
+        Style.Text(new Rect(x + pad, by + bh + Style.Px(22), w - 2 * pad, Style.Px(24)), "The game goes on for the other players.", 15, TextAnchor.MiddleCenter, Style.Dim, false);
         }
 
         // Le conducteur 'who' est mort dans un accident de la voiture 'car' : passager de cette voiture ici -> mort aussi.
@@ -550,8 +550,8 @@ namespace MWCoop
             if (Choosing || !Seats.Seated || Seats.SeatedCarKey != car) return;
             // Passager attache, conducteur non attache : le choc qui a tue le conducteur, le passager l'encaisse (Somegames1,
             // 12/10 : ceinture passager de la Rivett) ; conducteur attache et tue quand meme : choc trop fort, tous y passent.
-            if (Seats.LocalBelted && !driverBelted) { Log.Info("reapparition : accident de " + car + " (conducteur #" + who + " non attache), passager attache ici : survit"); return; }
-            Log.Info("reapparition : accident de " + car + " (conducteur #" + who + "), passager ici : mort aussi");
+            if (Seats.LocalBelted && !driverBelted) { Log.Info("respawn: accident of " + car + " (driver #" + who + " unbelted), belted passenger here: survives"); return; }
+            Log.Info("respawn: accident of " + car + " (driver #" + who + "), passenger here: also dead");
             TestDie("Crash");
         }
 
@@ -565,7 +565,7 @@ namespace MWCoop
             b.Value = true;
             if (why == "Crash" && camDeath != null) camDeath.SendEvent("DEATH");   // (le sang de l'accident, comme le jeu)
             deathFsm.gameObject.SetActive(true);
-            return "mort par " + why + (Choosing ? " : arretee, choix ouvert" : " : PAS arretee");
+            return "dead by " + why + (Choosing ? " : stopped, choice open" : " : NOT stopped");
         }
 
         // Essais : tout ce qui peut voiler l'ecran -- ScreenOverlay de toutes les cameras, automates qui les allument, et

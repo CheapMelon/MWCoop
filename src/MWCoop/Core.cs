@@ -287,6 +287,7 @@ namespace MWCoop
             new Mod("hud", NewHud.Update),
             new Mod("sortie", ExitGuard.Update),
             new Mod("chocs", CarHits.Update),
+            new Mod("closepit", ModClosePit.Update),
             new Mod("vitres", WindowCranks.Update),
             new Mod("ram1500", ModRam1500.Update),
             new Mod("jonne", ModJonne.Update),
@@ -487,6 +488,7 @@ namespace MWCoop
             WoodCarriers.OnLevelLoaded();
             NewHud.OnLevelLoaded();
             CarHits.OnLevelLoaded();
+            ModClosePit.OnLevelLoaded();
             WindowCranks.OnLevelLoaded();
             ModRam1500.OnLevelLoaded();
             Studio.OnLevelLoaded();

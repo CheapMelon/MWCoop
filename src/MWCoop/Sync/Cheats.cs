@@ -217,7 +217,7 @@ namespace MWCoop
             if (a.Length == 0) return null;
             string c = Canon(a[0].TrimStart('/').ToLowerInvariant());
             string arg = a.Length > 1 ? string.Join(" ", a, 1, a.Length - 1) : "";
-            if (c == "aide") { foreach (string h in Game.Msc ? Lang.A(HelpMscFr, HelpMscEn) : Lang.A(HelpFr, HelpEn)) Say(h); return null; }
+            if (c == "aide") { foreach (string h in Game.Msc ? Lang.A(HelpMscEn, HelpMscFr) : Lang.A(HelpEn, HelpFr)) Say(h); return null; }
             if (!Allowed)
             {
                 string no = Session.Active && !Session.IsHost ? (hostOnly ? Lang.T("Triches réservées à l'hôte.", "Cheats are for the host only.") : Lang.T("Triches coupées par l'hôte.", "Cheats are off (host's choice)."))

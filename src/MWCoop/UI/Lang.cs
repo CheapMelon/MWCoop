@@ -30,7 +30,7 @@ namespace MWCoop
         public static bool Ru { get { return Code == 2; } }
         public static bool En { get { return !Fr; } }
 
-        public static string T(string f, string e) { return Product(Code == 1 ? f : Code == 2 ? R(e) : e); }
+        public static string T(string f, string e) { return Product(Code == 0 ? e : Code == 1 ? f : R(e)); }
 
         // Nom du mod affiche : « MSCoop » sur My Summer Car (retour de Vaydon, 19/10), sauf dans un chemin ou un nom de fichier
         // (\MWCoop, MWCoop.dll, MWCoop\, MWCoop-...).
@@ -56,38 +56,38 @@ namespace MWCoop
         }
 
         // Textes ecrits par le jeu avec sa police (GUIinteraction, GUIsubtitle) : sans cyrillique, l'anglais en russe.
-        public static string TG(string f, string e) { return Code == 1 ? f : e; }
+        public static string TG(string f, string e) { return Code == 0 ? e : f; }
 
-        // Tableau de textes (onglets...) : le francais, l'anglais ou sa traduction (gardee).
+        // Tableau de textes (onglets...) : l'anglais, le francais ou sa traduction (gardee).
         static readonly System.Collections.Generic.Dictionary<string[], string[]> ruArrays = new System.Collections.Generic.Dictionary<string[], string[]>();
-        public static string[] A(string[] f, string[] e)
+        public static string[] A(string[] e, string[] f)
         {
+            if (Code == 0) return e;
             if (Code == 1) return f;
-            if (Code != 2) return e;
             string[] r;
             if (!ruArrays.TryGetValue(e, out r)) { r = new string[e.Length]; for (int i = 0; i < e.Length; i++) r[i] = R(e[i]); ruArrays[e] = r; }
             return r;
         }
 
-        // Etat de la session (Session.Status, ecrit en francais et lu par d'autres modules) pour l'affichage.
+        // Etat de la session (Session.Status, ecrit en anglais et lu par d'autres modules) pour l'affichage.
         public static string Status(string s)
         {
-            if (Fr || string.IsNullOrEmpty(s)) return s;
+            if (Code == 0 || string.IsNullOrEmpty(s)) return s;
             if (s == "solo") return R("solo");
             if (s == "Solo Coop") return R(s);
-            if (s.StartsWith("hote, port ")) return R("host, port ") + s.Substring(11);
-            if (s == "hote Steam") return R("Steam host");
-            if (s == "attente d'une invitation Steam") return R("waiting for a Steam invite");
-            if (s.StartsWith("connexion a ")) return R("connecting to ") + s.Substring(12);
-            if (s.StartsWith("connecte a ")) return R("connected to ") + s.Substring(11);
-            if (s.StartsWith("deconnecte (")) return R("disconnected (") + s.Substring(12).Replace("nouvel essai", "retrying");
-            if (s.StartsWith("refuse : ")) return R("refused: ") + s.Substring(9);
-            if (s.StartsWith("sans reponse de ")) return R("no answer from ") + s.Substring(16);
-            if (s.StartsWith("erreur : ")) return R("error: ") + s.Substring(9);
+            if (s.StartsWith("host, port ")) return R("host, port ") + s.Substring(11);
+            if (s == "Steam host") return R("Steam host");
+            if (s == "waiting for a Steam invite") return R("waiting for a Steam invite");
+            if (s.StartsWith("connecting to ")) return R("connecting to ") + s.Substring(12);
+            if (s.StartsWith("connected to ")) return R("connected to ") + s.Substring(11);
+            if (s.StartsWith("disconnected (")) return R("disconnected (") + s.Substring(12).Replace("retrying", "nouvel essai");
+            if (s.StartsWith("refused: ")) return R("refused: ") + s.Substring(9);
+            if (s.StartsWith("no answer from ")) return R("no answer from ") + s.Substring(16);
+            if (s.StartsWith("error: ")) return R("error: ") + s.Substring(9);
             return s;
         }
 
-        public static string Players(int n) { return n + (Fr ? (n > 1 ? " joueurs" : " joueur") : Ru ? " " + RuPlural(n, "игрок", "игрока", "игроков") : (n > 1 ? " players" : " player")); }
+        public static string Players(int n) { return n + (Code == 0 ? (n > 1 ? " players" : " player") : Code == 1 ? (n > 1 ? " joueurs" : " joueur") : " " + RuPlural(n, "игрок", "игрока", "игроков")); }
 
         // Pluriel russe : 1 игрок, 2-4 игрока, 5+ игроков (11-14 : игроков).
         public static string RuPlural(int n, string one, string few, string many)
