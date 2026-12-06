@@ -165,7 +165,7 @@ namespace MWCoop
             if (oldRule == 0) IgnoreCopy(gt, ((!following || selfMode) && gt != null && !simHere) || stay);
             if ((mine || lead) && Session.RemoteCount > 0 && now >= nextSend)
             {
-                nextSend = now + (held ? 0.1f : chainMoving && Forme ? 0.2f : 0.5f);
+                nextSend = now + (held ? 0.05f : chainMoving && Forme ? 0.1f : 0.25f);
                 Session.SendAll(new NetWriter(Msg.Job).U8(Session.LocalId).Str("@bout").Vec(end.position).Quat(end.rotation).Bool(held), false);
                 if (Chaine && gt != null) SendChain(gt, now, held);
             }
@@ -474,9 +474,9 @@ namespace MWCoop
             if (chainOut == null || chainOut.Length != n) { chainOut = new Vector3[n]; chainCur = new Vector3[n]; chainKeep = 0f; }
             float moved = 0f;
             for (int i = 0; i < n; i++) { chainCur[i] = gt.InverseTransformPoint(segs[i].position); moved = Mathf.Max(moved, (chainCur[i] - chainOut[i]).sqrMagnitude); }
-            chainMoving = moved >= 0.0009f;
-            if (moved < 0.0009f && now < chainKeep) return;
-            nextChain = now + (held || (chainMoving && Forme) ? 0.2f : 0.5f); chainKeep = now + 2f;
+            chainMoving = moved >= 0.0004f;
+            if (moved < 0.0004f && now < chainKeep) return;
+            nextChain = now + (held || (chainMoving && Forme) ? 0.1f : 0.25f); chainKeep = now + 2f;
             var w = new NetWriter(Msg.Job).U8(Session.LocalId).Str("@chaine").U8(n);
             Quaternion inv = Quaternion.Inverse(gt.rotation);
             for (int i = 0; i < n; i++)
@@ -494,13 +494,16 @@ namespace MWCoop
             if (!Find() || !root.activeInHierarchy || mine || FireTools.Held() == end.gameObject || testHeld || segs == null || n != segs.Length) return;
             if (chainIn == null || chainIn.Length != n) chainIn = new Vector3[n];
             if (chainRot == null || chainRot.Length != n) chainRot = new Quaternion[n];
+            bool valid = true;
             for (int i = 0; i < n; i++)
             {
                 float x = FromCm(r.U16()), y = FromCm(r.U16()); chainIn[i] = new Vector3(x, y, FromCm(r.U16()));
                 float qx = From1(r.U8()), qy = From1(r.U8()), qz = From1(r.U8()), qw = From1(r.U8());
                 float len = Mathf.Sqrt(qx * qx + qy * qy + qz * qz + qw * qw);
+                if (len < 0.01f || float.IsNaN(len) || float.IsInfinity(len)) { valid = false; break; }
                 chainRot[i] = len > 0.01f ? new Quaternion(qx / len, qy / len, qz / len, qw / len) : Quaternion.identity;
             }
+            if (!valid) return;
             if (chainBy != who && logs++ < 10) Log.Info("tuyau de la GIFU : forme de la chaine de #" + who + " suivie (" + n + " maillons)");
             chainAt = Time.realtimeSinceStartup; chainBy = who;
         }
@@ -1374,6 +1377,10 @@ namespace MWCoop
             if (FireTools.Held() == end.gameObject || testHeld) return;   // (on le tient ici : le notre fait foi)
             if (remoteBy != who && logs++ < 10) Log.Info("tuyau de la GIFU : bout suivi sur #" + who + (held ? " (en main)" : " (pose)"));
             if (float.IsNaN(p.x + p.y + p.z) || float.IsInfinity(p.x + p.y + p.z) || (p - (coupler != null ? coupler.position : p)).sqrMagnitude > 900f) return;   // (rien de fou : 30 m au plus du camion)
+            // Validate quaternion
+            if (float.IsNaN(q.x + q.y + q.z + q.w) || float.IsInfinity(q.x + q.y + q.z + q.w)) return;
+            float qlen = Mathf.Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+            if (qlen < 0.01f) return;
             mine = false; remoteBy = who; rp = p; rq = q; lastRemote = Time.realtimeSinceStartup; remoteHeld = held;
         }
     }

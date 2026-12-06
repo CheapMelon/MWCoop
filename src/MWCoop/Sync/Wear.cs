@@ -55,6 +55,9 @@ namespace MWCoop
             public float YieldAt = -100, HeldLog = -100, SentAt;
             public Vector3 FreePos, FreeEul;                                      // (casque achete : derniere pose libre, sauvegardee)
             public string Style = "";                                             // (casque achete : dessin du casque personnalise, Kauppa.KyparaDress ; "" celui du jeu)
+            // Persistence: track the last known wearer even after disconnect, to restore on rejoin
+            public int PersistentWearer = -1;                                     // dernier porteur connu (meme apres deconnexion)
+            public float PersistentWearAt = -1;                                   // quand le vetement a ete porte pour la derniere fois
         }
 
         // 0 veste, 1 combinaison, 2 casque, 3 tasse, puis par joueur k >= 2 : veste k, combinaison k, casque k, tasse k.
@@ -94,6 +97,13 @@ namespace MWCoop
             loadedAt = Time.realtimeSinceStartup;
             if (PlayerSync.InGame) { Find(); findAt = Time.realtimeSinceStartup + 5f; }
             else findAt = -1;
+            // Subscribe to player join event to send worn state on reconnect
+            CoopApi.PlayerJoined += OnPlayerJoined;
+        }
+
+        static void OnPlayerJoined(int playerId)
+        {
+            if (Session.IsHost) SendWornStateTo(playerId);
         }
 
         static void Find()
@@ -652,6 +662,7 @@ namespace MWCoop
                     if (!worn && i >= OstoBase) { it.FreePos = t.position; it.FreeEul = t.rotation.eulerAngles; }   // (cache ici, puis mis par ce joueur-ci : impossible, mais propre)
                     if (Session.Active) { SendWear(i, worn, t); it.SentAt = now; }
                     Log.Info("vetements : " + it.Name + (worn ? " mis(e)" : " enleve(e) en " + t.position.ToString("F1")));
+                    if (worn) { it.PersistentWearer = Session.LocalId; it.PersistentWearAt = now; }
                 }
                 else if (worn && Session.Active && now - it.SentAt > 5f) { SendWear(i, true, t); it.SentAt = now; }   // (redit : arrivee, message perdu)
                 if (i >= OstoBase && !worn && !it.Hidden && go.activeInHierarchy && (player == null || !t.IsChildOf(player))) { it.FreePos = t.position; it.FreeEul = t.rotation.eulerAngles; }
@@ -666,14 +677,18 @@ namespace MWCoop
                 {
                     it.LastWearer = wearer;
                     if (!it.Hidden) Hide(it, wearer, now);
-                }
-                else if (it.Hidden)
-                {
-                    // Plus porte : a l'endroit ou celui qui le portait l'a enleve (son message fiable), sinon a sa place d'avant.
-                    bool off = it.OffWho == it.LastWearer && it.OffAt >= it.HidAt;
-                    Unhide(it, off);
-                }
             }
+            else if (it.Hidden)
+            {
+                // Plus porte : a l'endroit ou celui qui le portait l'a enleve (son message fiable), sinon a sa place d'avant.
+                // Check both current wearer and persistent wearer (for reconnection)
+                int remoteWearer = RemoteWearer(it, now);
+                int persistentWearer = PersistentWearer(it, now);
+                int effectiveWearer = remoteWearer >= 0 ? remoteWearer : persistentWearer;
+                bool off = effectiveWearer >= 0 && (it.OffWho == effectiveWearer && it.OffAt >= it.HidAt);
+                Unhide(it, off);
+            }
+        }
         }
 
         static void SendWear(int i, bool worn, Transform t)
@@ -687,6 +702,45 @@ namespace MWCoop
             if (it.WornBy < 0 || it.WornBy == Session.LocalId) return -1;
             if (!Session.Players.ContainsKey(it.WornBy) || now - it.WornAt > 15f) { it.WornBy = -1; return -1; }
             return it.WornBy;
+        }
+
+        // Check if a disconnected player should still be considered as wearing the item (for persistence)
+        static int PersistentWearer(Item it, float now)
+        {
+            if (it.PersistentWearer < 0) return -1;
+            if (now - it.PersistentWearAt > 300f) { it.PersistentWearer = -1; it.PersistentWearAt = -1; return -1; } // 5 min timeout
+            return it.PersistentWearer;
+        }
+
+        // Send current worn state to a specific player (for reconnection)
+        static void SendWornStateTo(int playerId)
+        {
+            if (!Session.Active || !Session.IsHost) return;
+            float now = Time.realtimeSinceStartup;
+            var ids = new List<int> { playerId };
+            for (int i = 0; i < items.Count; i++)
+            {
+                Item it = items[i];
+                if (it.Go == null) continue;
+                Transform t = it.Go.transform;
+                bool worn = it.LocalWorn || (it.PersistentWearer >= 0 && it.PersistentWearer != Session.LocalId);
+                if (worn)
+                {
+                    Session.SendTo(ids, new NetWriter(Msg.Wear).U8(Session.LocalId).U8(i).Bool(true).Vec(it.Go.transform.position).Quat(it.Go.transform.rotation), true);
+                }
+            }
+            // Also send osto items
+            for (int j = 0; j < osto.Count; j++)
+            {
+                Item it = osto[j];
+                if (it.Go == null) continue;
+                int idx = OstoBase + j;
+                bool worn = it.LocalWorn || (it.PersistentWearer >= 0 && it.PersistentWearer != Session.LocalId);
+                if (worn)
+                {
+                    Session.SendTo(ids, new NetWriter(Msg.Wear).U8(Session.LocalId).U8(OstoBase + j).Bool(true).Vec(it.Go.transform.position).Quat(it.Go.transform.rotation), true);
+                }
+            }
         }
 
         static void Hide(Item it, int wearer, float now)
@@ -768,7 +822,7 @@ namespace MWCoop
             if (it == null) return;   // (copie pas encore la : redit dans 5 s)
             float now = Time.realtimeSinceStartup;
             bool was = it.WornBy == who;
-            if (worn) { it.WornBy = who; it.WornAt = now; }
+            if (worn) { it.WornBy = who; it.WornAt = now; it.PersistentWearer = who; it.PersistentWearAt = now; }
             else
             {
                 if (it.WornBy == who) it.WornBy = -1;
