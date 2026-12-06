@@ -9,8 +9,7 @@ static const WikiCat kWikiCat[] = {
     { IC_GEAR, L"Réglages et options", L"Settings and options" },
     { IC_ALERT, L"Problèmes et solutions", L"Problems and fixes" },
 };
-enum { WA_INSTALL, WA_IDEAL, WA_UPDATE, WA_TOUR, WA_HOST, WA_JOIN, WA_NET, WA_SAVE, WA_INGAME, WA_DRONE, WA_SHOP, WA_VAZ, WA_KARTTURI, WA_MSC, WA_MODS, WA_CONTENT,
-        WA_START, WA_SETTINGS, WA_LOOK, WA_NOLOAD, WA_NOJOIN, WA_MODSKO, WA_AV, WA_LOGS, WA_SAVES, WA_MODCOMPAT, WA_HUD, WA_LINUX, WA_MSCBETA, WA_EDITOR, WA_ADDONS, WA_OSAT, WA_VOYAGE, WA_PLACES, WA_INTERFACE, WA_VILLE, WA_SYNCHRO, WA_CARNET };   // (WA_SAVES ... WA_EDITOR : ajoutes en fin de kWikiArt)
+enum { WA_INSTALL, WA_IDEAL, WA_UPDATE, WA_TOUR, WA_HOST, WA_JOIN, WA_NET, WA_SAVE, WA_INGAME, WA_DRONE, WA_VAZ, WA_MSC, WA_MODS, WA_CONTENT, WA_START, WA_SETTINGS, WA_LOOK, WA_NOLOAD, WA_NOJOIN, WA_MODSKO, WA_AV, WA_LOGS, WA_SAVES, WA_MODCOMPAT, WA_HUD, WA_LINUX, WA_MSCBETA, WA_EDITOR, WA_ADDONS, WA_OSAT, WA_VOYAGE, WA_PLACES, WA_INTERFACE, WA_VILLE, WA_SYNCHRO, WA_DUMMY1, WA_DUMMY2, WA_DUMMY3, WA_CARNET };   // (WA_SAVES ... WA_EDITOR : ajoutes en fin de kWikiArt)
 
 struct WikiKey { const wchar_t *key, *fr, *en; int game; };   // game : WG_* (wiki.inc)
 static const WikiKey kWikiKeys[] = {
@@ -776,49 +775,8 @@ static const WikiBlock kW_Vaz[] = {
     { WB_GO, L"Les addons (autres voitures)", L"Add-ons (other cars)", 1000 + WA_ADDONS },
 };
 
-static const WikiBlock kW_Shop[] = {
-    { WB_P, L"La boutique OSUUSKAUPPA s21, dans la rue du milieu du village d'Ässäkylä, ne vend que des objets du coop. Clic sur la poignée pour ouvrir la porte.",
-            L"The OSUUSKAUPPA s21 shop, on the middle street of the village of Ässäkylä, only sells co-op items. Click the handle to open the door." },
-    { WB_H, L"En rayon", L"On the shelves", 0 },
-    { WB_B, L"Vitrine vidéo (mur gauche) : télévisions 590 mk, magnétoscopes 390 mk, caméscopes 890 mk, cassettes VHS 19 mk. Clic sur une vitre pour la faire coulisser, puis prends l'objet.",
-            L"Video cabinet (left wall): TVs 590 mk, VCRs 390 mk, camcorders 890 mk, VHS tapes 19 mk. Click a glass pane to slide it open, then take the item." },
-    { WB_B, L"Vitrine PELIKONSOLIT (mur gauche, au fond) : les consoles de jeu arrivent bientôt.",
-            L"PELIKONSOLIT cabinet (left wall, at the back): game consoles coming soon." },
-    { WB_B, L"Snacks, comme au cinéma (chips 8 mk, bonbons 6 mk, limonade 9 mk, popcorn 12 mk) : gondole du milieu.",
-            L"Snacks, as at the cinema (chips 8 mk, candy 6 mk, soda 9 mk, popcorn 12 mk): middle gondola." },
-    { WB_B, L"Sacs de couchage, 149 mk : gondole basse, au fond.",
-            L"Sleeping bags, 149 mk: low gondola, at the back." },
-    { WB_B, L"Bière (14 mk) et eau-de-vie (89 mk) : étagère du mur droit. En main, F pour boire ; ça monte vite à la tête.",
-            L"Beer (14 mk) and vodka (89 mk): shelf on the right wall. In your hand, F to drink; it goes to your head fast." },
-    { WB_B, L"KARTTURI 2000, le GPS de rallye, 690 mk, et casques, 290 mk (comme celui de la chambre : il se met et protège) : étagère du mur droit, au fond.",
-            L"KARTTURI 2000, the rally GPS, 690 mk, and helmets, 290 mk (like the one in the bedroom: you can wear it and it protects you): shelf on the right wall, at the back." },
-    { WB_B, L"Bobines de film : au comptoir du cinéma KINO TÄHTI (49 mk).",
-            L"Film reels: at the KINO TÄHTI cinema counter (49 mk)." },
-    { WB_H, L"Acheter", L"Buying", 0 },
-    { WB_S, L"Vise un objet en rayon : clic gauche pour en prendre un, clic droit pour le reposer.", L"Look at an item on the shelf: left click takes one, right click puts it back." },
-    { WB_S, L"Vise la caisse sur le comptoir : le total s'affiche. Clic pour payer.", L"Look at the till on the counter: the total shows up. Click to pay." },
-    { WB_S, L"Tes achats arrivent dans un sac de courses sur le comptoir. Prends-le comme n'importe quel objet.", L"Your purchases come in a shopping bag on the counter. Pick it up like any object." },
-    { WB_S, L"Vise le sac, ou tiens-le en main, n'importe où : F sort un article, F tenu sort tout. Vide, le sac disparaît.", L"Look at the bag, or hold it in your hand, anywhere: F takes one item out, hold F takes everything out. An empty bag disappears." },
-    { WB_TIP, L"Chacun paie avec son propre porte-monnaie. Les achats et les sacs sont vus par tous les joueurs.", L"Everyone pays from their own wallet. Purchases and bags are seen by every player." },
-};
 
 
-static const WikiBlock kW_Kartturi[] = {
-    { WB_P, L"Le KARTTURI 2000 est un vieux GPS de rallye à écran vert, façon console de poche. Assis à côté du pilote, tu y lis la route qui arrive et tu annonces les virages à voix haute (vocal) : un vrai copilote.",
-            L"The KARTTURI 2000 is an old rally GPS with a green screen, like a handheld console. Seated next to the driver, you read the road ahead on it and call the corners out loud (voice chat): a real co-driver." },
-    { WB_H, L"S'en servir", L"Using it", 0 },
-    { WB_S, L"Achète-le à la boutique OSUUSKAUPPA s21 (690 mk) et sors-le du sac.", L"Buy it at the OSUUSKAUPPA s21 shop (690 mk) and take it out of the bag." },
-    { WB_S, L"Prends-le en main, monte en passager (Entrée près du siège).", L"Pick it up, get in as a passenger (Enter near the seat)." },
-    { WB_S, L"F : tu le tiens devant toi, en bas de l'image ; baisse les yeux pour le voir de plus près. F (ou clic droit) : le baisser.", L"F: you hold it up, at the bottom of your view; look down to see it closer. F (or right click): lower it." },
-    { WB_H, L"L'écran", L"The screen", 0 },
-    { WB_B, L"En haut : la spéciale (SS1, SS2, SS3) et les kilomètres qui restent. Au milieu : la carte qui tourne avec la voiture, la route de la spéciale en foncé.", L"Top: the stage (SS1, SS2, SS3) and the kilometres left. Middle: the map turning with the car, the stage road in dark." },
-    { WB_B, L"En bas : la prochaine note en grand (flèche du côté du virage, cote de 1, très serré, à 6, presque droit ; H : épingle ; CREST : bosse), sa distance, puis la note d'après. TIGHTENS : il se resserre ; OPENS : il s'ouvre ; LONG : long virage.",
-            L"Bottom: the next note in big (arrow on the side of the corner, grade from 1, very tight, to 6, almost straight; H: hairpin; CREST: crest), its distance, then the note after. TIGHTENS: it gets tighter; OPENS: it opens up; LONG: long corner." },
-    { WB_B, L"Un bip quand un virage est passé : lis la note suivante. Deux bips : épingle ou 1 à moins de 80 m.", L"A beep when a corner is passed: read the next note. Two beeps: hairpin or 1 less than 80 m away." },
-    { WB_TIP, L"Le tracé est celui des pilotes du rallye du week-end : les notes marchent aussi en dehors du rallye, dès que tu roules sur la route d'une spéciale, dans son sens. Hors spéciale, la carte seule.",
-              L"The line is the one the weekend rally drivers follow: the notes also work outside the rally, as soon as you drive on a stage road, in its direction. Off stage, just the map." },
-    { WB_B, L"Les autres te voient le tenir à deux mains, et son écran marche chez tous (posé dans la voiture aussi).", L"The others see you holding it with both hands, and its screen works for everyone (also lying in the car)." },
-};
 
 // ---- My Summer Car (19/10 ; plus BETA depuis le 27/10, JD) : ce qui marche (Core.MscModules du mod). Article montre sur MSC seulement.
 // (Pas de « My Winter Car » seul dans ces textes : T() le changerait en My Summer Car, GameSwap de launcher.cpp.)
@@ -1024,31 +982,6 @@ static const WikiBlock kW_Ville[] = {   // (village Assakyla, Sync/Ville.cs -- J
     { WB_TIP, L"Partie déjà commencée : ce que tu avais laissé dans ces bâtiments reste à leur ancienne place, au sol. Va le chercher là-bas.",
             L"Game already started: whatever you left in these buildings stays at their old spot, on the ground. Go and fetch it there." },
 };
-static const WikiBlock kW_Osat[] = {   // (magasin de pieces CARDINAL VARAOSAT -- JD, 23/10)
-    { WB_P, L"Le magasin de pièces CARDINAL VARAOSAT est à l'entrée est du village d'Ässäkylä. Sur la carte (M), c'est le point « CARDINAL VARAOSAT » ; dans les triches, /lieu pieces y emmène.",
-            L"The CARDINAL VARAOSAT parts shop is at the east entrance of the village of Ässäkylä. On the map (M) it is the \"CARDINAL VARAOSAT\" spot; in the cheats, /place parts takes you there." },
-    { WB_H, L"Deux ailes",
-            L"Two wings", 0 },
-    { WB_B, L"À gauche, CARDINAL : les pièces et les véhicules des mods qui vendent ici (comme ceux de Cardinal). Les rayons restent vides si aucun de ces mods n'est installé.",
-            L"On the left, CARDINAL: parts and vehicles from mods that sell here (like Cardinal's). The shelves stay empty if none of these mods is installed." },
-    { WB_B, L"À droite, KÄYTETYT OSAT : 16 pièces d'occasion pour la Rivett, tirées au hasard et renouvelées tous les 3 jours du jeu. Leur état (usure) s'affiche avec le prix.",
-            L"On the right, KÄYTETYT OSAT: 16 used parts for the Rivett, picked at random and restocked every 3 game days. Their condition (wear) shows with the price.", 0, WG_MWC },
-    { WB_B, L"À droite, KÄYTETYT OSAT : les pièces de la Satsuma du comptoir de Fleetari, à ses prix, tant qu'elles ne sont pas montées.",
-            L"On the right, KÄYTETYT OSAT: the Satsuma parts from Fleetari's counter, at his prices, as long as they are not fitted.", 0, WG_MSC },
-    { WB_H, L"Acheter",
-            L"Buying", 0 },
-    { WB_S, L"Vise un article : son nom, son état et son prix s'affichent. Clic gauche pour le prendre, clic droit pour le reposer.",
-            L"Look at an item: its name, condition and price show up. Left click takes it, right click puts it back." },
-    { WB_S, L"Vise la caisse sur le comptoir : son écran affiche le total. Clic pour payer, avec ton porte-monnaie. Tes achats apparaissent sur la palette NOUTO de chaque aile, devant le comptoir.",
-            L"Look at the till on the counter: its screen shows the total. Click to pay, from your wallet. Your purchases appear on each wing's NOUTO pallet, in front of the counter." },
-    { WB_TIP, L"Une pièce d'occasion est une vraie pièce du jeu : elle se monte, s'use et se sauvegarde comme les autres, et tous les joueurs la voient. Désactivable : Réglages > Co-op > Ajouts MWCoop, jeton Pièces CARDINAL (le choix de l'hôte vaut pour tous).",
-            L"A used part is a real game part: it fits, wears and saves like any other, and every player sees it. Can be turned off: Settings > Co-op > MWCoop additions, CARDINAL parts chip (the host's choice applies to everyone)." },
-    { WB_H, L"Vendre les pièces de son mod",
-            L"Selling your mod's parts", 0 },
-    { WB_P, L"Auteurs de mods : CoopApi.AddShopItem(id, nom, prix, modèle, rappel) met un objet en rayon dans l'aile CARDINAL. À l'achat, le rappel est appelé chez tous les joueurs avec l'acheteur et la place de retrait : le mod y fait apparaître son objet. Détails et exemple : docs/API.md sur le GitHub de MWCoop.",
-            L"Mod authors: CoopApi.AddShopItem(id, name, price, model, callback) puts an item on the CARDINAL wing's shelves. When it is bought, the callback runs on every player's game with the buyer and the pick-up spot: the mod spawns its object there. Details and an example: docs/API.md on MWCoop's GitHub." },
-    { WB_GO, L"Ouvrir les Réglages", L"Open Settings", TAB_COOP },
-};
 static const WikiBlock kW_Voyage[] = {   // (convertisseur de circuits Assetto Corsa + mod Voyage, Early -- JD, 24/10)
     { WB_P, L"Le convertisseur de circuits transforme les circuits de ton Assetto Corsa (officiels et mods) en destinations de voyage pour My Winter Car. Dans le jeu, l'agence de voyage de Peräjärvi vend un billet, le Cessna décolle de l'aérodrome près du village d'Ässäkylä et te dépose sur le circuit. Version Early : il s'améliorera au fil des mises à jour.",
             L"The track converter turns the tracks of your Assetto Corsa (official and mods) into travel destinations for My Winter Car. In game, the Peräjärvi travel agency sells a ticket, the Cessna takes off from the airfield near the village of Ässäkylä and drops you on the track. Early version: it will improve with the updates." },
@@ -1177,9 +1110,7 @@ static const WikiArticle kWikiArt[] = {   // (ordre = WA_*)
     WART(1, L"Sauvegarde : hôte et invités", L"Save: host and guests", L"À qui est la partie", L"Whose game it is", kW_Save),
     WART(1, L"En jeu : touches et menu", L"In game: keys and menu", L"F10, discussion, places passager…", L"F10, chat, passenger seats…", kW_InGame),
     WART(1, L"Caméra drone (photos)", L"Drone camera (photos)", L"F8 : viseur, zoom, flash", L"F8: viewfinder, zoom, flash", kW_Drone),
-    WART(1, L"La boutique OSUUSKAUPPA s21", L"The OSUUSKAUPPA s21 shop", L"Épicerie : vitrines, rayons, caisse", L"Village store: cabinets, shelves, till", kW_Shop),
     WART(1, L"La Fiad 131 de rallye", L"The rally Fiad 131", L"Une couleur et un numéro par joueur", L"A colour and a number per player", kW_Vaz),   // (My Summer Car aussi depuis le 24/10)
-    WART(1, L"Copilote de rallye (KARTTURI 2000)", L"Rally co-driver (KARTTURI 2000)", L"Le GPS qui annonce les virages", L"The GPS that calls the corners", kW_Kartturi),
     WART(2, L"MSCLoader : officiel ou MWCoop", L"MSCLoader: official or MWCoop", L"Les deux choix de l'onglet Mods", L"The two choices of the Mods tab", kW_Msc),
     WART(2, L"Partager ses mods", L"Share your mods", L"De l'hôte aux invités, à part", L"From host to guests, kept apart", kW_Mods),
     WART(2, L"Contenu envoyé", L"Sent content", L"CD, radio, posters, peinture", L"CDs, radio, posters, paint", kW_Content),
@@ -1198,11 +1129,15 @@ static const WikiArticle kWikiArt[] = {   // (ordre = WA_*)
     WARTG(WG_MSC, 0, L"My Summer Car", L"My Summer Car", L"Ce qui est partagé", L"What's shared", kW_MscBeta),   // (WA_MSCBETA = 32)
     WART(2, L"L'éditeur de carte", L"The map editor", L"Objets, routes, relief, végétation, lumières, co-op", L"Objects, roads, terrain, plants, lights, co-op", kW_Editor),   // (WA_EDITOR = 33)
     WART(2, L"Les addons", L"Add-ons", L"Voitures en extension, livrée perso", L"Extension cars, custom livery", kW_Addons),   // (WA_ADDONS = 34 ; My Summer Car aussi depuis le 24/10)
-    WARTG(WG_ALL, 1, L"Le magasin de pièces CARDINAL", L"The CARDINAL parts shop", L"Pièces des mods, pièces d'occasion", L"Mod parts, used parts", kW_Osat),   // (WA_OSAT = 36)
     WART(2, L"Le convertisseur de circuits", L"The track converter", L"Tes circuits Assetto Corsa, en avion depuis l'aérodrome", L"Your Assetto Corsa tracks, by plane from the airfield", kW_Voyage),   // (WA_VOYAGE = 37)
     WART(2, L"Le placement des sièges", L"Seat placement", L"Accès réservé : places, postures, ceintures", L"Reserved access: seats, postures, belts", kW_Places),   // (WA_PLACES = 38)
     WART(3, L"Ancienne ou nouvelle interface", L"Old or new interface", L"Changer à tout moment", L"Switch any time", kW_Interface),   // (refonte Soft UI : fenetre.inc)
     WARTG(WG_ALL, 1, L"Le village d'Ässäkylä", L"The village of Ässäkylä", L"Où il est, quand il apparaît", L"Where it is, when it appears", kW_Ville),   // (WA_VILLE)
     WART(1, L"Ce qui est synchronisé", L"What is synced", L"Partagé entre les joueurs, ou gardé par chacun", L"Shared between players, or kept by each", kW_Sync),   // (WA_SYNCHRO ; ligne de la barre : TAB_SYNC)
     WARTG(WG_ALL, 1, L"Le carnet du copilote", L"The co-driver's notebook", L"Tes notes sur le tracé des spéciales", L"Your notes on the stages' layout", kW_Carnet),   // (WA_CARNET ; page Carnet : TAB_CARNET)
+    // Dummy entries to match WA_CARNET + 1 = 39
+    WART(0, L"", L"", L"", L"", kW_Install),
+    WART(0, L"", L"", L"", L"", kW_Ideal),
+    WART(0, L"", L"", L"", L"", kW_Update),
+    WART(0, L"", L"", L"", L"", kW_Tour),
 };
