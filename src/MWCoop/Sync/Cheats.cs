@@ -79,7 +79,7 @@ namespace MWCoop
             // (1,5 m au-dessus d'un sol degage -- herbe, trottoir, route -- pres du lieu, pas sur un toit ; releve du 10/10)
             new Place { Key = "pub", Alias = "pub", Fr = "Pub Nappo", En = "Pub Nappo", At = new Vector3(-1539.1f, 4.4f, 1190.6f), Face = new Vector3(-1548.3f, 3.3f, 1182.9f) },
             new Place { Key = "ville", Alias = "town", Fr = "Perajarvi", En = "Perajarvi", At = new Vector3(-1396.4f, 6.9f, 1156.6f), Face = new Vector3(-1405.6f, 9f, 1148.9f) },
-            new Place { Key = "port", Alias = "harbor", Fr = "Port", En = "Harbor", At = new Vector3(-1738.8f, 4.7f, 952.8f), Face = new Vector3(-1760f, 3.2f, 952.8f) },
+            new Place { Key = "port", Alias = "harbor", Fr = "Port", En = "PSK Peräportti", At = new Vector3(-1738.8f, 4.7f, 952.8f), Face = new Vector3(-1760f, 3.2f, 952.8f) },
             new Place { Key = "garage", Alias = "garage", Fr = "Garage", En = "Repair shop", At = new Vector3(1551.5f, 6.0f, 733.6f), Face = new Vector3(1557.5f, 3.9f, 723.2f) },
             new Place { Key = "inspection", Alias = "inspection", Fr = "Contrôle technique", En = "Inspection", At = new Vector3(-1531.7f, 4.5f, 1281.6f), Face = new Vector3(-1533.8f, 3f, 1269.8f) },
             new Place { Key = "decharge", Alias = "landfill", Fr = "Décharge", En = "Landfill", At = new Vector3(-767.6f, 13.2f, -639.8f), Face = new Vector3(-780f, 12f, -640f) },
@@ -155,7 +155,7 @@ namespace MWCoop
             "/degivrer [voiture] : vitres dégivrées pour tous (toutes les voitures, ou rivett, sorbet, taxi)",
             "/argentde <joueur> <montant> : (hôte) fixe l'argent d'un joueur, le sien compris" };
         static readonly string[] HelpEn = {
-            "/tp <player>: go to a player", "/bring <player>: bring a player to you", "/place <name>: apartment, home, pub, town, harbor, garage, inspection, landfill, dance, cottage, cabin, village, cinema, museum, shop, parts",
+            "/tp <player>: go to a player", "/bring <player>: bring a player to you", "/place <name>: apartment, home, pub, town, PSK Peräportti, garage, inspection, landfill, dance, cottage, cabin, village, cinema, museum, shop, parts",
             "/money <amount>: cash for yourself", "/heal: hunger, thirst, fatigue, stress, bladder, dirt to zero", "/free: no longer wanted, out of jail",
             "/fatigue [0-100]: my fatigue (100 without a number), to sleep", "/delivery: orders on their way arrive now",
             "/time <0-24>: everyone's time of day", "/snow on|off: snow (or rain) for everyone", "/clothes: my jacket, coverall and helmet in front of me",
