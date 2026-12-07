@@ -30,7 +30,7 @@ namespace MWCoop
         {
             get
             {
-                string[] a = Game.Msc ? Lang.A(tabsMscFr, tabsMscEn) : Lang.A(tabsFr, tabsEn);
+                string[] a = Game.Msc ? Lang.A(tabsMscEn, tabsMscFr) : Lang.A(tabsEn, tabsFr);
                 if (Vaz.EvoAvailable) { a = (string[])a.Clone(); a[TabVaz] = Lang.T("Voitures", "Cars"); }   // (addons ; My Summer Car aussi depuis le 24/10)
                 return a;
             }
@@ -371,7 +371,7 @@ namespace MWCoop
             Kit.Pill(px + Style.Px(8), yy + Style.Px(9), badge, Kit.Ice);
             yy += Style.Px(30);
             int lastG = -1;
-            string[] names = tabs, groups = Lang.A(groupsFr, groupsEn);
+            string[] names = tabs, groups = Lang.A(groupsEn, groupsFr);
             int mine = PlayerSync.InGame ? IceRace.MyNumber : 0;
             for (int i = 0; i < names.Length; i++)
             {

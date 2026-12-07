@@ -14,7 +14,7 @@ namespace MWCoop
         public enum Kind { Drag, Rally }
         static float P(float v) { return Style.Px(v); }
         static int G(string n) { HutongGames.PlayMaker.FsmInt v = HutongGames.PlayMaker.FsmVariables.GlobalVariables.FindFsmInt(n); return v != null ? v.Value : -1; }
-        static string Day(int d) { return Lang.A(new[] { "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche" }, new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" })[Mathf.Clamp(d - 1, 0, 6)]; }
+        static string Day(int d) { return Lang.A(new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" }, new[] { "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche" })[Mathf.Clamp(d - 1, 0, 6)]; }
 
         static void Hours(Kind k, out int[] days, out int from, out int to)
         {
