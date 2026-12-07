@@ -44,18 +44,26 @@ namespace MWCoop
             if (closePitInstance != null) return closePitInstance;
             if (closePitType == null) return null;
             // L'instance est un singleton statique dans le mod (ClosePit.Instance ou similaire)
-            FieldInfo instanceField = closePitType.GetField("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.NonPublic);
-            if (instanceField != null)
+            try
             {
-                closePitInstance = instanceField.GetValue(null);
-                return closePitInstance;
+                FieldInfo instanceField = closePitType.GetField("Instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.NonPublic);
+                if (instanceField != null)
+                {
+                    closePitInstance = instanceField.GetValue(null);
+                    return closePitInstance;
+                }
             }
+            catch { }
             // Fallback : chercher dans les objets de la scene
-            foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(closePitType))
+            try
             {
-                var m = o as MonoBehaviour;
-                if (m != null && m.hideFlags == HideFlags.None) { closePitInstance = m; break; }
+                foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(closePitType))
+                {
+                    var m = o as MonoBehaviour;
+                    if (m != null && m.hideFlags == HideFlags.None) { closePitInstance = m; break; }
+                }
             }
+            catch { }
             return closePitInstance;
         }
 
