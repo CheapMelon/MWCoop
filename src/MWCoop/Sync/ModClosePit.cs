@@ -20,6 +20,8 @@ namespace MWCoop
         static int lastState = -1;
         static Vector3 lastFloorPos;
         static bool known, announced;
+        static readonly Vector3 floorOpenPos = new Vector3(-16.53f, -0.59f, 3.06f);
+        static readonly Vector3 floorClosePos = new Vector3(-16.53f, -0.59f, -1.95f);
 
         static Assembly ModAssembly()
         {
@@ -95,6 +97,7 @@ namespace MWCoop
             int state = GetField<int>(inst, stateField);
             if (floor == null) return;
 
+            // Detect local state change (guest clicked button)
             if (!known)
             {
                 known = true;
@@ -106,7 +109,15 @@ namespace MWCoop
             {
                 lastState = state;
                 lastFloorPos = floor.transform.position;
-                if (Session.IsHost) AnnounceState(state, floor.transform.position);
+                if (Session.IsHost)
+                {
+                    AnnounceState(state, floor.transform.position);
+                }
+                else if (Session.Active && state != 0)
+                {
+                    // Guest clicked button: send click to host
+                    SendClickToHost();
+                }
             }
 
             if (Session.IsHost && Time.realtimeSinceStartup >= nextSync)
@@ -116,12 +127,54 @@ namespace MWCoop
             }
         }
 
+        static void SendClickToHost()
+        {
+            if (!Session.Active || Session.IsHost) return;
+            Session.SendToHost(new NetWriter(Msg.Job).U8(Session.LocalId).Str("@cpit_click"), true);
+        }
+
         static void AnnounceState(int state, Vector3 pos)
         {
             if (!Session.Active || Session.RemoteCount == 0) return;
             Session.SendAll(new NetWriter(Msg.Job).U8(Session.LocalId).Str("@cpit").U8((byte)state).Vec(pos), true);
         }
 
+        // Host receives guest click, determines new state, applies and broadcasts
+        public static void OnClickFromGuest(int who)
+        {
+            if (!Session.IsHost) return;
+            object inst = GetInstance();
+            if (inst == null) return;
+            CacheFields();
+            GameObject floor = GetField<GameObject>(inst, floorField);
+            if (floor == null) return;
+
+            int currentState = GetField<int>(inst, stateField);
+            if (currentState != 0) return; // Already moving
+
+            // Determine new state based on floor position
+            float distToOpen = Vector3.Distance(floor.transform.position, floorOpenPos);
+            float distToClose = Vector3.Distance(floor.transform.position, floorClosePos);
+            int newState = distToOpen < distToClose ? 1 : 2; // 1=close, 2=open
+
+            // Apply locally on host
+            SetField(inst, stateField, newState);
+            lastState = newState;
+            lastFloorPos = newState == 1 ? floorClosePos : floorOpenPos;
+
+            // Trigger motor and button animation
+            if (startMotorMethod != null && startButtonAnimMethod != null)
+            {
+                bool opening = newState == 2;
+                try { startMotorMethod.Invoke(inst, new object[] { opening }); } catch { }
+                try { startButtonAnimMethod.Invoke(inst, null); } catch { }
+            }
+
+            // Broadcast to all
+            AnnounceState(newState, lastFloorPos);
+        }
+
+        // Guest receives host broadcast
         public static void OnRemote(int who, int state, Vector3 pos)
         {
             if (Session.IsHost) return;
