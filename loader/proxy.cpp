@@ -549,6 +549,7 @@ static void Init() {
     // overlay ») : lancement.ini recent avec Mode=solo -> MWCoop n'est pas injecte (ni mod, ni pastille, ni interface).
     // Le fichier est consomme comme le ferait le mod (un relancement par Steam ensuite repart normalement). MSCLoader,
     // lui, reste au choix du joueur (Doorstop, a part).
+    // Sans lancement.ini recent : lancement direct Steam -> ne pas charger MWCoop.
     {
         wchar_t launch[MAX_PATH], mode[16] = L"";
         swprintf(launch, MAX_PATH, L"%s\\lancement.ini", g_modDir);
@@ -558,6 +559,11 @@ static void Init() {
             CopyFileW(launch, used, FALSE);
             DeleteFileW(launch);
             Log("solo : MWCoop pas charge (jeu vanilla)");
+            return;
+        }
+        if (mode[0] == 0) {
+            // Pas de lancement.ini recent : lancement direct Steam, ne pas charger MWCoop
+            Log("pas de lancement.ini recent : MWCoop pas charge (lancement Steam direct)");
             return;
         }
     }
