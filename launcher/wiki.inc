@@ -750,7 +750,7 @@ static bool WikiClick(int id)
         int i = id - UI_WIKI_GO;
         if (i < art.n && art.b[i].kind == WB_GO) {
             int p = art.b[i].arg;
-            if (p == 2000) { GoPage(TAB_CAR); g_addonsTab = true; g_addonSel = -1; g_addonScanT = 0; }   // (onglet Addons de la page Personnage)
+            if (p == 2000) { GoPage(TAB_HOME); }   // (was addons tab, now removed)
             else if (p == 3000) BugReport();   // (Signaler un bug : formulaire du site et zip des journaux, launcher.cpp)
             else if (p >= 1000) WikiGoArt(p - 1000);   // (autre article du guide)
             else if (PageEnabled(p)) GoPage(p);

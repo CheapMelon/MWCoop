@@ -327,7 +327,7 @@ static void DrawSceneAnim(Graphics &g)
 // ---- pages : entree / sortie (tenue, voiture, contenu : ANNULER rend les valeurs d'avant)
 static void ContentSnapshot(bool restore);   // (modsync.inc)
 static void MscScan();                       // (mods.inc)
-static bool PageSnap(int p) { return p == TAB_SKIN || p == TAB_CAR || p == TAB_CONTENT; }
+static bool PageSnap(int p) { return p == TAB_SKIN || p == TAB_CONTENT; }
 static bool NavHidden(int p) { return false; }
 // La ligne de la barre de cette page est-elle allumee ?
 static bool NavIsOn(int p)
@@ -344,7 +344,7 @@ static bool PageEnabled(int p)
 static int PageBack() { return g_lobby != LB_NONE ? TAB_LOBBY : TAB_HOME; }
 static void GoPage(int p)
 {
-    if (p == TAB_CAR) AddonsLeave();
+    if (p == TAB_CAR) { p = TAB_HOME; }
     if (p == g_tab) return;
     SoftPageChange(g_tab, p);   // (soft.inc, nouvelle interface : l'ancienne page part, la nouvelle arrive dans le sens de la barre)
     if (PageSnap(p) && !PageSnap(g_tab)) {   // valeurs a rendre si on annule
@@ -385,13 +385,13 @@ struct NavItem { int page, icon; const wchar_t *fr, *en; };
 // les options d'un salon se reglent dans le salon, les reglages durables dans Reglages (Jeu = graphismes, Co-op).
 static const NavItem kNav[] = {
     { TAB_HOME, IC_HOME, L"Accueil", L"Home" }, { TAB_LOBBY, IC_USERS, L"Salon", L"Lobby" }, { TAB_SAVES, IC_FILE, L"Sauvegardes", L"Saves" },
-    { TAB_SKIN, IC_SHIRT, L"Personnage", L"Character" }, { TAB_CAR, IC_CAR, L"Voiture", L"Car" }, { TAB_CONTENT, IC_BOX, L"Contenu envoy\351", L"Sent content" },
+    { TAB_SKIN, IC_SHIRT, L"Personnage", L"Character" }, { TAB_CONTENT, IC_BOX, L"Contenu envoy\351", L"Sent content" },
     { TAB_GFX, IC_SLIDERS, L"Jeu", L"Game" }, { TAB_COOP, IC_GLOBE, L"Co-op", L"Co-op" }, { TAB_MODS, IC_PUZZLE, L"Mods", L"Mods" },
     { TAB_ALBUM, IC_IMAGE, L"Album", L"Album" },   // (MEDIA : media.inc, demande de JD, 13/10)
     { TAB_WIKI, IC_BOOK, L"Guide", L"Guide" },   // (guide des joueurs, wiki.inc)
     { TAB_NOTES, IC_SPARK, L"Nouveaut\351s", L"What's new" } };
 // Journaux et API moddeurs : boutons de l'en-tete, a gauche de la langue (demande de JD, 07/10 : place liberee a gauche).
-static const int kNavGroupN[] = { 3, 3, 3, 3 };   // pages de chaque groupe, dans l'ordre de kNav
+static const int kNavGroupN[] = { 3, 2, 3, 3 };   // pages de chaque groupe, dans l'ordre de kNav
 static const int kNavGroups = 4;
 static const wchar_t *kNavGroupFr[] = { L"JOUER", L"MOI", L"RÉGLAGES", L"MÉDIA & AIDE" }, *kNavGroupEn[] = { L"PLAY", L"ME", L"SETTINGS", L"MEDIA & HELP" };
 static Bitmap *g_logo;
@@ -456,11 +456,6 @@ static void DrawNavItem(Graphics &g, RectF r, int page, int icon, const wchar_t 
         wchar_t b[16]; swprintf_s(b, L"%d/%d", n, g_lobbyMax);
         float w = PillW(b, 10.5f);
         Pill(g, RectF(rx - w, r.Y + (r.Height - 20) / 2, w, 20), WithA(kOk, 0.2f), b, kOk, 10.5f);
-    } else if (page == TAB_CAR) {
-        RectF d(rx - 15, r.Y + (r.Height - 14) / 2, 14, 14);
-        if (g_carColor >= 0) { SolidBrush cb(CarRgb(g_carColor)); g.FillEllipse(&cb, d); }
-        else DrawCarWheel(g, d);
-        Pen e(Color(90, 255, 255, 255), 1.2f); g.DrawEllipse(&e, d);
     } else if (page == TAB_MODS && en) {
         int n = MscModCount();
         if (n > 0) { std::wstring s = std::to_wstring(n); float w = PillW(s, 10.5f); Pill(g, RectF(rx - w, r.Y + (r.Height - 20) / 2, w, 20), TH(cardSel), s, kInk, 10.5f); }
@@ -469,7 +464,7 @@ static void DrawNavItem(Graphics &g, RectF r, int page, int icon, const wchar_t 
         float w = PillW(s, 10);
         Pill(g, RectF(rx - w, r.Y + (r.Height - 20) / 2, w, 20), kAcc, s, kOnAcc, 10);
     }
-    if (on && page != TAB_LOBBY && page != TAB_MODS && page != TAB_CAR) { SolidBrush db(kAcc); g.FillEllipse(&db, rx - 6, r.Y + r.Height / 2 - 3, 6.0f, 6.0f); }
+    if (on && page != TAB_LOBBY && page != TAB_MODS) { SolidBrush db(kAcc); g.FillEllipse(&db, rx - 6, r.Y + r.Height / 2 - 3, 6.0f, 6.0f); }
     if (en) { RectF z = RailClip(r); if (z.Height > 0) HotZone(z, UI_NAV + page); }
 }
 
@@ -683,7 +678,7 @@ static void DrawHeader(Graphics &g)
         sub = b;
         break;
     }
-    case TAB_SKIN: case TAB_CAR: title = T(L"Personnage", L"Character"); sub = T(L"Ce que les autres voient de toi : tenue, visage, casque, voiture. Visible dès que tu entres dans un salon.", L"What the others see of you: outfit, face, helmet, car. Visible as soon as you enter a lobby."); break;
+    case TAB_SKIN: title = T(L"Personnage", L"Character"); sub = T(L"Ce que les autres voient de toi : tenue, visage, casque. Visible dès que tu entres dans un salon.", L"What the others see of you: outfit, face, helmet. Visible as soon as you enter a lobby."); break;
     case TAB_CONTENT: title = T(L"Contenu envoyé", L"Sent content"); sub = T(L"Tes fichiers perso, copiés chez les invités de ton salon. Ils voient et entendent la même chose que toi.", L"Your personal files, copied to your lobby's guests. They see and hear the same as you."); break;
     case TAB_MODS: title = T(L"Mods", L"Mods"); sub = T(L"Tes mods MSCLoader, et ceux que tu envoies à tes invités quand tu héberges.", L"Your MSCLoader mods, and those you send to your guests when you host."); break;
     case TAB_NOTES: case TAB_CREDITS: case TAB_WIKI:   // (une page, trois pilules : wiki.inc DrawGuideHead)
@@ -753,7 +748,7 @@ static void DrawHeader(Graphics &g)
             RectF r(right - w, 22, w, 44);
             UiSeg(g, r, lab, g_tab == TAB_CONTENT ? 0 : 1, UI_SEG, 13);
             right -= w + 10;
-        } else if (g_tab == TAB_SKIN || g_tab == TAB_CAR) { g_persoTabRight = right; PersoTabsDraw(g); right -= PersoTabsW() + 10; }   // (Tenue / Visage / Voiture : tenue.inc)
+        } else if (g_tab == TAB_SKIN) { g_persoTabRight = right; PersoTabsDraw(g); right -= PersoTabsW() + 10; }   // (Tenue / Visage : tenue.inc)
         else if (g_tab == TAB_VHS || g_tab == TAB_ALBUM) { g_mediaTabRight = right; MediaTabsDraw(g); right -= MediaTabsW() + 10; }   // (VHS / Album : media.inc)
         else if (g_tab == TAB_WIKI || g_tab == TAB_NOTES || g_tab == TAB_CREDITS) DrawGuideHead(g, right);   // (Chercher, Guide / Nouveautes / Credits : wiki.inc)
         else if (g_tab == TAB_LOBBY) DrawLobbyHeadControls(g, right);
@@ -1618,7 +1613,6 @@ static int SoftNavIndex(int tab)   // (soft.inc : sens du changement de page = p
 {
     if (tab == TAB_GFX) tab = TAB_COOP;   // (Jeu et Co-op : meme page Reglages)
     for (int i = 0; i < (int)(sizeof(kNav) / sizeof(kNav[0])); i++) if (kNav[i].page == tab) return i;
-    if (tab == TAB_CAR) return 4;
     return -1;
 }
 static void DrawUI(Graphics &g)
@@ -1637,7 +1631,6 @@ static void DrawUI(Graphics &g)
     else switch (g_tab) {
     case TAB_LOBBY: DrawLobby(g); break;
     case TAB_SKIN: DrawSkins(g); break;
-    case TAB_CAR: DrawCar(g); break;
     case TAB_CONTENT: DrawContent(g); break;
     case TAB_MODS: DrawMods(g); break;
     case TAB_NOTES: DrawNotesPage(g); break;
@@ -1691,7 +1684,7 @@ static bool UiClick(int id)
     }
     switch (id) {
     case UI_HOME_LOOK: case UI_HOME_LOOK + 100: GoPage(TAB_SKIN); return true;
-    case UI_HOME_CAR: GoPage(TAB_CAR); return true;
+    case UI_HOME_CAR: GoPage(TAB_HOME); return true;
     case UI_HOME_NOTES: GoPage(TAB_NOTES); return true;
     case UI_HOME_LOBBY: GoPage(TAB_LOBBY); return true;
     case UI_HOME_STEAMOPT: SteamGuideOpen(); return true;
@@ -1754,7 +1747,7 @@ static bool UiClick(int id)
     case UI_ADDON_VIT_USE: if (const Addon *a = AddonCur()) AddonGlassUse(*a, !AddonGlassOn(*a)); return true;
     case UI_ADDON_VIT_DEL: AddonGlassRemove(); return true;
     case UI_ADDON_BACK: g_addonSel = -1; return true;
-    case UI_ADDONS_CARS: g_addonsPage = 1; g_addonSel = -1; g_scroll[TAB_CAR] = 0; return true;   // (modules.inc : accueil -> les voitures)
+    case UI_ADDONS_CARS: GoPage(TAB_HOME); return true;   // (was addons cars, now removed)
     case UI_ADDONS_MODS: g_kuplaNewSession = false; return true;   // (les modules sont deja dessous ; NEW lu)
     case UI_ADDONS_HOME: g_addonsPage = 0; g_addonSel = -1; return true;
     case UI_KUPLA_RENDU: KuplaRenduToggle(); return true;

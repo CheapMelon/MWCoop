@@ -703,9 +703,9 @@ struct TileSec { int id, f; const wchar_t *fr, *en; };     // f : partie (PF_*),
 // (plus de rangee « Tete » melangee dans Tenue -- retour de JD, 18/10 : visage, chapeau, lunettes, cheveux sont l'onglet Visage)
 static const TileSec kTenueSecs[] = { { SEC_SHIRT, PF_SHIRT, L"Haut", L"Top" }, { SEC_PANTS, PF_PANTS, L"Bas", L"Bottom" }, { SEC_BODY, PF_BODY, L"Silhouette", L"Build" } };
 static const TileSec kVisageSecs[] = { { SEC_FACE, PF_FACE, L"Visage", L"Face" }, { SEC_HAT, PF_HAT, L"Chapeau", L"Hat" }, { SEC_GLASSES, PF_GLASSES, L"Lunettes", L"Glasses" }, { SEC_HAIR, PF_HAIR, L"Cheveux", L"Hair" } };
-static const wchar_t *kPersoTabFr[6] = { L"Tenue", L"Visage", L"Mes tenues", L"Casque", L"Voiture", L"Addons" }, *kPersoTabEn[6] = { L"Outfit", L"Face", L"My outfits", L"Helmet", L"Car", L"Add-ons" };   // (Casque : casque.inc, 07/11 ; Addons : voiture.inc, g_addonsTab)
-static const int kPersoTabCar = 4;   // premier onglet de la page VOITURE (g_tab == TAB_CAR) : Voiture, puis Addons
-static int PersoTabCount() { return 6; }   // (Addons aussi sur My Summer Car depuis le 24/10 : voitures sur la Ruscko)
+static const wchar_t *kPersoTabFr[4] = { L"Tenue", L"Visage", L"Mes tenues", L"Casque" }, *kPersoTabEn[4] = { L"Outfit", L"Face", L"My outfits", L"Helmet" };
+static const int kPersoTabCar = 4;   // (removed: was first tab of VOITURE page)
+static int PersoTabCount() { return 4; }
 static const wchar_t *kViewFr[3] = { L"Pied", L"Portrait", L"Volant" }, *kViewEn[3] = { L"Full", L"Portrait", L"Wheel" };
 static void LookReset();
 
@@ -776,13 +776,13 @@ static float PersoTabW(int k) { return g_newUi ? PillW(T(kPersoTabFr[k], kPersoT
 static float PersoTabsW() { float w = 0; for (int k = 0; k < PersoTabCount(); k++) w += PersoTabW(k) + (k ? 6 : 0); return w; }
 static RectF PersoTabRect(int k) { float x = g_persoTabRight - PersoTabsW(); for (int j = 0; j < k; j++) x += PersoTabW(j) + 6; return RectF(x, kPersoTabY, PersoTabW(k), kPersoTabH); }
 
-// Onglets de la page (TENUE et VOITURE), dessines par l'en-tete (ui.inc DrawHeader) : pilules comme la maquette.
+// Onglets de la page (TENUE), dessines par l'en-tete (ui.inc DrawHeader) : pilules comme la maquette.
 static void PersoTabsDraw(Graphics &g)
 {
-    int sel = g_tab == TAB_CAR ? kPersoTabCar + (g_addonsTab ? 1 : 0) : g_persoTab;
+    int sel = g_persoTab;
     for (int k = 0; k < PersoTabCount(); k++) {
         RectF r = PersoTabRect(k);
-        bool on = k == sel, hot = g_tab == TAB_CAR ? g_carHot == 1000 + HT_TAB + k : g_skinRowHot == HT_TAB + k;
+        bool on = k == sel, hot = g_skinRowHot == HT_TAB + k;
         GraphicsPath p; RoundRect(p, r, r.Height / 2);
         SolidBrush b(on ? kAcc : hot ? TH(cardSel) : TH(btn2)); g.FillPath(&b, &p);
         if (!on) { Pen pen(TH(fieldBorder), 1); g.DrawPath(&pen, &p); }
@@ -1049,8 +1049,7 @@ static bool PersoPageMouseDown(float x, float y)
     if (t < HT_TAB + PersoTabCount()) {   // (meme volet : les valeurs a rendre restent, comme l'onglet de l'en-tete)
         int k = t - HT_TAB;
         g_outfitEdit = -1;
-        if (k >= kPersoTabCar) { bool ad = k == kPersoTabCar + 1; g_tab = TAB_CAR; g_carIdleT = GetTickCount(); g_addonsTab = ad; if (ad) { g_addonSel = -1; g_addonScanT = 0; g_addonsPage = 0; } }
-        else { g_tab = TAB_SKIN; g_persoTab = k; g_skinIdleT = GetTickCount(); for (auto &p : g_tilePage) p = -1; }
+        g_tab = TAB_SKIN; g_persoTab = k; g_skinIdleT = GetTickCount(); for (auto &p : g_tilePage) p = -1;
         g_skinRowHot = -1; g_carHot = -1;
         return true;
     }
@@ -1058,7 +1057,7 @@ static bool PersoPageMouseDown(float x, float y)
     if (t == HT_UNDO) { LookReset(); return true; }
     if (t >= HT_OUTFIT_NEW) { OutfitClick(t); return true; }
     if (t >= HT_SWATCH && t < HT_SWATCH + kSwatchN) { CarSetColor(CarSwatchColor(t - HT_SWATCH)); return true; }
-    if (t == HT_PAINT) { g_tab = TAB_CAR; g_paintView = true; g_vinView = false; g_skinRowHot = -1; return true; }
+    if (t == HT_PAINT) { GoPage(TAB_HOME); return true; }
     if (t >= HT_IMG && t < HT_IMG + 3) {   // Mes images : l'image est la -> choisie pour sa partie ; sinon import
         int k = t - HT_IMG;
         g_lookZone = k;

@@ -281,7 +281,6 @@ static void ShellDrawRail(Graphics &g)
         float rx = row.r.X + row.r.Width - 10, by = row.r.Y + (row.r.Height - 20) / 2;
         auto chip = [&](const std::wstring &s, int kind) { if (collapsed) { SolidBrush d(kind == SC_WARN ? g_soft.warn : kind == SC_OK ? g_soft.ok : g_soft.acc); g.FillEllipse(&d, row.r.X + row.r.Width - 16, row.r.Y + 8, 7.0f, 7.0f); return; } float cw = SoftChipW(s); rx -= cw; SoftChip(g, rx, by - 2, s, kind); rx -= 4; };
         if (row.page == TAB_LOBBY && g_lobby != LB_NONE) { EnterCriticalSection(&g_lcs); int n = (int)g_peers.size(); LeaveCriticalSection(&g_lcs); wchar_t b[16]; swprintf_s(b, L"%d/%d", n, g_lobbyMax); chip(b, SC_OK); }
-        else if (row.page == TAB_CAR && !collapsed) { RectF d(rx - 14, row.r.Y + (row.r.Height - 14) / 2, 14, 14); if (g_carColor >= 0) { SolidBrush cb(CarRgb(g_carColor)); g.FillEllipse(&cb, d); } else DrawCarWheel(g, d); Pen e(g_soft.line, 1.2f); g.DrawEllipse(&e, d); }
         else if (row.page == TAB_MODS && en) { int n = MscModCount(); if (n > 0) chip(std::to_wstring(n), SC_ACC); }
         else if (row.page == TAB_NOTES && NotesUnseen() && !on) chip(T(L"NOUV.", L"NEW"), SC_ACC);
         RectF hz; if (en && RectF::Intersect(hz, row.r, view) && hz.Height > 0) HotZone(hz, UI_NAV + row.page);

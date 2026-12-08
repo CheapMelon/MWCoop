@@ -2181,7 +2181,7 @@ static void ContentClick(float x, float y)
     else if (h >= 5050 && h < 5050 + kCgN) g_contentSel = h - 5050;
     else if (h == 5200) ContentOpenMusicDir();
     else if (h == 5201) ContentAddTracks();
-    else if (h == 5202) GoPage(TAB_CAR);
+    else if (h == 5202) GoPage(TAB_HOME);
     else if (h == 5203) { PaintImport(); ContentScan(); }
     else if (h == 5210) ContentChooseImages(false);
     else if (h == 5211) ContentChooseImages(true);

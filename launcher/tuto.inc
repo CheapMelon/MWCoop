@@ -213,7 +213,7 @@ static RectF TutoTarget(int i)
     case 4: return g_btn[B_JOIN].r;
     case 5: return g_btn[B_SOLO].r;
     case 6: return join(g_navR[TAB_HOME], g_navR[TAB_NOTES]);
-    case 7: return join(g_navR[TAB_SKIN], g_navR[TAB_CAR]);
+    case 7: return g_navR[TAB_SKIN];
     case 8: return join(g_navR[TAB_CONTENT], g_navR[TAB_MODS]);
     case 9: return g_navR[TAB_GFX];
     case 10: return g_navR[TAB_NOTES];
@@ -289,7 +289,7 @@ static RectF TutoTarget(int i)
     }
     return RectF(0, 0, 0, 0);
 }
-static int TutoTab(int i) { return i == 57 ? TAB_TOOLS : i == 30 || i == 31 || i == 32 || i == 43 || i == 45 || i == 50 || i == 53 || i == 63 ? TAB_GFX : i == 16 || i == 35 || i == 36 || i == 68 ? TAB_MODS : i == 12 || i == 17 || i == 18 || i == 21 || i == 44 || i == 65 || i == 69 ? TAB_COOP : i == 24 || i == 46 || i == 66 || i == 71 ? TAB_SKIN : i == 25 || i == 33 || i == 34 || i == 37 ? TAB_CAR : i == 20 ? TAB_LOGS : i == 19 || i == 49 ? TAB_WIKI : i == 47 || i == 55 || i == 56 || i == 59 ? TAB_SAVES : i == 48 ? TAB_CONTENT : i == 72 ? TAB_VHS : TAB_HOME; }   // (16 : choix de MSCLoader, onglet MODS ; 12, 17, 18 : Reglages > Lanceur ; 19, 49 : Guide ; 43-45 : Reglages ; 46 : Personnage ; 47 : Sauvegardes ; 48 : Contenu envoye)
+static int TutoTab(int i) { return i == 57 ? TAB_TOOLS : i == 30 || i == 31 || i == 32 || i == 43 || i == 45 || i == 50 || i == 53 || i == 63 ? TAB_GFX : i == 16 || i == 35 || i == 36 || i == 68 ? TAB_MODS : i == 12 || i == 17 || i == 18 || i == 21 || i == 44 || i == 65 || i == 69 ? TAB_COOP : i == 24 || i == 46 || i == 66 || i == 71 ? TAB_SKIN : i == 25 || i == 33 || i == 34 || i == 37 ? TAB_SKIN : i == 20 ? TAB_LOGS : i == 19 || i == 49 ? TAB_WIKI : i == 47 || i == 55 || i == 56 || i == 59 ? TAB_SAVES : i == 48 ? TAB_CONTENT : i == 72 ? TAB_VHS : TAB_HOME; }   // (16 : choix de MSCLoader, onglet MODS ; 12, 17, 18 : Reglages > Lanceur ; 19, 49 : Guide ; 43-45 : Reglages ; 46 : Personnage ; 47 : Sauvegardes ; 48 : Contenu envoye)
 
 // Visite complete (premier lancement, COOP > Revoir le guide), ou seulement les bulles des elements apparus depuis la
 // derniere visite ([Lanceur] TutoVersion), apres une mise a jour : pour un nouveau bouton, ajouter une etape avec la
