@@ -57,19 +57,19 @@ namespace MWCoop
 
         static void Splash()
         {
-            // Logic :: FSM, 'State 2' = attente d'une touche (GetKeyDown) -> FINISHED.
+            // Logic :: FSM, 'State 2' = waiting for key (GetKeyDown) -> FINISHED.
             PlayMakerFSM f = Game.FindFsm("Logic", "FSM");
-            if (f != null && f.ActiveStateName == "State 2") { Log.Info("ecran d'ouverture passe"); f.SendEvent("FINISHED"); }
-            // Disclaimer/Button :: Button, transition globale SKIP -> LoadLevel (menu).
+            if (f != null && f.ActiveStateName == "State 2") { Log.Info("opening screen passed"); f.SendEvent("FINISHED"); }
+            // Disclaimer/Button :: Button, global transition SKIP -> LoadLevel (menu).
             PlayMakerFSM b = Game.FindFsm("Disclaimer/Button", "Button");
-            if (b != null && b.ActiveStateName != "State 1") { Log.Info("avertissement accepte"); b.SendEvent("SKIP"); }
+            if (b != null && b.ActiveStateName != "State 1") { Log.Info("disclaimer accepted"); b.SendEvent("SKIP"); }
         }
 
         static void Intro()
         {
-            // Button :: SkipIntro, 'State 2' attend Echap/Entree -> LOAD -> LoadLevel GAME (My Summer Car : Button :: FSM).
+            // Button :: SkipIntro, 'State 2' waits for Esc/Enter -> LOAD -> LoadLevel GAME (My Summer Car: Button :: FSM).
             PlayMakerFSM f = Game.FindFsm("Button", Game.Msc ? "FSM" : "SkipIntro");
-            if (f != null && f.ActiveStateName == "State 2") { Log.Info("introduction passee"); f.SendEvent("LOAD"); }
+            if (f != null && f.ActiveStateName == "State 2") { Log.Info("intro passed"); f.SendEvent("LOAD"); }
         }
 
         static void Menu()

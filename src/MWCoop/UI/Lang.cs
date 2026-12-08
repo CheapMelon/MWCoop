@@ -20,7 +20,7 @@ namespace MWCoop
                     l = l.ToLowerInvariant();
                     lang = l == "fr" ? 1 : l == "en" ? 0 : l == "ru" ? 2
                          : Application.systemLanguage == SystemLanguage.French ? 1 : Application.systemLanguage == SystemLanguage.Russian ? 2 : 0;
-                    Log.Info("interface : textes en " + (lang == 1 ? "francais" : lang == 2 ? "russe (" + LangRu.Table.Count + " traductions)" : "anglais"));
+                    Log.Info("interface: texts in " + (lang == 1 ? "French" : lang == 2 ? "Russian (" + LangRu.Table.Count + " translations)" : "English"));
                 }
                 return lang;
             }

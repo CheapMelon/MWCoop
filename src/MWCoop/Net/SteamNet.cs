@@ -72,13 +72,13 @@ namespace MWCoop.Net
                             if (steamProp == null) Log.Warn("steam : SteamManager.Initialized introuvable");
                         }
                         bool sok = steamProp != null && (bool)steamProp.GetValue(null, null);
-                        if (!readyLogged) { readyLogged = true; Log.Info("steam : mode Steam, demarre par le mod des le logo, " + (sok ? "pret" : "SteamAPI_Init en echec (Steam lance ? meme compte que le jeu ?)")); }
+                        if (!readyLogged) { readyLogged = true; Log.Info("steam: Steam mode, started by mod from logo, " + (sok ? "ready" : "SteamAPI_Init failed (Steam running? same account as game?)")); }
                         return sok;
                     }
                     object m = Manager;
                     if (initProp != null) return (bool)initProp.GetValue(null, null);
                     bool ok = m != null && initField != null && (bool)initField.GetValue(m);
-                    if (m != null && !readyLogged) { readyLogged = true; Log.Info("steam : demarre par le jeu, " + (ok ? "pret" : "SteamAPI_Init en echec (Steam lance ? meme compte que le jeu ?)")); }
+                    if (m != null && !readyLogged) { readyLogged = true; Log.Info("steam: started by game, " + (ok ? "ready" : "SteamAPI_Init failed (Steam running? same account as game?)")); }
                     return ok;
                 }
                 catch { return false; }
@@ -135,59 +135,59 @@ namespace MWCoop.Net
                 creating = true;
                 nextCreate = now + 10f;
                 crCreated.Set(SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, Mathf.Clamp(Config.GetInt("Coop", "JoueursMax", 8), 2, 16)));   // (joueurs au plus choisis dans le salon du lanceur, lancement.ini)
-                Note = "creation du salon Steam";
-                Log.Info("steam : creation du salon");
+                Note = "creating Steam lobby";
+                Log.Info("steam: creating lobby");
             }
-            // Essais ([Test] SteamSalonFichier=chemin) : l'hote y ecrit son salon, l'invite le rejoint (pas d'ami a soi-meme).
+            // Tests ([Test] SteamSalonFichier=path): host writes lobby there, guest joins (can't friend self).
             string tf = Config.Get("Test", "SteamSalonFichier", "");
             if (tf.Length > 0)
             {
                 if (hosting && Lobby != 0 && !testWritten) { testWritten = true; try { System.IO.File.WriteAllText(tf, Lobby.ToString()); } catch { } }
                 ulong tl;
-                if (!hosting && Lobby == 0 && !joining && System.IO.File.Exists(tf) && ulong.TryParse(System.IO.File.ReadAllText(tf).Trim(), out tl)) { Log.Info("essai : salon " + tl + " lu dans " + tf); Join(tl); }
+                if (!hosting && Lobby == 0 && !joining && System.IO.File.Exists(tf) && ulong.TryParse(System.IO.File.ReadAllText(tf).Trim(), out tl)) { Log.Info("test: lobby " + tl + " read from " + tf); Join(tl); }
             }
             if (!hosting && DirectHost == 0 && Lobby == 0 && !joining && now >= nextSearch) { nextSearch = now + 3f; SearchFriends(); }
-            // Avatars des joueurs charges d'avance (pseudos au-dessus des joueurs, liste F10).
+            // Player avatars loaded early (names above players, F10 list).
             if (now >= nextPics) { nextPics = now + 2f; foreach (PlayerInfo pi in Session.Players.Values) Avatar(pi.SteamId); }
         }
-
+    
         static void OnCreated(LobbyCreated_t r, bool fail)
         {
             creating = false;
-            if (fail || r.m_eResult != EResult.k_EResultOK) { Note = "salon Steam impossible (" + r.m_eResult + ")"; Log.Warn("steam : salon non cree (" + r.m_eResult + ")"); return; }
+            if (fail || r.m_eResult != EResult.k_EResultOK) { Note = "Steam lobby failed (" + r.m_eResult + ")"; Log.Warn("steam: lobby not created (" + r.m_eResult + ")"); return; }
             Lobby = r.m_ulSteamIDLobby;
             LobbyOwner = MyId;
             var id = new CSteamID(Lobby);
             SteamMatchmaking.SetLobbyData(id, "mwcoop", Session.NetVersion.ToString());
-            SteamMatchmaking.SetLobbyData(id, "hote", Session.Me != null ? Session.Me.Name : "");
+            SteamMatchmaking.SetLobbyData(id, "host", Session.Me != null ? Session.Me.Name : "");
             SteamMatchmaking.SetLobbyData(id, "version", Game.ModVersion);
             SteamMatchmaking.SetLobbyJoinable(id, true);
-            try { SteamFriends.SetRichPresence("status", "MWCoop : partie coop (" + Version.Text + ")"); } catch { }
-            Note = "salon Steam pret";
-            Log.Info("steam : salon " + Lobby + " cree, amis invitables (Maj+Tab ou F10)");
+            try { SteamFriends.SetRichPresence("status", "MWCoop: co-op game (" + Version.Text + ")"); } catch { }
+            Note = "Steam lobby ready";
+            Log.Info("steam: lobby " + Lobby + " created, friends can be invited (Shift+Tab or F10)");
             Hud.Toast(Lang.T("Salon Steam prêt : invite tes amis (F10 ou Maj+Tab)", "Steam lobby ready: invite your friends (F10 or Shift+Tab)"));
         }
-
+    
         public static void InviteDialog()
         {
             if (!Ready || Lobby == 0) { Hud.Toast(Lang.T("Salon Steam pas encore prêt", "Steam lobby not ready yet")); return; }
             SteamFriends.ActivateGameOverlayInviteDialog(new CSteamID(Lobby));
-            Log.Info("steam : fenetre d'invitation ouverte");
+            Log.Info("steam: invite dialog opened");
         }
-
-        // L'hote accepte les sessions des membres de son salon (et de tout ami : la version est verifiee a la connexion).
+    
+        // Host accepts sessions from lobby members (and any friend: version checked at connect).
         static void OnP2PRequest(P2PSessionRequest_t r)
         {
             if (!Session.Active) return;
             SteamNetworking.AcceptP2PSessionWithUser(r.m_steamIDRemote);
-            Log.Info("steam : session pair-a-pair acceptee avec " + Name(r.m_steamIDRemote.m_SteamID));
+            Log.Info("steam: P2P session accepted with " + Name(r.m_steamIDRemote.m_SteamID));
         }
-
-        // ---------------------------------------------------------------- invite
+    
+        // ---------------------------------------------------------------- guest
         static void OnJoinRequested(GameLobbyJoinRequested_t r)
         {
-            if (hosting) { Log.Info("steam : invitation ignoree (on heberge)"); return; }
-            Log.Info("steam : invitation de " + Name(r.m_steamIDFriend.m_SteamID) + " acceptee, salon " + r.m_steamIDLobby.m_SteamID);
+            if (hosting) { Log.Info("steam: invite ignored (hosting)"); return; }
+            Log.Info("steam: invite from " + Name(r.m_steamIDFriend.m_SteamID) + " accepted, lobby " + r.m_steamIDLobby.m_SteamID);
             Join(r.m_steamIDLobby.m_SteamID);
         }
 
@@ -209,11 +209,11 @@ namespace MWCoop.Net
             var id = new CSteamID(Lobby);
             LobbyOwner = SteamMatchmaking.GetLobbyOwner(id).m_SteamID;
             if (hosting) return;
-            Note = "salon de " + Name(LobbyOwner);
-            Log.Info("steam : dans le salon " + Lobby + " de " + Name(LobbyOwner) + " (mwcoop " + SteamMatchmaking.GetLobbyData(id, "mwcoop") + ", " + SteamMatchmaking.GetLobbyData(id, "version") + ")");
+            Note = "lobby of " + Name(LobbyOwner);
+            Log.Info("steam: in lobby " + Lobby + " of " + Name(LobbyOwner) + " (mwcoop " + SteamMatchmaking.GetLobbyData(id, "mwcoop") + ", " + SteamMatchmaking.GetLobbyData(id, "version") + ")");
         }
-
-        // Amis dans My Winter Car dont le salon est marque mwcoop : on rejoint le premier (une invitation passe avant).
+    
+        // Friends in My Winter Car with mwcoop lobby: join first (invite comes first).
         static void SearchFriends()
         {
             try
@@ -229,34 +229,34 @@ namespace MWCoop.Net
                     ulong lb = g.m_steamIDLobby.m_SteamID;
                     string tag = SteamMatchmaking.GetLobbyData(g.m_steamIDLobby, "mwcoop");
                     if (string.IsNullOrEmpty(tag)) { if (asked.Add(lb)) SteamMatchmaking.RequestLobbyData(g.m_steamIDLobby); continue; }
-                    Log.Info("steam : " + Name(f.m_SteamID) + " heberge une partie MWCoop (salon " + lb + ", reseau " + tag + ")");
+                    Log.Info("steam: " + Name(f.m_SteamID) + " hosting MWCoop game (lobby " + lb + ", net " + tag + ")");
                     Join(lb);
                     return;
                 }
-                Note = "attente d'une invitation Steam";
+                Note = "waiting for Steam invite";
             }
-            catch (System.Exception e) { Log.Warn("steam : recherche des amis : " + e.Message); nextSearch = Time.realtimeSinceStartup + 15f; }
+            catch (System.Exception e) { Log.Warn("steam: friend search: " + e.Message); nextSearch = Time.realtimeSinceStartup + 15f; }
         }
 
-        public static void Leave()
+        static void Leave()
         {
             try { if (Ready && Lobby != 0) SteamMatchmaking.LeaveLobby(new CSteamID(Lobby)); } catch { }
             Lobby = LobbyOwner = 0;
             hosting = creating = joining = false;
         }
-
-        public static string Name(ulong id)
+    
+        static string Name(ulong id)
         {
             try { string n = Ready ? SteamFriends.GetFriendPersonaName(new CSteamID(id)) : null; return string.IsNullOrEmpty(n) ? id.ToString() : n; }
             catch { return id.ToString(); }
         }
-
+    
         // ---------------------------------------------------------------- avatars
         class Pic { public Texture2D Tex; public float Next; public int Tries; }
         static readonly Dictionary<ulong, Pic> pics = new Dictionary<ulong, Pic>();
-
+    
         // Avatar moyen (64x64) ; null tant que Steam ne l'a pas (redemande toutes les 2 s, 20 fois).
-        public static Texture2D Avatar(ulong id)
+        static Texture2D Avatar(ulong id)
         {
             if (id == 0 || !Ready) return null;
             Pic p;
@@ -270,11 +270,11 @@ namespace MWCoop.Net
                 if (img <= 0 || !SteamUtils.GetImageSize(img, out w, out h) || w == 0 || h == 0) return null;
                 var raw = new byte[w * h * 4];
                 if (!SteamUtils.GetImageRGBA(img, raw, raw.Length)) return null;
-                // Steam : lignes de haut en bas ; texture Unity : de bas en haut.
+                // Steam: lines top to bottom; Unity texture: bottom to top.
                 var flip = new byte[raw.Length];
                 int row = (int)w * 4;
                 for (int y = 0; y < h; y++) System.Buffer.BlockCopy(raw, y * row, flip, ((int)h - 1 - y) * row, row);
-                // En rond (demande de JD, 07/10) : hors du cercle inscrit, transparent ; bord adouci sur un pixel.
+                // Circular (JD request, 07/10): outside inscribed circle transparent; edge softened 1 pixel.
                 float cx = w / 2f, cy = h / 2f, rad = Mathf.Min(w, h) / 2f - 0.5f;
                 for (int y = 0; y < h; y++)
                     for (int x = 0; x < w; x++)
@@ -289,9 +289,9 @@ namespace MWCoop.Net
                 t.Apply();
                 t.wrapMode = TextureWrapMode.Clamp;
                 p.Tex = t;
-                Log.Info("steam : avatar de " + Name(id) + " charge (" + w + "x" + h + ")");
+                Log.Info("steam: avatar of " + Name(id) + " loaded (" + w + "x" + h + ")");
             }
-            catch (System.Exception e) { p.Tries = 99; Log.Warn("steam : avatar de " + id + " : " + e.Message); }
+            catch (System.Exception e) { p.Tries = 99; Log.Warn("steam: avatar of " + id + ": " + e.Message); }
             return p.Tex;
         }
     }

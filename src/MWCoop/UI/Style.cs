@@ -63,7 +63,7 @@ namespace MWCoop
             titleFont = OsFont(have, "Segoe UI Semibold", "Segoe UI", "Arial");
             titleBold = titleFont == null || titleFont.name != "Segoe UI Semibold";
             bodyFont = OsFont(have, "Segoe UI", "Tahoma", "Arial");
-            Log.Info("interface : polices " + (titleFont != null ? titleFont.name : "par defaut") + " / " + (bodyFont != null ? bodyFont.name : "par defaut"));
+            Log.Info("interface: fonts " + (titleFont != null ? titleFont.name : "default") + " / " + (bodyFont != null ? bodyFont.name : "default"));
             titleSt = Plain(titleFont ?? GUI.skin.font);
             bodySt = Plain(bodyFont ?? GUI.skin.font);
             bodySt.clipping = TextClipping.Clip;
@@ -346,8 +346,8 @@ namespace MWCoop
                             if (!logo.LoadImage(b)) logo = null;
                         }
                 }
-                catch (System.Exception e) { Log.Warn("interface : logo illisible : " + e.Message); logo = null; }
-                Log.Info("interface : logo " + (logo != null ? logo.width + "x" + logo.height : "absent"));
+                catch (System.Exception e) { Log.Warn("interface: logo unreadable: " + e.Message); logo = null; }
+                Log.Info("interface: logo " + (logo != null ? logo.width + "x" + logo.height : "absent"));
             }
             if (logo == null) return 0f;
             float w = Mathf.Round(r.height * logo.width / logo.height);

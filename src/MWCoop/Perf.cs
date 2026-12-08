@@ -43,8 +43,8 @@ namespace MWCoop
             double mod = 0;
             foreach (var kv in frameParts) if (!kv.Key.StartsWith("[")) mod += kv.Value;
             frameParts.Sort((a, b) => b.Value.CompareTo(a.Value));
-            var sb = new StringBuilder("gel : " + (dt * 1000f).ToString("F0") + " ms a " + Time.timeSinceLevelLoad.ToString("F1") + " s du chargement, mod " + mod.ToString("F0") + " ms"
-                                       + (gcHere ? ", GC" : ""));
+            var sb = new StringBuilder("freeze: " + (dt * 1000f).ToString("F0") + " ms at " + Time.timeSinceLevelLoad.ToString("F1") + " s of loading, mod " + mod.ToString("F0") + " ms"
+                                        + (gcHere ? ", GC" : ""));
             for (int i = 0; i < frameParts.Count && i < 6; i++) sb.Append(i == 0 ? " : " : ", ").Append(frameParts[i].Key).Append(' ').Append(frameParts[i].Value.ToString("F0"));
             Log.Info(sb.ToString());
         }
@@ -180,13 +180,13 @@ namespace MWCoop
             var items = new List<KeyValuePair<string, double>>(acc);
             foreach (var kv in items) if (!kv.Key.StartsWith("[")) total += kv.Value;   // (sous-parties : deja dans leur module)
             items.Sort((a, b) => b.Value.CompareTo(a.Value));
-            var sb = new StringBuilder("perf : " + (frames / (now - since)).ToString("F0") + " images/s (plus longue " + (worst * 1000f).ToString("F0") + " ms), mod "
-                                       + (total / frames).ToString("F2") + " ms/image" + (Application.targetFrameRate > 0 ? ", limite " + Application.targetFrameRate : "")
-                                       + (QualitySettings.vSyncCount > 0 ? ", vsync " + QualitySettings.vSyncCount : "")
-                                       + ", physique du jeu " + (physMs / frames).ToString("F2") + " ms/image (pas " + (Time.fixedDeltaTime * 1000f).ToString("F1") + " ms), GC " + gcFrames + " (tas " + (System.GC.GetTotalMemory(false) >> 20) + " Mo)"
-                                       + ", a-coups > 50 ms : " + slowGc + " avec GC, " + slowOther + " sans"
-                                       + (Game.RootScans > 0 ? ", racines relevees " + Game.RootScans + " fois (" + Game.RootScanMs.ToString("F0") + " ms)" : "")
-                                       + (PlayerSync.InGame ? Bodies() : ""));
+            var sb = new StringBuilder("perf: " + (frames / (now - since)).ToString("F0") + " fps (longest " + (worst * 1000f).ToString("F0") + " ms), mod "
+                                        + (total / frames).ToString("F2") + " ms/frame" + (Application.targetFrameRate > 0 ? ", limit " + Application.targetFrameRate : "")
+                                        + (QualitySettings.vSyncCount > 0 ? ", vsync " + QualitySettings.vSyncCount : "")
+                                        + ", game physics " + (physMs / frames).ToString("F2") + " ms/frame (step " + (Time.fixedDeltaTime * 1000f).ToString("F1") + " ms), GC " + gcFrames + " (heap " + (System.GC.GetTotalMemory(false) >> 20) + " MB)"
+                                        + ", spikes > 50 ms: " + slowGc + " with GC, " + slowOther + " without"
+                                        + (Game.RootScans > 0 ? ", roots scanned " + Game.RootScans + " times (" + Game.RootScanMs.ToString("F0") + " ms)" : "")
+                                        + (PlayerSync.InGame ? Bodies() : ""));
             if (Game.FsmScans > 0) sb.Append(", automates releves " + Game.FsmScans + " fois (" + Game.FsmScanMs.ToString("F0") + " ms)");
             Game.RootScans = 0; Game.RootScanMs = 0; Game.FsmScans = 0; Game.FsmScanMs = 0;
             for (int i = 0; i < items.Count && i < 10; i++) sb.Append(i == 0 ? " : " : ", ").Append(items[i].Key).Append(' ').Append((items[i].Value / frames).ToString("F2"));
@@ -205,7 +205,7 @@ namespace MWCoop
                 var al = new List<KeyValuePair<string, double>>(alloc);
                 al.Sort((a, b) => b.Value.CompareTo(a.Value));
                 double modAll = 0; foreach (var kv in al) if (!kv.Key.StartsWith("[")) modAll += kv.Value;
-                var sa = new StringBuilder("perf : allocations " + (frameAlloc / 1024 / dt).ToString("F0") + " Ko/s en tout (images sans GC), mod " + (modAll / 1024 / dt).ToString("F0") + " Ko/s");
+                var sa = new StringBuilder("perf: allocations " + (frameAlloc / 1024 / dt).ToString("F0") + " KB/s total (frames without GC), mod " + (modAll / 1024 / dt).ToString("F0") + " KB/s");
                 for (int i = 0; i < al.Count && i < 12; i++) sa.Append(i == 0 ? " : " : ", ").Append(al[i].Key).Append(' ').Append((al[i].Value / 1024 / dt).ToString("F0"));
                 Log.Info(sa.ToString());
                 alloc.Clear(); frameAlloc = 0;

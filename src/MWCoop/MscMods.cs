@@ -30,7 +30,7 @@ namespace MWCoop
             if (Time.realtimeSinceStartup < next) return;
             next = Time.realtimeSinceStartup + 15f;
             try { Export(); }
-            catch (Exception e) { if (!warned) { warned = true; Log.Warn("mscloader : releve impossible : " + e.Message); } next += 60f; }
+            catch (Exception e) { if (!warned) { warned = true; Log.Warn("mscloader: scan failed: " + e.Message); } next += 60f; }
         }
 
         static Type FindType(string name)
@@ -137,7 +137,7 @@ namespace MWCoop
                 if (v != null) folder = Path.GetFullPath(v.ToString());
             }
             catch { }
-            Log.Info("mscloader : " + n + " mod(s) releve(s) pour le lanceur (" + Game.LevelName + "), dossier des mods " + folder + ", MSCLoader " + LoaderPath(ml));
+            Log.Info("mscloader: " + n + " mod(s) listed for launcher (" + Game.LevelName + "), mods folder " + folder + ", MSCLoader " + LoaderPath(ml));
         }
     }
 }

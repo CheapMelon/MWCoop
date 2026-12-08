@@ -40,10 +40,10 @@ namespace MWCoop
                     cam = c;
                     inst = c.gameObject.GetComponent<Backdrop>();
                     if (inst == null) inst = c.gameObject.AddComponent<Backdrop>();
-                    var sb = new System.Text.StringBuilder("interface : flou des panneaux sur la camera " + Recon.Path(c.transform) + " ; cameras :");
+                    var sb = new System.Text.StringBuilder("interface: panel blur on camera " + Recon.Path(c.transform) + " ; cameras :");
                     foreach (Camera x in Camera.allCameras)
-                        sb.Append(" [").Append(Recon.Path(x.transform)).Append(" profondeur ").Append(x.depth).Append(" efface ").Append(x.clearFlags)
-                          .Append(x.tag == "MainCamera" ? " main" : "").Append("]");
+                        sb.Append(" [").Append(Recon.Path(x.transform)).Append(" depth ").Append(x.depth).Append(" clears ").Append(x.clearFlags)
+                              .Append(x.tag == "MainCamera" ? " main" : "").Append("]");
                     Log.Info(sb.ToString());
                 }
             }
@@ -74,7 +74,7 @@ namespace MWCoop
                     RenderTexture.ReleaseTemporary(c);
                     blurFrame = Time.frameCount;
                 }
-                catch (System.Exception ex) { if (!logged) { logged = true; Log.Error("interface : flou impossible : " + ex.Message); } wantedUntil = 0; }
+                catch (System.Exception ex) { if (!logged) { logged = true; Log.Error("interface: blur failed: " + ex.Message); } wantedUntil = 0; }
             }
             else enabled = false;
             Graphics.Blit(src, dst);   // en dernier : la cible active redevient celle de la camera
@@ -121,7 +121,7 @@ namespace MWCoop
                 opaqueTried = true;
                 Shader sh = Shader.Find("Unlit/Texture");
                 if (sh != null) opaque = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
-                Log.Info("interface : verre et apercus arrondis " + (sh != null ? "avec Unlit/Texture" : "impossibles (pas de Unlit/Texture) : panneaux opaques"));
+                Log.Info("interface: glass and rounded previews " + (sh != null ? "with Unlit/Texture" : "impossible (no Unlit/Texture): opaque panels"));
             }
             return opaque != null;
         }

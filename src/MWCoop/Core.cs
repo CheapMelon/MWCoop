@@ -16,10 +16,10 @@ namespace MWCoop
             useGUILayout = false;   // (aucun GUILayout : pas de passage Layout dans OnGUI, une passe de moins par evenement -- revue du 14/10)
             Config.Load();
             dumpEnabled = Config.GetInt("Test", "Vidage", 0) != 0 || Config.Get("Test", "VidageCibles", "").Length > 0;
-            Log.Info("jeu : " + Game.Name);
-            Log.Info("Core pret, profil '" + System.Environment.GetEnvironmentVariable("MWCOOP_PROFIL") + "'");
+            Log.Info("game: " + Game.Name);
+            Log.Info("Core ready, profile '" + System.Environment.GetEnvironmentVariable("MWCOOP_PROFIL") + "'");
             ThirdPartyMods();
-            Log.Info("sauvegardes : " + Application.persistentDataPath);
+            Log.Info("saves: " + Application.persistentDataPath);
             Application.runInBackground = true;   // (hote en Alt-Tab : plus de paquets pendant 15 s -> delai depasse chez les invites ; relecture du 15/10)
             SaveTransfer.CopyPlayerOptions();
             Session.Start();
@@ -63,9 +63,9 @@ namespace MWCoop
                             || n.StartsWith("MSCMP", System.StringComparison.OrdinalIgnoreCase) || n.StartsWith("BeerMP", System.StringComparison.OrdinalIgnoreCase))
                             found.Add(n);
                     }
-                Log.Info("mods tiers au demarrage : " + (found.Count > 0 ? string.Join(", ", found.ToArray()) + (found.Exists(x => x.IndexOf("WreckMP", System.StringComparison.OrdinalIgnoreCase) >= 0) ? " -- WreckMP : autre mod multijoueur, a desactiver avec MWCoop" : "") : "aucun (doorstop ni mod multijoueur connu)"));
+                Log.Info("third-party mods at startup: " + (found.Count > 0 ? string.Join(", ", found.ToArray()) + (found.Exists(x => x.IndexOf("WreckMP", System.StringComparison.OrdinalIgnoreCase) >= 0) ? " -- WreckMP: another multiplayer mod, disable with MWCoop" : "") : "none (no doorstop or known multiplayer mod)"));
             }
-            catch (System.Exception e) { Log.Warn("mods tiers au demarrage : " + e.Message); }
+            catch (System.Exception e) { Log.Warn("third-party mods at startup: " + e.Message); }
         }
 
         void FixedUpdate()
@@ -73,24 +73,24 @@ namespace MWCoop
             Perf.FixedStart();
             Perf.Begin();
             try { NanGuard.Fixed(); Suski.FixedUpdate(); }
-            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("garde NaN : " + e.Message); }
+            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("NaN guard: " + e.Message); }
             try { VehicleSync.RevLimiterFixed(); VehicleSync.FixedUpdate(); }
-            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("voitures (physique) : " + e.Message); }
-            Perf.End("(physique)");
+            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("cars (physics): " + e.Message); }
+            Perf.End("(physics)");
             Perf.FixedEnd();
         }
 
         void LateUpdate()
         {
             Perf.Begin();
-            // (Muet : aussi apres tous les scripts du jeu -- My Summer Car remet le volume pendant l'image, son entendu par JD le 19/10)
+            // (Mute: also after all game scripts -- My Summer Car sets volume during frame, noticed by JD 19/10)
             if ((muted > 0 || MapExport.Active) && AudioListener.volume != 0f)
             {
-                if (!muteLogged) { muteLogged = true; Log.Info("muet : volume remis a " + AudioListener.volume.ToString("F2") + " par le jeu, recoupe a chaque image"); }
+                if (!muteLogged) { muteLogged = true; Log.Info("mute: volume reset to " + AudioListener.volume.ToString("F2") + " by game, cut every frame"); }
                 AudioListener.volume = 0f;
             }
             LateUpdateBody();
-            try { Session.Flush(); } catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("envoi : " + e.Message); }
+            try { Session.Flush(); } catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("send: " + e.Message); }
             Perf.End("(poses)");
             Autotest.LateMeasure();
             Perf.Frame();
@@ -98,43 +98,36 @@ namespace MWCoop
 
         void LateUpdateBody()
         {
-            if (Game.Msc)   // (My Summer Car : voitures, avatars et tenues ; CarVisuals avant les mains, comme dans MWC)
+            if (Game.Msc)
             {
-                // (HandTools : outils dans la main des avatars -- manquait sur MSC, la hache des autres restait invisible : Markos et Squier, 24/10)
-                // (KARTTURI et carnet du copilote leves : copie devant les yeux, objet tenu pour les autres -- manquaient sur MSC, la copie
-                // restait a l'origine du monde, invisible ; [MSC] 08/11)
                 try { CarVisuals.LateUpdate(); HandTools.LateUpdate(); Kauppa.LateKartturi(); Kauppa.LateCarnet(); PlayerSync.LateUpdate(); Npcs.LateUpdate(); VehicleSync.LateUpdate(); Studio.LateUpdate(); }
-                catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("poses : " + e.Message); }
-                // (audit MSC 02/11 : table du ventti du chalet -- cartes du joueur posees chez le spectateur, Machines)
+                catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("poses: " + e.Message); }
                 try { Machines.LateUpdate(); }
-                catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("machines (pose) : " + e.Message); }
-                // (24/10 : ombres des phares et des lampadaires, halos, portee -- reglages [Graphismes] deja proposes sur MSC par le
-                // lanceur, sans effet jusqu'ici ; memes noms que MWC : MAP/StreetLights, SUN, phares en Spot sous CarDynamics)
+                catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("machines (poses): " + e.Message); }
                 try { Lights.LateUpdate(); }
-                catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("lumieres : " + e.Message); }
+                catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("lights: " + e.Message); }
                 return;
             }
-            // (CarVisuals d'abord : volant et levier de vitesse poses, puis les mains des avatars dessus -- elles avaient une image de retard.)
             try
             {
                 Perf.MarkStart();
-                CarVisuals.LateUpdate(); Perf.Mark("[poses volants]");
+                CarVisuals.LateUpdate(); Perf.Mark("[poses steering]");
                 Autotest.PedalTest();
-                HandTools.LateUpdate(); Perf.Mark("[poses outils]");
+                HandTools.LateUpdate(); Perf.Mark("[poses tools]");
                 Kauppa.LateKartturi();
                 Kauppa.LateCarnet();
                 PlayerSync.LateUpdate(); Perf.Mark("[poses avatars]");
                 Machines.LateUpdate(); Perf.Mark("[poses machines]");
-                Npcs.LateUpdate(); Perf.Mark("[poses PNJ]");
-                VehicleSync.LateUpdate(); Perf.Mark("[poses voitures]");
+                Npcs.LateUpdate(); Perf.Mark("[poses NPCs]");
+                VehicleSync.LateUpdate(); Perf.Mark("[poses cars]");
             }
-            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("poses : " + e.Message); }
+            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("poses: " + e.Message); }
             try { AssembleIcon.LateUpdate(); }
-            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("icone de montage : " + e.Message); }
+            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("assembly icon: " + e.Message); }
             try { Lights.LateUpdate(); }
-            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("lumieres : " + e.Message); }
+            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("lights: " + e.Message); }
             try { Studio.LateUpdate(); }
-            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("tenues (pose) : " + e.Message); }
+            catch (System.Exception e) { if (Time.frameCount % 600 == 0) Log.Warn("outfits (poses): " + e.Message); }
         }
 
         // [Test] Muet=1 : instances de test sans son (JD, 19/10) -- remis a chaque image, le jeu regle aussi le volume
@@ -148,12 +141,12 @@ namespace MWCoop
             if (Time.realtimeSinceStartup >= nextBeat)
             {
                 nextBeat = Time.realtimeSinceStartup + 10f;
-                Log.Info("images " + Time.frameCount + ", temps " + Time.time.ToString("F1")
-                         + ", niveau " + Game.LevelName + ", " + Session.Status
-                         + (Session.T != null ? ", recu " + Session.T.BytesIn / 1024 + " Ko, envoye " + Session.T.BytesOut / 1024 + " Ko" + (Session.T.RelResent > 0 ? ", fiables " + Session.T.RelSent + " dont " + Session.T.RelResent + " renvois" : "") : "")
-                         // Besoins du joueur (une mort de soif ou de faim se relit dans le journal) :
-                         + (PlayerSync.InGame ? ", soif " + Game.GlobalFloat("PlayerThirst").ToString("F0") + " faim " + Game.GlobalFloat("PlayerHunger").ToString("F0")
-                            + " fatigue " + Game.GlobalFloat("PlayerFatigue").ToString("F0") + " vessie " + Game.GlobalFloat("PlayerUrine").ToString("F0") : ""));
+                Log.Info("frames " + Time.frameCount + ", time " + Time.time.ToString("F1")
+                         + ", level " + Game.LevelName + ", " + Session.Status
+                         + (Session.T != null ? ", recv " + Session.T.BytesIn / 1024 + " Ko, sent " + Session.T.BytesOut / 1024 + " Ko" + (Session.T.RelResent > 0 ? ", reliable " + Session.T.RelSent + " with " + Session.T.RelResent + " retries" : "") : "")
+                         // Player needs (thirst/hunger death logged):
+                         + (PlayerSync.InGame ? ", thirst " + Game.GlobalFloat("PlayerThirst").ToString("F0") + " hunger " + Game.GlobalFloat("PlayerHunger").ToString("F0")
+                            + " fatigue " + Game.GlobalFloat("PlayerFatigue").ToString("F0") + " bladder " + Game.GlobalFloat("PlayerUrine").ToString("F0") : ""));
             }
             if (dumpAt > 0 && Time.realtimeSinceStartup >= dumpAt)
             {
@@ -161,17 +154,16 @@ namespace MWCoop
                 try
                 {
                     string targets = Config.Get("Test", "VidageCibles", "");
-                    if (targets.Length > 0 && Game.LevelName == "GAME") Log.Info("cibles : " + Recon.DumpTargets(targets) + ", pieces : " + Parts.DumpIds());
+                    if (targets.Length > 0 && Game.LevelName == "GAME") Log.Info("targets: " + Recon.DumpTargets(targets) + ", parts: " + Parts.DumpIds());
                     int vid = Config.GetInt("Test", "Vidage", 0);
                     if (vid == 1) Recon.DumpLevel("auto", Game.LevelName != "GAME");
-                    // Vidage=2 : niveau complet AVEC les parametres des actions (reference hors jeu, voir ref\LISEZMOI.md).
-                    if (vid == 2) Recon.DumpLevel("complet", true);
-                    Log.Info("globales : " + Recon.DumpGlobals());
-                    Log.Info("personnages : " + Recon.DumpCharacters());
-                    if (Game.LevelName == "GAME") Log.Info("apparences : " + Recon.DumpLooks());
-                    Log.Info("clips : " + Recon.DumpClips());
+                    if (vid == 2) Recon.DumpLevel("full", true);
+                    Log.Info("globals: " + Recon.DumpGlobals());
+                    Log.Info("characters: " + Recon.DumpCharacters());
+                    if (Game.LevelName == "GAME") Log.Info("looks: " + Recon.DumpLooks());
+                    Log.Info("clips: " + Recon.DumpClips());
                 }
-                catch (System.Exception e) { Log.Error("vidage : " + e); }
+                catch (System.Exception e) { Log.Error("dump: " + e); }
             }
             foreach (Mod m in Active) Step(m.Name, m.Run);
         }
@@ -182,47 +174,47 @@ namespace MWCoop
         {
             new Mod("session", Session.Update),
             new Mod("api", CoopApi.Update),
-            new Mod("sauvegarde en jeu", Game.Update),
-            new Mod("porte-monnaie", WalletPanel.Update),
-            new Mod("triches", Cheats.Update),
-            new Mod("coups de poing", Pvp.Update),
-            new Mod("panneau des triches", CheatPanel.Update),
-            new Mod("carte", MapRender.Update),
-            new Mod("panneau carte", MapPanel.Update),
-            new Mod("panneau vaz", VazPanel.Update),
-            new Mod("marqueurs", Markers.Update),
-            new Mod("mods (compatibilite)", ModSecondMachtwagen.Update),
+            new Mod("in-game save", Game.Update),
+            new Mod("wallet", WalletPanel.Update),
+            new Mod("cheats", Cheats.Update),
+            new Mod("punches", Pvp.Update),
+            new Mod("cheat panel", CheatPanel.Update),
+            new Mod("map", MapRender.Update),
+            new Mod("map panel", MapPanel.Update),
+            new Mod("vaz panel", VazPanel.Update),
+            new Mod("markers", Markers.Update),
+            new Mod("mods (compat)", ModSecondMachtwagen.Update),
             new Mod("mods (300D)", ModMachtwagen300D.Update),
-            new Mod("vocal", Voice.Update),
-            new Mod("visage perso", CustomFace.Update),
-            new Mod("musiques (menu)", Contenu.MenuUpdate),
+            new Mod("voice", Voice.Update),
+            new Mod("custom face", CustomFace.Update),
+            new Mod("music (menu)", Contenu.MenuUpdate),
             new Mod("menu", Menu.Update),
             new Mod("mscloader", MscMods.Update),
-            new Mod("lanceur", MWCoop.Net.Admin.Update),
-            new Mod("joueurs", PlayerSync.Update),
-            new Mod("monde", World.Update),
+            new Mod("launcher", MWCoop.Net.Admin.Update),
+            new Mod("players", PlayerSync.Update),
+            new Mod("world", World.Update),
             new Mod("radio", Radio.Update),
-            new Mod("particules", Particles.Update),
+            new Mod("particles", Particles.Update),
             new Mod("sauna", Sauna.Update),
-            new Mod("sons des copies", CopySounds.Update),
+            new Mod("copy sounds", CopySounds.Update),
             new Mod("interactions", Interactions.Update),
-            new Mod("voitures", VehicleSync.Update),
-            new Mod("pieces", Parts.Update),
-            new Mod("objets", Props.Update),
-            new Mod("sieges", Sieges.Update),
-            new Mod("argent", Wallet.Update),
-            new Mod("magasin", Shop.Update),
-            new Mod("peinture", Paint.Update),
-            new Mod("reglages", Settings.Update),
-            new Mod("liquides", Fluids.Update),
-            new Mod("sauvegarde", SaveTransfer.Update),
-            new Mod("consommables", Consume.Update),
-            new Mod("objets (etat)", ItemFsms.Update),
-            new Mod("voix", Voices.Update),
-            new Mod("portieres", CarDoors.Update),
-            new Mod("tableaux de bord", CarVisuals.Update),
-            new Mod("passagers", Seats.Update),
-            new Mod("reapparition", Respawn.Update),
+            new Mod("cars", VehicleSync.Update),
+            new Mod("parts", Parts.Update),
+            new Mod("objects", Props.Update),
+            new Mod("seats", Sieges.Update),
+            new Mod("money", Wallet.Update),
+            new Mod("shop", Shop.Update),
+            new Mod("paint", Paint.Update),
+            new Mod("settings", Settings.Update),
+            new Mod("fluids", Fluids.Update),
+            new Mod("save", SaveTransfer.Update),
+            new Mod("consumables", Consume.Update),
+            new Mod("objects (state)", ItemFsms.Update),
+            new Mod("voices", Voices.Update),
+            new Mod("doors", CarDoors.Update),
+            new Mod("dashboards", CarVisuals.Update),
+            new Mod("passengers", Seats.Update),
+            new Mod("respawn", Respawn.Update),
             new Mod("audit", Audit.Update),
             new Mod("portes automatiques", NearDoors.Update),
             new Mod("machines", Machines.Update),
@@ -389,7 +381,7 @@ namespace MWCoop
         void OnLevelWasLoaded(int level)
         {
             Game.LevelChanged();
-            Log.Info("niveau charge : " + level + " " + Game.LevelName);
+            Log.Info("level loaded: " + level + " " + Game.LevelName);
             if (Game.Msc) { MscLevelLoaded(); return; }
             Replay.OnLevelLoaded();
             PlayerSync.OnLevelLoaded();
@@ -539,60 +531,39 @@ namespace MWCoop
         }
         static readonly System.Collections.Generic.HashSet<string> MscModules = new System.Collections.Generic.HashSet<string>
         {
-            "session", "api", "sauvegarde en jeu", "coups de poing", "marqueurs", "vocal", "visage perso", "menu", "mscloader", "lanceur",
-            "joueurs", "sauvegarde", "vue (troisieme personne)", "camera drone", "sortie", "tenues", "trace", "deroule", "ecran d'attente", "export carte", "export places", "cartes",
-            // Voitures (19/10) : SATSUMA, GIFU, KEKMET, HAYOSIKO, FERNDALE, RCO_RUSCKO12, JONNEZ ES, FLATBED (CarDynamics a la racine,
-            // comme dans MWC) et BOAT (VehicleSync.IsModVehicle) ; memes automates que MWC (PlayerTrigger, Starter, Use des portieres).
-            "voitures", "portieres", "tableaux de bord", "passagers", "sommeil", "lit des parents", "difficulte",
-            "ordinateur partage",   // (12/11 : un seul utilisateur, ecran vu des autres -- PcShare.cs)
-            "suski",   // (11/11 : pantin de Suski, accident de la KYLAJANI -- Suski.cs, My Summer Car seulement)
-            "radio",   // (22/10 : canaux RadioChannels et lecteur CDPlayer de la SATSUMA, memes automates que MWC)
-            // 22/10 (JD : « fait tout ») : modules generiques (ils balaient les automates et les objets, sans chemin de MWC) --
-            // voix des PNJ (MasterAudio), particules du monde (TRAFFIC, RALLY), vapeur du sauna (Sauna.Stoves a les deux chemins),
-            // portes automatiques (GetDistance vers PLAYER), chocs entre voitures de joueurs, fuites (Systems/Leaks, voitures de MSC),
-            // commandes tenues (automates Use a valeur tenue).
-            "voix", "particules", "sauna", "portes automatiques", "chocs", "fuites et vapeur", "molettes",
-            // (meme jour, 2e lot) gestes et outils en main (PLAYER de MSC : memes automates PlayerFunctions, PickUp, Drink...), cuisine
-            // (SausageTrigger, cafetiere), maison (seau de kilju ; fusibles absents de MSC : « introuvable ici »), evenements et tout
-            // le reste du monde (WorldFsms : balayage, racines a ignorer communes), partie de l'hote rangee chez l'invite (Game.Name).
-            "gestes", "outils en main", "cuisine", "maison", "evenements", "monde (automates)", "partie chez l'invite",
-            "courses",   // (22/10 : voitures IA et resultats du rallye de MSC -- racine RALLY, Races.Rp)
-            "rallye (MSC)", "rallye avec sa voiture (MSC)", "dragsters (MSC)",
-            "kupla", "compteur d'images",   // (27/10 : optimisation, les deux jeux)
-            "monde",   // (heure et meteo : World.FindMsc / SendMsc)
-            "hud",   // (HUD MWCoop, 19/10 : GUI/HUD de MSC a les memes lignes, sans temperature ni sueur)
-            "carte", "panneau carte",   // (carte M, 19/10 : herbe et eau libre, lieux de MSC)
-            "triches", "panneau des triches",   // (19/10 : triches de MSC -- lieux, heure par pas de 2 h, pluie, argent, soin, prison)
-            "ajouts (hote)",   // (sur MSC : drone, sacs de couchage, boutique s21 et musee -- Ajouts.B_Msc)
-            // 24/10 (JD : la boutique et le musee « au meme endroit, mais dans MSC ») : boutique s21 et son coin video, musee,
-            // sacs de couchage, casques achetes (Wear : le casque seul sur MSC), terrain defriche, et la sauvegarde de leurs objets
-            // (SaveHook : Systems/Setup Game :: WaitPlayer "Save game", le meme dans les deux jeux)
-            "boutique", "sacs de couchage", "vetements", "defrichage", "sauvegarde du jeu",
-            "graphismes",   // (Systems/Options de MSC : Gfx.GameOptsMsc)
-            "couleur", "peinture",   // (19/10 : couleur et peinture perso de la SATSUMA sur une nouvelle partie ; Paint ne charge rien sur MSC)
-            "reapparition",   // (19/10 : Systems/Death et son 'Activate Dead Body' comme dans MWC ; un seul choix, la maison)
-            "musiques (menu)",   // (contenu de l'hote et import des CD : Contenu.MenuUpdate fait aussi la partie en jeu sur MSC)
-            // 19/10 : trafic (Traffic : police, pare-brise, bus ; FittanSpawns), PNJ (Teimo a velo, RALLY), boulots (cle de contact de MSC,
-            // fosses, bois), argent (pas de banque, enveloppes sans 'State 3'), magasins (caisses 'Register' : Teimo et Fleetari rejoues
-            // sans 'Purchase'), rayons (pas de 'Carried'), prix du carburant (STORE::Fuelprices).
-            "trafic", "PNJ", "sons des copies", "quetes", "tas de bois des remorques",
-            "porte-monnaie", "argent", "magasin", "rayons", "boissons", "carburant",
-            // 19/10 : mecanique (pieces : 'Assembly' / 'Removal' / 'Screw' de MSC, cle = entree Database ; reglages et liquides de Database/*)
-            "pieces", "objets", "objets (etat)", "reglages", "liquides", "consommables", "remorquage", "atelier",
-            // 19/10 soir (retour de Vaydon, 1.1.2 : portes de la maison, du garage et exterieures pas synchronisees)
-            "interactions", "portes poussees",
-            "fils",   // (20/10, Reinmansed : fils de la SATSUMA branches par l'invite, invisibles chez l'hote -- WiringMsc)
-            "mecanique (MSC)",   // (27/10, passe Satsuma : automates de casse chez celui qui mene seulement, Damaged et usure centrale partages -- MecaMsc)
-            "vitres",   // (27/10 : manivelles des portieres de la SATSUMA -- 'Knob' a Windows=.../Glass, generique ; la copie passager est sur les noms de MWC et ne fait rien ici)
-            "feux",   // (20/10, joueurs : « le bois ne prend pas » -- cheminees, poeles et grill de MSC : memes automates WoodTrigger / SetFire que MWC)
-            "phares", "capots du pack", "cablage", "porte-buches",   // (24/10 : faisceau tenu par un autre, Markos -- WiringGuard)
-              // (19/10 soir, JD : un appui sur les phares dans une voiture du pack rallye allumait toutes les autres -- LightsGuard)
-            "vaz-2108", "panneau vaz",   // (24/10, JD : les voitures addons sur MSC -- VazCar copie la RUSCKO, onglet Voitures du F10)
-            // (audit MSC 02/11) ventti du chalet (CABIN/Cabin/Ventti/Table : verrou, cartes, enjeux voiture / maison / chalet
-            // rejoues chez tous) et poissons de la nasse (l'hote fait foi) -- Machines, seulement ca sur MSC ; vitrines du magasin
-            // et du pub (seul celui qui casse paie les 2760 mk) -- Vitrines.
-            "machines", "vitrines",
-            "autotest",   // (essais seulement : Autotest.MscTest)
+            "session", "api", "in-game save", "punches", "markers", "voice", "custom face", "menu", "mscloader", "launcher",
+            "players", "save", "view (third person)", "drone camera", "exit", "outfits", "trace", "replay", "wait screen", "map export", "seat export", "maps",
+            "cars", "doors", "dashboards", "passengers", "sleep", "parents bed", "difficulty",
+            "shared computer",
+            "suski",
+            "radio",
+            "voices", "particles", "sauna", "auto doors", "collisions", "leaks and steam", "knobs",
+            "gestures", "tools in hand", "cooking", "home", "events", "world (automata)", "game at guest",
+            "races",
+            "rally (MSC)", "rally with own car (MSC)", "dragsters (MSC)",
+            "kupla", "frame counter",
+            "world",
+            "hud",
+            "map", "map panel",
+            "cheats", "cheat panel",
+            "addons (host)",
+            "shop", "sleeping bags", "clothes", "clearing", "game save",
+            "graphics",
+            "color", "paint",
+            "respawn",
+            "music (menu)",
+            "traffic", "NPCs", "copy sounds", "quests", "trailer wood piles",
+            "wallet", "money", "shop", "shelves", "drinks", "fuel",
+            "parts", "objects", "objects (state)", "settings", "fluids", "consumables", "towing", "workshop",
+            "interactions", "pushed doors",
+            "wires",
+            "mechanics (MSC)",
+            "windows",
+            "fires",
+            "lights", "rally caps", "wiring", "log holders",
+            "vaz-2108", "vaz panel",
+            "machines", "display cases",
+            "autotest",
         };
         static Mod[] active;
         static Mod[] Active
@@ -639,7 +610,7 @@ namespace MWCoop
         static bool closed;
         void OnDestroy()
         {
-            if (!closed) { closed = true; Log.Info("jeu ferme normalement"); }
+            if (!closed) { closed = true; Log.Info("game closed normally"); }
             ExitGuard.Arm();
         }
     }

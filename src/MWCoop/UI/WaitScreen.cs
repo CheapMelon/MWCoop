@@ -45,8 +45,8 @@ namespace MWCoop
             if (want != Shown)
             {
                 Shown = want;
-                if (want) Log.Info("ecran d'attente : affiche (" + (Host ? "hote, " + Flow.HostChoice : "invite") + ")");
-                else Log.Info("ecran d'attente : retire (" + (level == "GAME" ? "en jeu" : !Session.Active ? "session terminee" : !Enabled ? "desactive" : level) + ")");
+                if (want) Log.Info("wait screen: shown (" + (Host ? "host, " + Flow.HostChoice : "guest") + ")");
+                else Log.Info("wait screen: hidden (" + (level == "GAME" ? "in game" : !Session.Active ? "session ended" : !Enabled ? "disabled" : level) + ")");
             }
             if (want && level == "MainMenu") { if (!blocking && now >= nextScan) Block(now); }
             else if (blocking) Unblock();
@@ -118,16 +118,16 @@ namespace MWCoop
                 foreach (Collider c in go.GetComponentsInChildren<Collider>(true))
                     if (c.enabled) { c.enabled = false; blocked.Add(c); }
             }
-            if (found == 0) return;   // menu pas encore la : nouvel essai dans 1 s
+            if (found == 0) return;
             blocking = true;
-            Log.Info("ecran d'attente : " + blocked.Count + " colliders du menu coupes");
+            Log.Info("wait screen: " + blocked.Count + " menu colliders disabled");
         }
 
         static void Unblock()
         {
             int n = 0;
             foreach (Collider c in blocked) if (c != null) { c.enabled = true; n++; }
-            if (n > 0) Log.Info("ecran d'attente : " + n + " colliders du menu rendus");
+            if (n > 0) Log.Info("wait screen: " + n + " menu colliders re-enabled");
             blocked.Clear();
             blocking = false;
         }
@@ -301,38 +301,38 @@ namespace MWCoop
             y += Style.Px(18);
             float bh2 = Style.Px(42), bw2 = Style.Px(190);
             // Echap quitte le jeu au menu (automate Quit du jeu) ; a l'introduction, il la passe.
-            if (Game.LevelName == "MainMenu")
-                Style.Text(new Rect(x + pad, y, iw - bw2 - Style.Px(12), bh2), L("Échap : quitter le jeu", "Esc: quit the game"), 15, TextAnchor.MiddleLeft, Style.Dim, false);
-            if (Style.Button(new Rect(x + w - pad - bw2, y, bw2, bh2), L("Quitter le jeu", "Quit the game"), false, 17))
-            {
-                Log.Info("ecran d'attente : quitter");
-                Application.Quit();
+                if (Game.LevelName == "MainMenu")
+                    Style.Text(new Rect(x + pad, y, iw - bw2 - Style.Px(12), bh2), L("Échap : quitter le jeu", "Esc: quit the game"), 15, TextAnchor.MiddleLeft, Style.Dim, false);
+                if (Style.Button(new Rect(x + w - pad - bw2, y, bw2, bh2), L("Quitter le jeu", "Quit the game"), false, 17))
+                {
+                    Log.Info("wait screen: quit");
+                    Application.Quit();
+                }
+                y += bh2 + Style.Px(26);
+                if (Event.current.type == EventType.Repaint) cardH = y - y0;
             }
-            y += bh2 + Style.Px(26);
-            if (Event.current.type == EventType.Repaint) cardH = y - y0;
-        }
-
-        // Autotest "attente" : etat de l'ecran toutes les 2 s (menu compris : appele avant le filtre GAME).
-        public static void Test(string mode, float t)
-        {
-            if (mode != "attente" || t < nextTestLog) return;
-            nextTestLog = t + 2f;
-            string s = Shown ? "etape " + (Current + 1) + " " + StepLog(Current) : "ecran cache (" + Game.LevelName + ")";
-            Log.Info("autotest : attente : " + s + ", sauvegarde " + Mathf.FloorToInt(SaveTransfer.Progress * 100) + " % ("
-                     + SaveTransfer.BytesGot / 1024 + "/" + SaveTransfer.BytesExpected / 1024 + " Ko"
-                     + (SaveTransfer.Done ? ", finie" + (SaveTransfer.Received ? ", ecrite" : SaveTransfer.HostHasSave ? ", NON ecrite" : ", vide") : "")
-                     + "), clics bloques " + blocked.Count + " colliders" + (Error.Length > 0 ? ", erreur : " + Error : ""));
-        }
-
-        static string StepLog(int i)
-        {
-            switch (i)
+        
+            // Autotest "wait": screen state every 2s (menu included: called before GAME filter).
+            public static void Test(string mode, float t)
             {
-                case 0: return "connexion a l'hote";
-                case 1: return "attente de l'hote";
-                case 2: return "reception de la sauvegarde";
-                default: return "chargement de la partie";
+                if (mode != "attente" || t < nextTestLog) return;
+                nextTestLog = t + 2f;
+                string s = Shown ? "step " + (Current + 1) + " " + StepLog(Current) : "screen hidden (" + Game.LevelName + ")";
+                Log.Info("autotest: wait: " + s + ", save " + Mathf.FloorToInt(SaveTransfer.Progress * 100) + " % ("
+                         + SaveTransfer.BytesGot / 1024 + "/" + SaveTransfer.BytesExpected / 1024 + " Ko"
+                         + (SaveTransfer.Done ? ", done" + (SaveTransfer.Received ? ", written" : SaveTransfer.HostHasSave ? ", NOT written" : ", empty") : "")
+                         + "), clicks blocked " + blocked.Count + " colliders" + (Error.Length > 0 ? ", error: " + Error : ""));
+            }
+        
+            static string StepLog(int i)
+            {
+                switch (i)
+                {
+                    case 0: return "connecting to host";
+                    case 1: return "waiting for host";
+                    case 2: return "receiving save";
+                    default: return "loading game";
+                }
             }
         }
     }
-}
