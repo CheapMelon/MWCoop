@@ -238,7 +238,7 @@ namespace MWCoop.Net
             catch (System.Exception e) { Log.Warn("steam: friend search: " + e.Message); nextSearch = Time.realtimeSinceStartup + 15f; }
         }
 
-        static void Leave()
+        public static void Leave()
         {
             try { if (Ready && Lobby != 0) SteamMatchmaking.LeaveLobby(new CSteamID(Lobby)); } catch { }
             Lobby = LobbyOwner = 0;

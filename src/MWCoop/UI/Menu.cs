@@ -338,9 +338,6 @@ namespace MWCoop
                 case TabChat: return Lang.T("En jeu, ", "In game, ") + Keys.Label(Keys.Chat) + Lang.T(" \u00E9crit sans ouvrir ce menu", " opens the chat without this menu");
                 case TabRace: return Game.Msc ? MscEvents.Sub(MscEvents.Kind.Drag) : RacePanel.Sub;
                 case TabRally: return Game.Msc ? MscEvents.Sub(MscEvents.Kind.Rally) : RacePanel.RallySub;
-                case TabVaz:
-                    if (Kauppa.VuokraOn) return Lang.T("Fiad gratuite \u00B7 voitures de rallye au garage \u00B7 une couleur et un num\u00E9ro chacun", "Fiad is free \u00B7 rally cars at the garage \u00B7 a colour and a number each");
-                    return Lang.T("Une par joueur, gratuite \u00B7 une couleur et un num\u00E9ro chacun \u00B7 rendue en quittant", "One per player, free \u00B7 a colour and a number each \u00B7 given back when you leave");
                 case TabLook: return Lang.T("Ce que les autres voient \u00B7 chang\u00E9 tout de suite chez eux", "What the others see \u00B7 changed right away for them");
                 case TabHud: return Lang.T("Pour vous seul \u00B7 aussi dans le lanceur (R\u00E9glages \u203A HUD) \u00B7 le HUD change autour du menu", "Just for you \u00B7 also in the launcher (Settings \u203A HUD) \u00B7 the HUD changes around this menu");
                 case TabGfx: return Lang.T("Pour vous seul \u00B7 gard\u00E9 pour les prochaines parties \u00B7 aussi dans le lanceur", "Just for you \u00B7 kept for your next games \u00B7 also in the launcher");
@@ -382,7 +379,7 @@ namespace MWCoop
                 Color c = on ? Kit.Ice : Kit.Soft;
                 Kit.Icon(new Rect(tr.x + Style.Px(12), tr.center.y - Style.Px(9), Style.Px(18), Style.Px(18)), tabIcons[i], c);
                 Style.Text(new Rect(tr.x + Style.Px(40), tr.y, tr.width - Style.Px(48), tr.height), names[i], 14, TextAnchor.MiddleLeft, c);
-                string tag = i == TabPlayers && Session.Active ? Session.Players.Count.ToString() : i == TabRace && mine != 0 ? "#" + mine : i == TabVaz && PlayerSync.InGame && Vaz.Mine != 0 ? "n\u00B0 " + Vaz.Mine : null;
+                string tag = i == TabPlayers && Session.Active ? Session.Players.Count.ToString() : i == TabRace && mine != 0 ? "#" + mine : null;
                 if (tag != null) Style.Text(new Rect(tr.x, tr.y, tr.width - Style.Px(12), tr.height), tag, 11, TextAnchor.MiddleRight, on ? Kit.Ice : Kit.Faint);
             }
             Style.Text(new Rect(px + Style.Px(10), r.yMax - Style.Px(34), pw, Style.Px(20)), "version " + Version.Text, 11, TextAnchor.MiddleLeft, Kit.Faint, false);
