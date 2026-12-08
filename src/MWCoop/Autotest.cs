@@ -2037,7 +2037,6 @@ namespace MWCoop
             if (mode == "quetevitres") { StandaloneCar.QuestWindowTest(t); return; }   // (vitres de la voiture de la quete, fichier de l'outil des places)
             if (mode == "standalonecoop") { StandaloneCar.CoopTest(t); return; }   // (28/10 : tenue de route des voitures du F10, JD)
             if (mode == "vazrallye") { RallyMscVaz.Test(mode, t); return; }   // (24/10 : rallye de MSC avec sa voiture du F10)
-            if (mode == "vazpanel") { VazPanel.Test(mode, t); return; }
             if (mode == "tas") { LogPiles.Test(mode, t); return; }
             if (mode == "outils") { HandTools.Test(mode, t); return; }
             if (mode == "gifumain") { Knobs.Test(mode, t); return; }   // (accelerateur a main de la GIFU tire par l'invite, Markos 24/10)

@@ -245,7 +245,7 @@ namespace MWCoop.Net
             hosting = creating = joining = false;
         }
     
-        static string Name(ulong id)
+        public static string Name(ulong id)
         {
             try { string n = Ready ? SteamFriends.GetFriendPersonaName(new CSteamID(id)) : null; return string.IsNullOrEmpty(n) ? id.ToString() : n; }
             catch { return id.ToString(); }
@@ -256,7 +256,7 @@ namespace MWCoop.Net
         static readonly Dictionary<ulong, Pic> pics = new Dictionary<ulong, Pic>();
     
         // Avatar moyen (64x64) ; null tant que Steam ne l'a pas (redemande toutes les 2 s, 20 fois).
-        static Texture2D Avatar(ulong id)
+        public static Texture2D Avatar(ulong id)
         {
             if (id == 0 || !Ready) return null;
             Pic p;

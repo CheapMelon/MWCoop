@@ -234,7 +234,6 @@ namespace MWCoop
             new Mod("lit des parents", ParentsBed.Update),
             new Mod("difficulte", Difficulty.Update),
             new Mod("armoire", Wardrobe.Update),
-            new Mod("ajouts (hote)", Ajouts.Update),
             new Mod("boutique", Kauppa.Update),
             new Mod("mods (Cheatbox++)", ModCheatbox.Update),
             new Mod("fendeuse (attelage)", CutterHitch.Update),
@@ -243,8 +242,6 @@ namespace MWCoop
             new Mod("vue (troisieme personne)", ThirdPerson.Update),
             new Mod("camera drone", DroneCam.Update),
             new Mod("ray tracing", RayTracing.Update),
-            new Mod("kupla", Kupla.Update),   // (27/10 : optimisation, seulement si [Coop] KuplaRendu=1 -- Active)
-            new Mod("compteur d'images", Kupla.CounterUpdate),   // (27/10 : seulement si [Coop] KuplaCompteur=1 -- Active)
             new Mod("boissons", Drinks.Update),
             new Mod("rayons", Stock.Update),
             new Mod("PNJ", Npcs.Update),
@@ -254,7 +251,6 @@ namespace MWCoop
             new Mod("monde (automates)", WorldFsms.Update),
             new Mod("trafic", Traffic.Update),
             new Mod("courses", Races.Update),
-            new Mod("vaz-2108", Vaz.Update),
             new Mod("portes poussees", PushDoors.Update),
             new Mod("molettes", Knobs.Update),
             new Mod("evenements", Events.Update),
@@ -297,8 +293,6 @@ namespace MWCoop
             new Mod("export places", SeatExport.Update),   // (outil des places de JD : [Test] ExportPlaces)
             new Mod("cartes", MapPacks.Update),          // (cartes de l'editeur : <MWCoop>\cartes\*.mwcmap)
         };
-
-        // Chaque module, chronometre : un passage de plus de 30 ms (a-coup visible) est note, 1 fois / 10 s par module.
         static readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
         static readonly System.Collections.Generic.Dictionary<string, float> slowLogged = new System.Collections.Generic.Dictionary<string, float>();
 
@@ -440,7 +434,6 @@ namespace MWCoop
             ModJackStands.OnLevelLoaded();
             CutterHitch.OnLevelLoaded();
             AssembleIcon.OnLevelLoaded();
-            if (Kupla.On) Kupla.OnLevelLoaded();   // (27/10 : eteint = jamais appele)
             CarLeaks.OnLevelLoaded();
             GarageDoor.OnLevelLoaded();
             ThirdPerson.OnLevelLoaded();
@@ -454,7 +447,6 @@ namespace MWCoop
             WorldFsms.OnLevelLoaded();
             Traffic.OnLevelLoaded();
             Races.OnLevelLoaded();
-            Vaz.OnLevelLoaded();
             PushDoors.OnLevelLoaded();
             Knobs.OnLevelLoaded();
             Events.OnLevelLoaded();
@@ -495,7 +487,7 @@ namespace MWCoop
                                     Voice.OnLevelLoaded, CustomFace.OnLevelLoaded, WorldFiles.OnLevelLoaded,
                                     ThirdPerson.OnLevelLoaded, DroneCam.OnLevelLoaded, SaveStats.OnLevelLoaded, Studio.OnLevelLoaded, WaitScreen.OnLevelLoaded,
                                     NewHud.OnLevelLoaded, MapRender.OnLevelLoaded, Respawn.OnLevelLoaded,
-                                    CarColor.OnLevelLoaded, CustomPaint.OnLevelLoaded, Ajouts.OnLevelLoaded, Gfx.OnLevelLoaded,
+                                    CarColor.OnLevelLoaded, CustomPaint.OnLevelLoaded, Gfx.OnLevelLoaded,
                                     // (19/10 : trafic et PNJ, boulots, argent et magasins)
                                     CopySounds.OnLevelLoaded, Wallet.OnLevelLoaded, Shop.OnLevelLoaded, Stock.OnLevelLoaded, Drinks.OnLevelLoaded,
                                     FuelPrices.OnLevelLoaded, Npcs.OnLevelLoaded, Suski.OnLevelLoaded, PcShare.OnLevelLoaded, Traffic.OnLevelLoaded, LogPiles.OnLevelLoaded, Jobs.OnLevelLoaded,
@@ -516,7 +508,7 @@ namespace MWCoop
                                     WorldFsms.OnLevelLoaded, GuestSlot.OnLevelLoaded, Races.OnLevelLoaded, RallyMsc.OnLevelLoaded, WiringGuard.OnLevelLoaded, WoodCarriers.OnLevelLoaded,   // (22/10 : difficulte de depart -- manquait ici, jamais appliquee sur MSC en 1.8.8 ; ronflements)
                                     // (24/10 : boutique s21, coin video, musee, sacs de couchage, casques achetes ; terrain defriche ; sauvegarde de leurs objets)
                                     Wear.OnLevelLoaded, SleepingBags.OnLevelLoaded, Kauppa.OnLevelLoaded, Clearing.OnLevelLoaded, SaveHook.OnLevelLoaded,
-                                    Vaz.OnLevelLoaded, RallyMscVaz.OnLevelLoaded, DragMsc.OnLevelLoaded, Lights.OnLevelLoaded,   // (24/10 : voitures VAZ et addons sur la Ruscko)
+                                    RallyMscVaz.OnLevelLoaded, DragMsc.OnLevelLoaded, Lights.OnLevelLoaded,   // (24/10 : voitures VAZ et addons sur la Ruscko)
                                     // (audit MSC 02/11 : ventti du chalet et nasse -- Machines, rien d'autre de ses machines sur MSC ;
                                     // vitrines du magasin et du pub -- Vitrines, generique)
                                     Machines.OnLevelLoaded, Vitrines.OnLevelLoaded };
@@ -524,27 +516,22 @@ namespace MWCoop
             {
                 try { a(); } catch (System.Exception e) { Log.Error("MSC, chargement de " + a.Method.DeclaringType.Name + " : " + e); }
             }
-            if (Kupla.On) { try { Kupla.OnLevelLoaded(); } catch (System.Exception e) { Log.Error("MSC, chargement de Kupla : " + e); } }   // (27/10 : eteint = jamais appele)
             if (dumpEnabled) dumpAt = Time.realtimeSinceStartup + (Game.LevelName == "GAME" ? Config.GetInt("Test", "VidageDelai", 25) : 5f);
         }
         static readonly System.Collections.Generic.HashSet<string> MscModules = new System.Collections.Generic.HashSet<string>
         {
             "session", "api", "in-game save", "punches", "markers", "voice", "custom face", "menu", "mscloader", "launcher",
             "players", "save", "view (third person)", "drone camera", "exit", "outfits", "trace", "replay", "wait screen", "map export", "seat export", "maps",
-            "cars", "doors", "dashboards", "passengers", "sleep", "parents bed", "difficulty",
-            "shared computer",
             "suski",
             "radio",
             "voices", "particles", "sauna", "auto doors", "collisions", "leaks and steam", "knobs",
             "gestures", "tools in hand", "cooking", "home", "events", "world (automata)", "game at guest",
             "races",
             "rally (MSC)", "rally with own car (MSC)", "dragsters (MSC)",
-            "kupla", "frame counter",
             "world",
             "hud",
             "map", "map panel",
             "cheats", "cheat panel",
-            "addons (host)",
             "shop", "sleeping bags", "clothes", "clearing", "game save",
             "graphics",
             "color", "paint",
@@ -559,7 +546,6 @@ namespace MWCoop
             "windows",
             "fires",
             "lights", "rally caps", "wiring", "log holders",
-            "vaz-2108", "vaz panel",
             "machines", "display cases",
             "autotest",
         };
@@ -571,7 +557,7 @@ namespace MWCoop
                 if (active == null)
                 {
                     var l = new System.Collections.Generic.List<Mod>();
-                    foreach (Mod m in mods) if ((!Game.Msc || MscModules.Contains(m.Name)) && (m.Name != "kupla" || Kupla.On) && (m.Name != "compteur d'images" || Kupla.Counter)) l.Add(m);
+                    foreach (Mod m in mods) if (!Game.Msc || MscModules.Contains(m.Name)) l.Add(m);
                     active = l.ToArray();
                 }
                 return active;
@@ -585,7 +571,7 @@ namespace MWCoop
             {
                 if (DroneCam.Active) DroneCam.Draw();   // (drone : viseur seul, rien d'autre du mod sur la photo)
                 else if (Kauppa.Viewfinder) Kauppa.DrawViewfinder();   // (camescope : son viseur seul)
-                else { NewHud.Draw(); Hud.Draw(); Kauppa.DrawKameraHint(); if (Kupla.Counter) Kupla.DrawCounter(); }
+                else { NewHud.Draw(); Hud.Draw(); Kauppa.DrawKameraHint(); }
                 WaitScreen.Draw(); Menu.Draw(); WalletPanel.Draw(); CheatPanel.Draw(); RacePanel.Draw(); MapPanel.Draw(); Respawn.Draw(); Kauppa.DrawMontage(); Kauppa.DrawVuokra(); Kauppa.DrawKinoJako();
                 if (Menu.CursorWanted) Style.DrawCursor(Menu.CursorPos());
             }

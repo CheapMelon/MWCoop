@@ -18,26 +18,24 @@ namespace MWCoop
         static readonly List<Behaviour> blocked = new List<Behaviour>();
         static bool focusChat, testDone;
         // Onglets (refonte du 18/10) : barre a gauche en trois groupes (PARTIE, MOI, AVANCE), icones assets/menu.
-        static readonly string[] tabsFr = { "Joueurs", "Tchat", "Course sur glace", "Rallye", "Fiad 131", "Apparence", "HUD", "Graphismes", "Synchro" },
-                                 tabsEn = { "Players", "Chat", "Ice race", "Rally", "Fiad 131", "Appearance", "HUD", "Graphics", "Sync" };
-        static readonly string[] tabIcons = { "joueurs", "tchat", "course", "course", "voiture", "apparence", "hud", "graphismes", "synchro" };
-        static readonly int[] tabGroup = { 0, 0, 0, 0, 0, 1, 1, 1, 2 };
+        static readonly string[] tabsFr = { "Joueurs", "Tchat", "Course sur glace", "Rallye", "Apparence", "HUD", "Graphismes", "Synchro" },
+                                 tabsEn = { "Players", "Chat", "Ice race", "Rally", "Appearance", "HUD", "Graphics", "Sync" };
+        static readonly string[] tabIcons = { "joueurs", "tchat", "course", "course", "apparence", "hud", "graphismes", "synchro" };
+        static readonly int[] tabGroup = { 0, 0, 0, 0, 1, 1, 1, 2 };
         static readonly string[] groupsFr = { "PARTIE", "MOI", "AVANC\u00C9" }, groupsEn = { "GAME", "ME", "ADVANCED" };
-        // My Summer Car (19/10) : Dragsters a la place de la course sur glace, le rallye du jeu, pas d'onglet VAZ (MscEvents).
-        static readonly string[] tabsMscFr = { "Joueurs", "Tchat", "Dragsters", "Rallye", "Fiad 131", "Apparence", "HUD", "Graphismes", "Synchro" },
-                                 tabsMscEn = { "Players", "Chat", "Drag race", "Rally", "Fiad 131", "Appearance", "HUD", "Graphics", "Sync" };
+        // My Summer Car (19/10) : Dragsters a la place de la course sur glace, le rallye du jeu.
+        static readonly string[] tabsMscFr = { "Joueurs", "Tchat", "Dragsters", "Rallye", "Apparence", "HUD", "Graphismes", "Synchro" },
+                                 tabsMscEn = { "Players", "Chat", "Drag race", "Rally", "Appearance", "HUD", "Graphics", "Sync" };
         static string[] tabs
         {
             get
             {
-                string[] a = Game.Msc ? Lang.A(tabsMscEn, tabsMscFr) : Lang.A(tabsEn, tabsFr);
-                if (Vaz.EvoAvailable) { a = (string[])a.Clone(); a[TabVaz] = Lang.T("Voitures", "Cars"); }   // (addons ; My Summer Car aussi depuis le 24/10)
-                return a;
+                return Game.Msc ? Lang.A(tabsMscEn, tabsMscFr) : Lang.A(tabsEn, tabsFr);
             }
         }
-        static bool TabHidden(int i) { return i == TabSync && Session.SoloCoop; }   // (My Summer Car : onglet des voitures ouvert le 24/10, JD ; Solo Coop : personne avec qui se comparer)
+        static bool TabHidden(int i) { return i == TabSync && Session.SoloCoop; }   // (Solo Coop : personne avec qui se comparer)
         static int StepTab(int from, int d) { int n = tabsFr.Length, i = from; do i = (i + d + n) % n; while (TabHidden(i) && i != from); return i; }
-        public const int TabPlayers = 0, TabChat = 1, TabRace = 2, TabRally = 3, TabVaz = 4, TabLook = 5, TabHud = 6, TabGfx = 7, TabSync = 8;   // (Rallye : 18/10)
+        public const int TabPlayers = 0, TabChat = 1, TabRace = 2, TabRally = 3, TabLook = 4, TabHud = 5, TabGfx = 6, TabSync = 7;   // (Rallye : 18/10)
         public static int Tab { get { return tab; } }
         const string ChatField = "mwcoop-chat2";
         const string Sep = "  \u00B7  ";
@@ -261,15 +259,6 @@ namespace MWCoop
                 contentH = viewH = view.height;
                 items = 0;
             }
-            else if (tab == TabVaz)
-            {
-                // VAZ-2108 : VazPanel dessine la grille des couleurs, l'apercu 3D et la fiche (meme navigation que la course)
-                idx = 1; lines = 1; dragging = false;
-                if (VazPanel.DrawTab(view, e, sel >= 0, mouseMoved) && sel < 0) sel = 0;
-                if (sel >= 0) hint = VazPanel.Hint;
-                contentH = viewH = view.height;
-                items = 1;
-            }
             else
             {
                 // APPARENCE : apercu 3D de la tenue en surbrillance, a droite de la liste (qui se retrecit d'autant).
@@ -403,7 +392,6 @@ namespace MWCoop
         // changent d'onglet, Droite ou Entree entrent dans la liste. Liste : Gauche non prise par la ligne revient a la barre.
         static bool Key(KeyCode k, bool shift)
         {
-            if (tab == TabVaz && sel >= 0 && VazPanel.Key(k)) return true;
             switch (k)
             {
                 case KeyCode.UpArrow: if (sel < 0) SetTab(StepTab(tab, -1)); else Move(-1); return true;
@@ -1269,7 +1257,6 @@ namespace MWCoop
 
         public static void Test(string mode, float t)
         {
-            VazPanel.Test(mode, t);      // (Autotest=vazpanel : onglet VAZ-2108 ouvert chez l'hote a 25 s, bilan a 32 s, ferme a 35 s)
             if (mode == "tchat") { TestChat(t); return; }
             if (mode == "resync") { PlayerSync.TestResync(t); return; }   // (demande de l'invite a 30 s, bilan a 45 s)
             if (mode == "langue") TestLang(t);
