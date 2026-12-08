@@ -181,7 +181,6 @@ namespace MWCoop
             new Mod("cheat panel", CheatPanel.Update),
             new Mod("map", MapRender.Update),
             new Mod("map panel", MapPanel.Update),
-            new Mod("vaz panel", VazPanel.Update),
             new Mod("markers", Markers.Update),
             new Mod("mods (compat)", ModSecondMachtwagen.Update),
             new Mod("mods (300D)", ModMachtwagen300D.Update),
