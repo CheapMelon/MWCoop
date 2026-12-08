@@ -64,8 +64,8 @@ namespace MWCoop.Net
             else if (mode == "solocoop") StartSoloCoop();
             else if (mode == "invite" || mode == "client")
             {
-                if (Steam && hostSteam != 0) { Active = true; IsHost = false; Status = "connexion a l'hote Steam"; Log.Info("invite par Steam : hote " + hostSteam + " (salon du lanceur)"); }
-                else if (Steam) { Active = true; IsHost = false; Status = "attente d'une invitation Steam"; Log.Info("invite par Steam : attente d'une invitation ou du salon d'un ami"); }
+            if (Steam && hostSteam != 0) { Active = true; IsHost = false; Status = "connecting to Steam host"; Log.Info("invite par Steam : hote " + hostSteam + " (salon du lanceur)"); }
+            else if (Steam) { Active = true; IsHost = false; Status = "waiting for a Steam invite"; Log.Info("invite par Steam : attente d'une invitation ou du salon d'un ami"); }
                 else { address = Config.Get("Coop", "Adresse", "127.0.0.1"); StartClient(); }
             }
         }
@@ -85,10 +85,10 @@ namespace MWCoop.Net
             {
                 // "delai depasse" avant toute reponse : l'hote n'a rien recu (adresse, pare-feu de son jeu, box), ce
                 // n'est pas un refus. On reessaie tout de suite.
-                bool silent = r == "delai depasse";
+                bool silent = r == "timeout";
                 string where = Steam ? address : address + ":" + port;
-                Status = silent ? "sans reponse de " + where : "refuse : " + r;
-                Log.Warn(silent ? "aucune reponse de l'hote " + where + (Steam ? " (Steam)" : " (pare-feu du jeu de l'hote ? adresse ?)") : "connexion refusee : " + r);
+                Status = silent ? "no answer from " + where : "refused: " + r;
+                Log.Warn(silent ? "no answer from host " + where + (Steam ? " (Steam)" : " (host game firewall? address?)") : "connection refused: " + r);
                 hostPeer = null;
                 retryAt = Time.realtimeSinceStartup + (silent ? 0.5f : 5f);
             };
@@ -109,10 +109,10 @@ namespace MWCoop.Net
                 Active = IsHost = true;
                 LocalId = Me.Id = 0;
                 Players[0] = Me;
-                Status = Steam ? "hote Steam" : "hote, port " + port;
-                Log.Info(Steam ? "hote par Steam (salon et pair-a-pair)" : "hote sur le port UDP " + port + " (tampon de reception " + (T.Link is UdpLink ? ((UdpLink)T.Link).RecvBuffer / 1024 : -1) + " Ko)");
+                Status = Steam ? "Steam host" : "host, port " + port;
+                Log.Info(Steam ? "Steam host (lobby and peer-to-peer)" : "host on UDP port " + port + " (recv buffer " + (T.Link is UdpLink ? ((UdpLink)T.Link).RecvBuffer / 1024 : -1) + " Ko)");
             }
-            catch (Exception e) { Status = "erreur : " + e.Message; Log.Error("hote : " + e); }
+            catch (Exception e) { Status = "error: " + e.Message; Log.Error("host: " + e); }
         }
 
         // Solo Coop (JD 06/11, bouton du lanceur, lancement.ini Mode=solocoop) : seul, avec le mod et tous ses ajouts. Un hote sans lien : tout suit le chemin de
@@ -151,11 +151,11 @@ namespace MWCoop.Net
                 hostPeer = T.Connect(address, port);
                 Active = true;
                 IsHost = false;
-                Status = "connexion a " + address + ":" + port + "...";
+                Status = "connecting to " + address + ":" + port + "...";
                 if (Config.GetInt("Test", "AccepteFantome", 0) > 0) { Log.Info("essai : acceptation perimee simulee (numero " + Config.GetInt("Test", "AccepteFantome", 0) + ")"); T.TestStaleAccept(Config.GetInt("Test", "AccepteFantome", 0)); }
-                Log.Info("connexion a " + address + ":" + port + " (tampon de reception " + (T.Link is UdpLink ? ((UdpLink)T.Link).RecvBuffer / 1024 : -1) + " Ko)");
+                Log.Info("connecting to " + address + ":" + port + " (recv buffer " + (T.Link is UdpLink ? ((UdpLink)T.Link).RecvBuffer / 1024 : -1) + " Ko)");
             }
-            catch (Exception e) { Status = "erreur : " + e.Message; Log.Error("invite : " + e); retryAt = Time.realtimeSinceStartup + 5f; }
+            catch (Exception e) { Status = "error: " + e.Message; Log.Error("guest: " + e); retryAt = Time.realtimeSinceStartup + 5f; }
         }
 
         static float hostLateAt = -1;
@@ -174,7 +174,7 @@ namespace MWCoop.Net
                 {
                     ulong owner = SteamNet.LobbyOwner != 0 ? SteamNet.LobbyOwner : hostSteam;
                     if (owner != 0 && SteamNet.Ready) StartClientSteam(owner);
-                    else if (!Status.StartsWith("deconnecte") && !Status.StartsWith("refuse")) Status = "attente d'une invitation Steam";
+                    else if (!Status.StartsWith("disconnected") && !Status.StartsWith("refused")) Status = "waiting for a Steam invite";
                 }
             }
             else if (!IsHost && hostPeer == null && now >= retryAt) StartClient();
@@ -189,10 +189,10 @@ namespace MWCoop.Net
                 T = NewTransport();
                 address = SteamNet.Name(owner);
                 hostPeer = T.Connect(new SteamLink(false), (object)owner);
-                Status = "connexion a " + address + " (Steam)...";
-                Log.Info("connexion par Steam a " + address + " (" + owner + ")");
+                Status = "connecting to " + address + " (Steam)...";
+                Log.Info("connecting via Steam to " + address + " (" + owner + ")");
             }
-            catch (Exception e) { Status = "erreur : " + e.Message; Log.Error("invite Steam : " + e); retryAt = Time.realtimeSinceStartup + 5f; }
+            catch (Exception e) { Status = "error: " + e.Message; Log.Error("guest Steam: " + e); retryAt = Time.realtimeSinceStartup + 5f; }
         }
 
         public static void Stop()
@@ -280,8 +280,8 @@ namespace MWCoop.Net
             LocalId = Me.Id = T.LocalId;
             Players.Clear();
             Players[LocalId] = Me;
-            Status = "connecte a " + address;
-            Log.Info("accepte par l'hote, numero " + LocalId);
+            Status = "connected to " + address;
+            Log.Info("accepted by host, id " + LocalId);
             // (U8 a la fin : deja en jeu -- reconnexion sans quitter la partie --, lu par OnHello si present)
             SendToHost(new NetWriter(Msg.Hello).Str(Me.Name).Str(Me.Skin).Str(Game.ModVersion).Str(SteamNet.MyId.ToString()).U8(PlayerSync.InGame ? 1 : 0), true);
         }
@@ -304,24 +304,24 @@ namespace MWCoop.Net
             // Tables numero -> cle recues (Particles, CopySounds) oubliees : le prochain hote (ou le meme, revenu) renvoie
             // les siennes ; gardees, un numero pouvait designer un autre son ou emetteur (relecture du 15/10, 3.1).
             KeyTable.ClearReceived();
-            if (reason.StartsWith("exclu"))   // exclu par l'hote (Admin.Kick) : pas de nouvel essai tout seul
+            if (reason.StartsWith("kicked"))   // kicked by host (Admin.Kick) : no auto retry
             {
-                Log.Warn("exclu par l'hote");
+                Log.Warn("kicked by host");
                 Hud.Toast(Lang.T("Vous avez \u00E9t\u00E9 exclu de la partie par l'h\u00F4te", "You were kicked from the game by the host"));
                 foreach (PlayerInfo pk in new List<PlayerInfo>(Players.Values))
                     if (!pk.Local && PlayerLeft != null) PlayerLeft(pk);
                 Players.Clear();
-                Status = "exclu par l'hote";
+                Status = "kicked by host";
                 hostPeer = null;
                 retryAt = float.MaxValue;
                 return;
             }
-            Log.Warn("deconnecte de l'hote : " + reason);
+            Log.Warn("disconnected from host: " + reason);
             Hud.Toast(Lang.T("D\u00E9connect\u00E9 de l'h\u00F4te : ", "Disconnected from the host: ") + reason);
             foreach (PlayerInfo pi in new List<PlayerInfo>(Players.Values))
                 if (!pi.Local && PlayerLeft != null) PlayerLeft(pi);
             Players.Clear();
-            Status = "deconnecte (" + reason + "), nouvel essai...";
+            Status = "disconnected (" + reason + "), retrying...";
             hostPeer = null;
             retryAt = Time.realtimeSinceStartup + 3f;
         }

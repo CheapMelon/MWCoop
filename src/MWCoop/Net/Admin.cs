@@ -14,15 +14,15 @@ namespace MWCoop.Net
     //   (ordres) kick <numero> | venir <numero>
     public static class Admin
     {
-        // ---- exclure
+        // ---- kick
         public static void Kick(int id, string why)
         {
             if (!Session.IsHost || Session.T == null) return;
             PlayerInfo pi;
             if (!Session.Players.TryGetValue(id, out pi) || pi.Local || pi.Peer == null) return;
-            Log.Info("exclusion de " + pi.Name + " (" + why + ")");
+            Log.Info("kicking " + pi.Name + " (" + why + ")");
             Hud.Toast(pi.Name + Lang.T(" a été exclu de la partie", " was kicked from the game"));
-            Session.T.Kick(pi.Peer, "exclu par l'hote");
+            Session.T.Kick(pi.Peer, "kicked by host");
         }
 
         // ---- faire venir : l'hote envoie sa position au joueur, qui s'y deplace (derriere lui, comme "aller vers")
