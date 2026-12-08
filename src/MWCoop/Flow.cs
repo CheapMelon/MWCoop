@@ -93,10 +93,10 @@ namespace MWCoop
             whyAt = Time.realtimeSinceStartup + 10f;
             PlayerInfo host = Session.Host;
             var ids = new System.Text.StringBuilder();
-            foreach (PlayerInfo pi in Session.Players.Values) ids.Append(' ').Append(pi.Id).Append(pi.Local ? "(moi)" : "").Append(':').Append(pi.Level);
-            Log.Info("menu (invite) : en attente -- hote " + (host == null ? "inconnu" : "niveau " + host.Level + (host.StateTime > 0 ? ", etat il y a " + (Time.realtimeSinceStartup - host.StateTime).ToString("F1") + " s" : ", aucun etat recu"))
-                     + ", transfert " + (SaveTransfer.Done ? "fini" : "pas fini") + ", sauvegarde " + (SaveTransfer.Received ? "ecrite" : SaveTransfer.HostHasSave ? "NON ecrite" : "aucune")
-                     + (guestStarted ? ", deja parti" : "") + ", numero local " + Session.LocalId + ", joueurs" + ids);
+            foreach (PlayerInfo pi in Session.Players.Values) ids.Append(' ').Append(pi.Id).Append(pi.Local ? "(me)" : "").Append(':').Append(pi.Level);
+            Log.Info("menu (guest): waiting -- host " + (host == null ? "unknown" : "level " + host.Level + (host.StateTime > 0 ? ", state " + (Time.realtimeSinceStartup - host.StateTime).ToString("F1") + " s ago" : ", no state received"))
+                         + ", transfer " + (SaveTransfer.Done ? "done" : "not done") + ", save " + (SaveTransfer.Received ? "written" : SaveTransfer.HostHasSave ? "NOT written" : "none")
+                         + (guestStarted ? ", already left" : "") + ", local id " + Session.LocalId + ", players" + ids);
         }
 
         // Que faire au menu ? Invite : suivre l'hote. Tests : [Test] Continuer / NouvellePartie.
@@ -106,17 +106,17 @@ namespace MWCoop
             {
                 PlayerInfo host = Session.Host;
                 if (guestStarted || host == null || host.Level != 1 || !SaveTransfer.Done) return null;
-                if (SaveTransfer.HostHasSave && !SaveTransfer.Received) return null;   // ecriture refusee
-                guestStarted = true;
-                Log.Info("l'hote est en partie : on le rejoint");
-                return SaveTransfer.Received ? "continuer" : "nouvelle";
+            if (SaveTransfer.HostHasSave && !SaveTransfer.Received) return null;   // write refused
+            guestStarted = true;
+            Log.Info("host in game: joining");
+            return SaveTransfer.Received ? "continuer" : "nouvelle";
             }
             string choice = LaunchChoice;
             if (choice != null)
             {
                 launchUsed = true;
                 if (choice == "continuer" && !HasSave()) choice = "nouvelle";
-                Log.Info("salon : partie demandee par le lanceur : " + choice);
+                Log.Info("lobby: game requested by launcher: " + choice);
                 if (Session.Active && Session.IsHost) HostChoice = choice;
                 return choice;
             }
@@ -160,17 +160,17 @@ namespace MWCoop
             PlayMakerFSM f = Game.FsmOn(go, "SetSize");
             if (f == null || f == done || !f.Fsm.Initialized) return;
             HutongGames.PlayMaker.FsmState s = f.Fsm.GetState(state);
-            done = f;   // (une fois par bouton et par menu charge : le menu suivant a d'autres objets)
-            if (s == null) { Log.Warn("menu : etat '" + state + "' absent de " + path + "::SetSize, chargement non annonce au clic"); return; }
+            done = f;
+            if (s == null) { Log.Warn("menu: state '" + state + "' missing from " + path + "::SetSize, load not announced on click"); return; }
             FsmHooks.Prepend(s, new LoadingHook());
-            Log.Info("menu : chargement annonce aux invites au clic de " + go.name);
+            Log.Info("menu: load announced to guests on click of " + go.name);
         }
-
-        // Essai (audit MSC 02/11) : boutons accroches dans ce menu.
+    
+        // Test (MSC audit 02/11): buttons hooked in this menu.
         public static string TestMenuHooks()
         {
             HookMenuButtons();
-            return "menu : continuer " + (hookedCont != null ? "accroche" : "non accroche") + ", commencer " + (hookedBegin != null ? "accroche" : "non accroche");
+            return "menu: continue " + (hookedCont != null ? "hooked" : "not hooked") + ", new game " + (hookedBegin != null ? "hooked" : "not hooked");
         }
 
         static bool HasSave()
@@ -181,23 +181,23 @@ namespace MWCoop
         static void Continue()
         {
             // ButtonContinue :: SetSize, DOWN -> Reset globals 2 -> Init Steam -> State 1 -> Load (GAME).
-            // Le bouton n'est actif que si une sauvegarde existait a l'ouverture du menu.
+            // Button only active if a save existed when menu opened.
             GameObject cont = Game.FindAny("Interface/Buttons/ButtonContinue");
-            if (step == 0) { Log.Info("menu : continuer"); cont.SetActive(true); step = 1; return; }
-            if (step == 1) { Session.AnnounceLoading(); Game.SetState(Game.FsmOn(cont, "SetSize"), "Reset globals 2"); step = 9; }   // (chargement de GAME : les invites tolerent le silence)
+            if (step == 0) { Log.Info("menu: continue"); cont.SetActive(true); step = 1; return; }
+            if (step == 1) { Session.AnnounceLoading(); Game.SetState(Game.FsmOn(cont, "SetSize"), "Reset globals 2"); step = 9; }
         }
 
         static void NewGame()
         {
             if (step == 0)
             {
-                // ButtonNewgame : active Licence (la carte du permis), masque Interface.
-                Log.Info("menu : nouvelle partie");
+                // ButtonNewgame: enables Licence (license card), hides Interface.
+                Log.Info("menu: new game");
                 StartedNew = true;
                 Game.FindAny("Licence").SetActive(true);
                 Game.FindAny("Interface").SetActive(false);
-                // Licence/Buttons :: Data n'active ButtonBegin qu'avec un nom de famille saisi.
-                Game.SetGlobal("PlayerFirstName", Session.Me != null ? Session.Me.Name : "Joueur");
+                // Licence/Buttons :: Data only activates ButtonBegin with surname entered.
+                Game.SetGlobal("PlayerFirstName", Session.Me != null ? Session.Me.Name : "Player");
                 Game.SetGlobal("PlayerLastName", "Coop");
                 Game.SetGlobalBool("PlayerPermaDeath", false);
                 step = 1;

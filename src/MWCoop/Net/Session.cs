@@ -59,13 +59,13 @@ namespace MWCoop.Net
                                   Skin = Looks.FromConfig() };
             // Essais : [Test] HoteRetard=s -- l'hote n'ecoute qu'apres s secondes (invite arrive avant lui).
             int late = Config.GetInt("Test", "HoteRetard", 0);
-            if ((mode == "hote" || mode == "host") && late > 0) { hostLateAt = Time.realtimeSinceStartup + late; Log.Info("essai : hote dans " + late + " s"); }
+            if ((mode == "hote" || mode == "host") && late > 0) { hostLateAt = Time.realtimeSinceStartup + late; Log.Info("test: host in " + late + " s"); }
             else if (mode == "hote" || mode == "host") StartHost();
             else if (mode == "solocoop") StartSoloCoop();
             else if (mode == "invite" || mode == "client")
             {
-            if (Steam && hostSteam != 0) { Active = true; IsHost = false; Status = "connecting to Steam host"; Log.Info("invite par Steam : hote " + hostSteam + " (salon du lanceur)"); }
-            else if (Steam) { Active = true; IsHost = false; Status = "waiting for a Steam invite"; Log.Info("invite par Steam : attente d'une invitation ou du salon d'un ami"); }
+                if (Steam && hostSteam != 0) { Active = true; IsHost = false; Status = "connecting to Steam host"; Log.Info("guest via Steam: host " + hostSteam + " (launcher lobby)"); }
+                else if (Steam) { Active = true; IsHost = false; Status = "waiting for a Steam invite"; Log.Info("guest via Steam: waiting for invite or friend lobby"); }
                 else { address = Config.Get("Coop", "Adresse", "127.0.0.1"); StartClient(); }
             }
         }
@@ -127,7 +127,7 @@ namespace MWCoop.Net
             LocalId = Me.Id = 0;
             Players[0] = Me;
             Status = "Solo Coop";
-            Log.Info("Solo Coop : hote sans lien (aucun port, aucun salon)");
+            Log.Info("Solo Coop: host without link (no port, no lobby)");
         }
 
         // [Test] Autotest=solocoop : l'etat, note une fois a 25 s de partie ; Autotest=sauver : le meme a 58 s, avant sa sauvegarde (a comparer apres rechargement).
@@ -255,15 +255,15 @@ namespace MWCoop.Net
             loadingFrame = Time.frameCount;
             Broadcast(new NetWriter(Msg.Loading).U8(LoadingGrace), true);
             T.Flush();
-            Log.Info("hote : chargement annonce aux invites (silence tolere " + LoadingGrace + " s)");
+            Log.Info("host: loading announced to guests (grace " + LoadingGrace + " s)");
         }
-
+    
         static void OnLoading(Peer from, NetReader r)
         {
             if (IsHost || from != hostPeer) return;
             int s = r.U8();
             T.Grace(from, s);
-            Log.Info("hote : il charge un niveau, son silence est tolere " + s + " s");
+            Log.Info("host: loading level, silence grace " + s + " s");
         }
 
         public static int RemoteCount { get { return Players.Count - (Players.ContainsKey(LocalId) ? 1 : 0); } }
@@ -273,8 +273,8 @@ namespace MWCoop.Net
         {
             if (IsHost)
             {
-                Log.Info("nouveau pair " + p);
-                Players[p.Id] = new PlayerInfo { Id = p.Id, Peer = p, Name = "joueur " + p.Id };
+                Log.Info("new peer " + p);
+                Players[p.Id] = new PlayerInfo { Id = p.Id, Peer = p, Name = "player " + p.Id };
                 return;
             }
             LocalId = Me.Id = T.LocalId;
@@ -293,7 +293,7 @@ namespace MWCoop.Net
                 PlayerInfo pi;
                 if (Players.TryGetValue(p.Id, out pi))
                 {
-                    Log.Info(pi.Name + " est parti (" + reason + ")");
+                    Log.Info(pi.Name + " left (" + reason + ")");
                     Hud.Toast(pi.Name + Lang.T(" a quitt\u00E9 la partie", " left the game"));
                     Players.Remove(p.Id);
                     if (PlayerLeft != null) PlayerLeft(pi);
@@ -445,15 +445,15 @@ namespace MWCoop.Net
         {
             if (lvl != 1 || !PlayerSync.InGame) return false;
             if (Config.GetInt("Test", "ReconnexionSansSauvegarde", Game.Msc ? 1 : 0) == 0) return false;
-            Log.Info("sauvegarde : " + pi.Name + " (#" + pi.Id + ") deja en jeu (reconnexion), pas d'envoi : resynchronisation a son premier etat");
+            Log.Info("save: " + pi.Name + " (#" + pi.Id + ") already in game (reconnect), no send: resync at first state");
             return true;
         }
-
-        // Essai (audit MSC 02/11) : ce que l'hote ferait d'un Hello de niveau 'lvl' maintenant.
+    
+        // Test (audit MSC 02/11): what host would do with a Hello of level 'lvl' now.
         public static string TestReconnexion(int lvl)
         {
-            var pi = new PlayerInfo { Id = 99, Name = "essai" };
-            return "reconnexion : niveau " + lvl + ", hote " + (PlayerSync.InGame ? "en jeu" : "au menu") + " -> " + (SkipSaveOnRejoin(pi, lvl) ? "pas d'envoi" : "sauvegarde en file");
+            var pi = new PlayerInfo { Id = 99, Name = "test" };
+            return "reconnect: level " + lvl + ", host " + (PlayerSync.InGame ? "in game" : "at menu") + " -> " + (SkipSaveOnRejoin(pi, lvl) ? "no send" : "save queued");
         }
 
         // Pseudo/apparence changes en cours de partie : l'invite previent l'hote, qui renvoie la liste.

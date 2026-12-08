@@ -58,11 +58,11 @@ namespace MWCoop.Net
         static int saveRetries, coopRetries;
         const int SaveRetryMax = 1;
 
-        // Hote : un invite vient d'arriver ; sa sauvegarde partira des que possible.
+        // Host: guest just arrived; their save will be sent ASAP.
         public static void Queue(Peer p)
         {
             if (!waiting.Contains(p)) waiting.Add(p);
-            if (!PlayerSync.InGame) Log.Info("sauvegarde : " + p + " attend que l'hote soit en jeu");
+            if (!PlayerSync.InGame) Log.Info("save: " + p + " waiting for host to be in game");
         }
 
         public static void Update()
@@ -86,20 +86,19 @@ namespace MWCoop.Net
             if (waiting.Count == 0 || newGame && now - inGameSince < 13f) return;
             if (sendAt < 0)
             {
-                // Partie qui vient d'etre chargee (Continuer) : la sauvegarde du disque EST le monde, envoi
-                // tout de suite. Sinon (nouvelle partie, invite arrive en cours de route) : on sauve d'abord.
-                // (25 s et non 60 : ce que les modules avaient change entre 25 et 60 s manquait a l'arrivant -- relecture du 15/10)
-                // Monde sauve il y a moins de SaveReuse s (deuxieme arrivant, sauvegarde coop) : la meme sert, pas de nouveau gel.
+                // Freshly loaded game (Continue): disk save IS the world, send immediately. Else (new game, guest joining mid-game): save first.
+                // (25s not 60: changes modules made between 25-60s were missing for joiner -- re-read 15/10)
+                // World saved less than SaveReuse s ago (2nd joiner, coop save): reuse same, no new freeze.
                 bool fresh = !newGame && (now - inGameSince < 25f || now - worldSavedAt < SaveReuse) && File.Exists(Path.Combine(SaveDir, Game.SaveFile));
                 if (!fresh)
                 {
                     newGame = false;
-                    Log.Info("sauvegarde : l'hote sauvegarde le monde actuel avant d'envoyer");
+                    Log.Info("save: host saving current world before sending");
                     AnnouncePause(WaitingNames());
                     SaveForSend(now);
                     return;
                 }
-                else if (now - worldSavedAt < SaveReuse && now - inGameSince >= 25f) Log.Info("sauvegarde : monde sauve il y a " + (now - worldSavedAt).ToString("F0") + " s, renvoye tel quel");
+                else if (now - worldSavedAt < SaveReuse && now - inGameSince >= 25f) Log.Info("save: world saved " + (now - worldSavedAt).ToString("F0") + " s ago, reusing");
                 sendAt = now;
             }
             if (now < sendAt || Game.Saving) return;
@@ -108,12 +107,12 @@ namespace MWCoop.Net
                 if (saveRetries < SaveRetryMax)
                 {
                     saveRetries++;
-                    Log.Info("sauvegarde : nouvel essai de la sauvegarde en place (" + saveRetries + "/" + SaveRetryMax + ")");
+                    Log.Info("save: retrying in-place save (" + saveRetries + "/" + SaveRetryMax + ")");
                     AnnouncePause(WaitingNames());
                     SaveForSend(now);
                     return;
                 }
-                Log.Warn("sauvegarde : la sauvegarde en place a encore echoue, les fichiers du disque partent tels quels");
+                Log.Warn("save: in-place save still failed, sending disk files as-is");
                 saveFailed = false;
             }
             if (!Settled()) { sendAt = now + 0.5f; return; }
@@ -153,7 +152,7 @@ namespace MWCoop.Net
         {
             if (waiting.Count == 0) return;
             for (int i = waiting.Count - 1; i >= 0; i--)
-                if (!Session.T.Peers.Contains(waiting[i])) { Log.Info("sauvegarde : " + waiting[i] + " parti avant l'envoi, retire de l'attente"); waiting.RemoveAt(i); }
+                if (!Session.T.Peers.Contains(waiting[i])) { Log.Info("save: " + waiting[i] + " left before send, removed from queue"); waiting.RemoveAt(i); }
             if (waiting.Count == 0) { sendAt = -1; saveFailed = false; saveRetries = 0; }
         }
 
@@ -171,13 +170,13 @@ namespace MWCoop.Net
             if (Session.RemoteCount > 0) Session.Broadcast(new NetWriter(CoopMsg).U8(K_PAUSE).Str(why), true);
         }
 
-        // Hote : invites revenus au menu, servis apres NeedGrace s s'ils sont toujours la et donnent signe de vie.
+        // Host: guests back at menu, served after NeedGrace s if still there and alive.
         static void PendingNeeds(float now)
         {
             if (needs.Count == 0) return;
             foreach (Peer p in new List<Peer>(needs.Keys))
             {
-                if (!Session.T.Peers.Contains(p)) { needs.Remove(p); Log.Info("sauvegarde : " + p + " revenu au menu puis parti : rien a preparer"); continue; }
+                if (!Session.T.Peers.Contains(p)) { needs.Remove(p); Log.Info("save: " + p + " back at menu then left: nothing to prepare"); continue; }
                 if (now < needs[p] || Session.T.Now - p.LastHeard > 3f) continue;   // (pas encore, ou silencieux : on attend de l'entendre)
                 needs.Remove(p);
                 Queue(p);
@@ -212,7 +211,7 @@ namespace MWCoop.Net
                 {
                     backToMenuAt = now + 3f;
                     Hud.Toast(Lang.T("L'h\u00F4te est revenu au menu : retour au menu", "The host went back to the menu: back to the menu"));
-                    Log.Info("l'hote est revenu au menu : l'invite le suit");
+                    Log.Info("host returned to menu: guest follows");
                 }
             }
             lastHostLevel = lv;
@@ -221,15 +220,15 @@ namespace MWCoop.Net
                 backToMenuAt = -1;
                 if (PlayerSync.InGame && lv == 0) Application.LoadLevel("MainMenu");
             }
-            // Revenu au menu DE LUI-MEME (menu du jeu, toilettes sans hote...) pendant que l'hote joue : sa
-            // copie de la sauvegarde est perimee, voire remplacee par la sienne (sauvegarde coop comparee),
-            // et Flow l'aurait fait rentrer dessus, sur son monde a lui. On redemande celle de l'hote.
+            // Back at menu ON OWN (game menu, toilet without host...) while host plays: their save copy is stale,
+            // possibly replaced by theirs (coop save compared), and Flow would make them enter on their own world.
+            // Request host's save again.
             bool inGame = PlayerSync.InGame;
             if (wasInGame && !inGame && lv == 1 && backToMenuAt < 0)
             {
                 Done = Received = HostHasSave = false;
                 Session.SendToHost(new NetWriter(CoopMsg).U8(K_NEED), true);
-                Log.Info("sauvegarde : revenu au menu pendant que l'hote joue, sa sauvegarde actuelle est redemandee");
+                Log.Info("save: back at menu while host plays, requesting current save");
             }
             wasInGame = inGame;
         }
@@ -354,7 +353,7 @@ namespace MWCoop.Net
                         files[at + i] = new byte[size];
                         expected += size;
                     }
-                    if (at + m >= n) Log.Info("reception de la sauvegarde de l'hote : " + n + " fichiers, " + expected / 1024 + " Ko");
+                    if (at + m >= n) Log.Info("receiving host save: " + n + " files, " + expected / 1024 + " Ko");
                     break;
                 case Msg.SaveChunk:
                     if (files == null) return;
@@ -389,13 +388,13 @@ namespace MWCoop.Net
             }
             catch (Exception e)
             {
-                // Fichier bloque (antivirus, synchro OneDrive...) : on le dit au lieu de rester au menu.
-                Log.Error("sauvegarde de l'hote non ecrite : " + e.Message);
+                // File locked (antivirus, OneDrive sync...) : tell them instead of staying at menu.
+                Log.Error("host save not written: " + e.Message);
                 Hud.Toast(Lang.T("Sauvegarde de l'h\u00F4te non \u00E9crite : ", "Host's save not written: ") + e.Message);
                 files = null;
                 return;
             }
-            Log.Info("sauvegarde de l'hote ecrite dans " + SaveDir);
+            Log.Info("host save written to " + SaveDir);
             Hud.Toast(Lang.T("Sauvegarde de l'h\u00F4te re\u00E7ue", "Host's save received"));
             files = null;
             Received = true;
@@ -640,9 +639,9 @@ namespace MWCoop.Net
         {
             if (Session.IsHost)
             {
-                return now < quitUntil ? "RECLIQUER : SAUVER ET QUITTER AU MENU" : "SAUVEGARDER (COOP, ON RESTE EN JEU)";
+                return now < quitUntil ? "RECLICK: SAVE AND QUIT TO MENU" : "SAVE (COOP, STAY IN GAME)";
             }
-            return Session.Host == null ? OrigLabel : "SAUVEGARDER (CHEZ L'HOTE)";
+            return Session.Host == null ? OrigLabel : "SAVE (ON HOST)";
         }
 
         // Clic du joueur local sur des toilettes (action de tete de "Wait").
@@ -654,26 +653,25 @@ namespace MWCoop.Net
             string where = b.F.transform.root.name;
             if (Session.IsHost)
             {
-                // (hote seul aussi : sauvegarde en jeu, 2e clic pour quitter -- avant, seul, « sauver et quitter » du jeu
-                // ramenait au menu a chaque sauvegarde, retour de JD 10/10)
+                // (host solo too: in-game save, 2nd click to quit -- before, solo "save and quit" took to menu every save, JD 10/10)
                 if (coopPhase != 0) { Hud.Toast(Lang.T("Sauvegarde en cours...", "Saving...")); return; }
                 if (now < quitUntil)
                 {
                     quitUntil = 0;
                     Session.Broadcast(new NetWriter(CoopMsg).U8(K_QUIT), true);
-                    Log.Info("toilettes (" + where + ") : 2e clic, l'hote sauve et quitte au menu ; les invites le suivent et reviendront avec lui");
+                    Log.Info("toilet (" + where + "): 2nd click, host saves and quits to menu; guests follow and return with him");
                     proceed = b;
                     return;
                 }
-                Log.Info("toilettes (" + where + ") : clic de l'hote, sauvegarde coop en jeu");
+                Log.Info("toilet (" + where + "): host click, coop in-game save");
                 StartCoop(Session.Me.Name, true);
                 return;
             }
-            if (Session.Host == null) { Log.Info("toilettes (" + where + ") : pas d'hote, sauver et quitter comme le jeu"); proceed = b; return; }
+            if (Session.Host == null) { Log.Info("toilet (" + where + "): no host, save and quit like vanilla"); proceed = b; return; }
             if (now - guestAskedAt < 6f) { Hud.Toast(Lang.T("Sauvegarde d\u00E9j\u00E0 demand\u00E9e \u00E0 l'h\u00F4te", "Save already requested from the host")); return; }
             guestAskedAt = now;
             Session.SendToHost(new NetWriter(CoopMsg).U8(K_REQ), true);
-            Log.Info("toilettes (" + where + ") : sauvegarde demandee a l'hote, l'invite reste en jeu");
+            Log.Info("toilet (" + where + "): save requested from host, guest stays in game");
             Hud.Toast(Lang.T("Sauvegarde demand\u00E9e \u00E0 l'h\u00F4te : vous restez en jeu", "Save requested from the host: you stay in game"));
         }
 
@@ -682,48 +680,48 @@ namespace MWCoop.Net
         static void StartCoop(string by, bool hostButton)
         {
             float now = Time.realtimeSinceStartup;
-            if (!PlayerSync.InGame) { Log.Info("sauvegarde coop demandee par " + by + " : l'hote n'est pas en jeu"); return; }
-            if (coopPhase != 0) { Log.Info("sauvegarde coop demandee par " + by + " : deja en cours (" + coopBy + ")"); return; }
+            if (!PlayerSync.InGame) { Log.Info("coop save requested by " + by + ": host not in game"); return; }
+            if (coopPhase != 0) { Log.Info("coop save requested by " + by + ": already in progress (" + coopBy + ")"); return; }
             if (now - lastCoopDone < 5f)
             {
-                // Deuxieme demande juste apres (deux joueurs, deux clics) : elle vient d'etre faite.
-                Log.Info("sauvegarde coop demandee par " + by + " : faite il y a " + (now - lastCoopDone).ToString("F0") + " s, rien de plus");
+                // Second request right after (two players, two clicks): just done.
+                Log.Info("coop save requested by " + by + ": done " + (now - lastCoopDone).ToString("F0") + " s ago, nothing more");
                 Session.Broadcast(new NetWriter(CoopMsg).U8(K_DONE).U16(coopSeq).Str(coopBy), true);
                 return;
             }
             coopSeq = (coopSeq + 1) & 0xFFFF;
-            if (coopSeq == 0) coopSeq = 1;   // (0 : aucune comparaison en attente chez l'invite)
+            if (coopSeq == 0) coopSeq = 1;
             coopPhase = 1; coopAt = now + FlushDelay; coopBy = by; coopByHost = hostButton; coopRetries = 0;
             hostSave = null; guestSaves.Clear();
             Session.Broadcast(new NetWriter(CoopMsg).U8(K_START).U16(coopSeq).Str(by), true);
-            Log.Info("sauvegarde coop #" + coopSeq + " demandee par " + by + " : ecriture dans " + FlushDelay + " s (derniers changements des invites)");
+            Log.Info("coop save #" + coopSeq + " requested by " + by + ": writing in " + FlushDelay + " s (guests' latest changes)");
             Hud.Toast(hostButton ? Lang.T("Sauvegarde coop : les invit\u00E9s restent en jeu", "Co-op save: guests stay in game")
                                  : by + Lang.T(" demande une sauvegarde : dans ", " asks for a save: in ") + (int)FlushDelay + " s");
         }
-
+    
         static void HostCoop(float now)
         {
             if (coopPhase == 0) return;
-            if (!PlayerSync.InGame) { coopPhase = 0; Log.Warn("sauvegarde coop #" + coopSeq + " abandonnee : l'hote n'est plus en jeu"); return; }
+            if (!PlayerSync.InGame) { coopPhase = 0; Log.Warn("coop save #" + coopSeq + " abandoned: host no longer in game"); return; }
             if (now < coopAt || Game.Saving) return;
             if (coopPhase == 1)
             {
-                // Ecarts que l'audit voit en ce moment avec les invites (durables) : ils partent tels quels.
+                // Persistent diffs audit sees with guests: they go as-is.
                 if (Audit.Desyncs.Count > 0 && coopRetries == 0)
                 {
-                    Log.Info("sauvegarde coop #" + coopSeq + " : " + Audit.Desyncs.Count + " ecart(s) durable(s) avec les invites selon l'audit :");
-                    for (int i = 0; i < Audit.Desyncs.Count && i < 8; i++) Log.Info("  ecart audit : " + Audit.Desyncs[i]);
+                    Log.Info("coop save #" + coopSeq + ": " + Audit.Desyncs.Count + " persistent diff(s) with guests per audit:");
+                    for (int i = 0; i < Audit.Desyncs.Count && i < 8; i++) Log.Info("  audit diff: " + Audit.Desyncs[i]);
                 }
                 AnnouncePause(coopBy);
-                { int gel = Config.GetInt("Test", "SauveGelMs", 0); if (gel > 0) { Log.Info("autotest : ragdoll, hote : gel de " + gel + " ms"); System.Threading.Thread.Sleep(gel); } }   // (essai : gel de la sauvegarde d'un gros monde)
-                // (marques posees avant l'appel, une reprise au plus : comme SaveForSend -- OSC 08/11, coopPhase restait a 1 et la
-                // sauvegarde coop repartait a chaque image si SaveInPlace levait)
+                { int gel = Config.GetInt("Test", "SauveGelMs", 0); if (gel > 0) { Log.Info("autotest: ragdoll, host: freeze " + gel + " ms"); System.Threading.Thread.Sleep(gel); } }
+                // (marks set before call, one retry max: like SaveForSend -- OSC 08/11, coopPhase stayed at 1 and
+                // coop save restarted every frame if SaveInPlace threw)
                 worldSavedAt = now;
                 coopPhase = 2; coopAt = now + 3f;
-                if (!TrySaveInPlace("sauvegarde coop #" + coopSeq))
+                if (!TrySaveInPlace("coop save #" + coopSeq))
                 {
-                    if (coopRetries < SaveRetryMax) { coopRetries++; coopPhase = 1; Log.Info("sauvegarde coop #" + coopSeq + " : nouvel essai dans 3 s (" + coopRetries + "/" + SaveRetryMax + ")"); return; }
-                    Log.Warn("sauvegarde coop #" + coopSeq + " : la sauvegarde en place a encore echoue, fichiers du disque gardes tels quels");
+                    if (coopRetries < SaveRetryMax) { coopRetries++; coopPhase = 1; Log.Info("coop save #" + coopSeq + ": retry in 3 s (" + coopRetries + "/" + SaveRetryMax + ")"); return; }
+                    Log.Warn("coop save #" + coopSeq + ": in-place save still failed, disk files kept as-is");
                 }
                 Session.Broadcast(new NetWriter(CoopMsg).U8(K_NOW).U16(coopSeq).Bool(CompareOn), true);
                 return;

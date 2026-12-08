@@ -59,20 +59,20 @@ namespace MWCoop
             foreach (KeyValuePair<HutongGames.PlayMaker.FsmBool, bool> kv in setupWas)
                 if (kv.Key != null && kv.Key.Value != kv.Value) { kv.Key.Value = kv.Value; setupFixed++; }
             if (!last) return;
-            if (setupFixed > 0) Log.Info("sauvegarde en jeu : " + setupFixed + " point(s) de montage remis a {Setup} d'avant (sinon remontage fantome au prochain demontage)");
+            if (setupFixed > 0) Log.Info("in-game save: " + setupFixed + " mount point(s) restored to pre-save {Setup} (else ghost remount on next disassembly)");
             setupWas = null; setupFixed = 0;
         }
         public static bool Saving { get { return restore != null; } }
-        const string HoldState = "(MWCoop : sauvegarde en jeu)";   // nom d'etat absent : transition sans effet
+        const string HoldState = "(MWCoop: in-game save)";   // nom d'etat absent : transition sans effet
 
         public static void SaveInPlace()
         {
-            var sw0 = System.Diagnostics.Stopwatch.StartNew();   // ([Test] SauveProfil=1 : temps de chaque etape et actions de sauvegarde, au journal)
-            if (SeatExport.Active) { Log.Info("sauvegarde en jeu ignoree : export des places en cours"); return; }   // (l'export ne sauve jamais, JD 07/11)
+            var sw0 = System.Diagnostics.Stopwatch.StartNew();
+            if (SeatExport.Active) { Log.Info("in-game save skipped: seat export in progress"); return; }
             if (restore != null) return;
-            // Hors de la partie (menu) : rien a sauver, SAVEGAME n'y ecrirait qu'une sauvegarde vide.
-            if (Application.loadedLevelName != "GAME") { Log.Warn("sauvegarde en jeu refusee : niveau " + Application.loadedLevelName); return; }
-            NanGuard.BeforeSave();   // (pas de pose non finie dans la sauvegarde)
+            // Outside game (menu): nothing to save, SAVEGAME would write empty save.
+            if (Application.loadedLevelName != "GAME") { Log.Warn("in-game save refused: level " + Application.loadedLevelName); return; }
+            NanGuard.BeforeSave();
             restore = new List<KeyValuePair<PlayMakerFSM, string>>();
             PlayMakerFSM setup = null;
             foreach (PlayMakerFSM f in Object.FindObjectsOfType<PlayMakerFSM>())
@@ -133,49 +133,42 @@ namespace MWCoop
             // comme avant).
             List<HutongGames.PlayMaker.FsmStateAction> colliderOffs = Config.GetInt("Test", "SauveCollisions", 1) != 0 ? ColliderOffs(restore) : null;
             bool profil = Config.Testing && Config.GetInt("Test", "SauveProfil", 0) != 0;
-            if (profil) Log.Info("sauvegarde en jeu, profil : preparation " + sw0.ElapsedMilliseconds + " ms ; " + SaveBatchMsc.Probe(restore));
+            if (profil) Log.Info("in-game save, profile: prep " + sw0.ElapsedMilliseconds + " ms ; " + SaveBatchMsc.Probe(restore));
             long tBroad = sw0.ElapsedMilliseconds;
             bool broadcastDone = false;
             try
             {
                 SaveBatchMsc.Begin(restore, setup); PlayMakerFSM.BroadcastEvent("SAVEGAME");
-                // ([Test] SauveLeve=N : les N premieres sauvegardes en place levent ici, comme une action du jeu qui leve pendant SAVEGAME
-                // -- essai de la boucle de sauvegarde, OSC 08/11 ; 99 : a chaque fois)
-                if (Config.Testing && TestThrow()) throw new System.InvalidOperationException("essai : sauvegarde en place qui leve ([Test] SauveLeve)");
+                if (Config.Testing && TestThrow()) throw new System.InvalidOperationException("test: in-game save throws ([Test] SauveLeve)");
                 broadcastDone = true;
-                if (profil) Log.Info("sauvegarde en jeu, profil : diffusion de SAVEGAME " + (sw0.ElapsedMilliseconds - tBroad) + " ms");
+                if (profil) Log.Info("in-game save, profile: SAVEGAME broadcast " + (sw0.ElapsedMilliseconds - tBroad) + " ms");
             }
             finally
             {
                 if (!broadcastDone)
                 {
-                    // Diffusion qui a leve : la suite apres ce bloc ne tourne pas. Automates remis dans 2,5 s comme d'habitude ; avant,
-                    // le restoreAt d'une sauvegarde d'avant les remettait a l'image suivante, Game.Saving retombait aussitot et
-                    // l'appelant relancait la meme sauvegarde a chaque image (OSC 08/11).
                     afterSave = new Dictionary<PlayMakerFSM, string>();
                     foreach (KeyValuePair<PlayMakerFSM, string> kv in restore) if (kv.Key != null) afterSave[kv.Key] = kv.Key.ActiveStateName;
                     restoreAt = Time.realtimeSinceStartup + 2.5f;
                 }
                 if (held != null) held.ToState = heldTo; SaveBatchMsc.End(); RestoreSetup(false);
-                SaveBatchMsc.SaveMeshes();   // (maillages des toles : ES2Auto ne les ecrit qu'en quittant, et la remise des automates l'en empeche)
+                SaveBatchMsc.SaveMeshes();
                 if (colliderOffs != null) foreach (HutongGames.PlayMaker.FsmStateAction a in colliderOffs) a.Enabled = true;
-                // Fin de 'Fix Collider' comme dans le jeu (resetOnExit : collisionneurs allumes en sortant de l'etat), sans le passage par
-                // eteint : une voiture dont les collisionneurs etaient eteints avant la sauvegarde les retrouve comme en solo.
                 if (colliderTargets != null)
                     foreach (GameObject g in colliderTargets)
-                        if (g != null && !g.activeSelf) { g.SetActive(true); Log.Info("sauvegarde en jeu : " + Recon.Path(g.transform) + " eteint avant la sauvegarde, rallume comme en fin de 'Fix Collider'"); }
+                        if (g != null && !g.activeSelf) { g.SetActive(true); Log.Info("in-game save: " + Recon.Path(g.transform) + " off before save, relit like end of 'Fix Collider'"); }
                 colliderTargets = null;
             }
-            if (colliderOffs != null && colliderOffs.Count > 0 && colliderLogs++ < 3) Log.Info("sauvegarde en jeu : " + colliderOffs.Count + " extinction(s) de collisionneurs de vehicule ('Fix Collider') sautee(s)");
+            if (colliderOffs != null && colliderOffs.Count > 0 && colliderLogs++ < 3) Log.Info("in-game save: " + colliderOffs.Count + " vehicle collider off(s) ('Fix Collider') skipped");
             afterSave = new Dictionary<PlayMakerFSM, string>();
             foreach (KeyValuePair<PlayMakerFSM, string> kv in restore) if (kv.Key != null) afterSave[kv.Key] = kv.Key.ActiveStateName;
             restoreAt = Time.realtimeSinceStartup + 2.5f;
-            string wp = odd ? "chargement du joueur : \"Save game\" sans sortie FINISHED, traite comme les autres"
-                      : setup == null ? "chargement du joueur absent ou pas au repos, traite comme les autres"
-                      : setup.ActiveStateName == "Save game" ? "chargement du joueur arrete apres l'ecriture de sa place"
-                      : "ATTENTION chargement du joueur parti dans " + setup.ActiveStateName;
-            Log.Info("sauvegarde en jeu : " + restore.Count + " automates notes avant SAVEGAME ; " + wp + (profil ? " (en tout " + sw0.ElapsedMilliseconds + " ms)" : ""));
-            if (Config.Testing && Config.GetInt("Test", "SauveCopie", 0) != 0) SaveBatchMsc.TestCopy("enjeu" + (++testCopies));   // (essai : fichiers juste apres l'ecriture)
+            string wp = odd ? "player load: \"Save game\" no FINISHED exit, handled like others"
+                      : setup == null ? "player load missing or not idle, handled like others"
+                      : setup.ActiveStateName == "Save game" ? "player load stopped after writing position"
+                      : "WARN player load went to " + setup.ActiveStateName;
+            Log.Info("in-game save: " + restore.Count + " FSMs noted before SAVEGAME ; " + wp + (profil ? " (total " + sw0.ElapsedMilliseconds + " ms)" : ""));
+            if (Config.Testing && Config.GetInt("Test", "SauveCopie", 0) != 0) SaveBatchMsc.TestCopy("in-game" + (++testCopies));
         }
         static int testCopies;
         static int testThrows = -1;   // ([Test] SauveLeve : sauvegardes en place qui leveront encore)
