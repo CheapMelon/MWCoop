@@ -2156,6 +2156,7 @@ static bool SetClick(int id)
         return true;
     }
     case UI_SET_SKIN: GoPage(TAB_SKIN); return true;
+    case UI_SET_CAR: GoPage(TAB_CAR); return true;
     case UI_SET_CONTENT: GoPage(TAB_CONTENT); return true;
     case UI_SET_TRUST: TrustManage(); return true;
     case UI_SET_STEAMLINE: SteamGuideOpen(); return true;
