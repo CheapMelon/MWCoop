@@ -6,12 +6,8 @@
 // video (convertie par MWCoopRT.dll : VidImportStart, comme /importer en jeu ; ajoutee a la suite des prises). Jeu
 // ouvert : rien n'est modifie (le mod reecrit la liste toutes les minutes).
 // La cassette choisie a droite (comme l'Album) : apercu des images de ses prises, export .mp4 (VidExportStart), et les actions.
-// Album : les photos du drone (Images\CoopPictures, ou [Coop] DossierPhotos de mwcoop.ini) en vignettes ; a droite, la
-// photo choisie en grand, OUVRIR, DOSSIER, SUPPRIMER (vers la Corbeille, deux clics).
-
-// (UiClick, ui.inc, envoie 2990..3489 a VhsClick et 3490.. a AlbClick : les onglets de la page passent par VhsClick)
-enum { UI_VHS_OPEN = 2990, UI_VHS_REFRESH = 2991, UI_VHS_EXPORT = 2992, UI_VHS_PLAY = 2993, UI_VHS_VIDDIR = 2994, UI_VHS_TAB = 2995, UI_VHS_IMPORT = 2997, UI_VHS = 3000,
-       UI_ALB_OPEN = 3490, UI_ALB_DIR, UI_ALB_DEL, UI_ALB_FOLDER, UI_ALB_VIEW = 3494 /* + 0 recentes, 1 par partie, 2 favoris */, UI_ALB_SLIDE = 3497, UI_ALB_FAV = 3498, UI_ALB = 3500 };
+// (UiClick, ui.inc, envoie 2990..3489 a VhsClick : les onglets de la page passent par VhsClick)
+enum { UI_VHS_OPEN = 2990, UI_VHS_REFRESH = 2991, UI_VHS_EXPORT = 2992, UI_VHS_PLAY = 2993, UI_VHS_VIDDIR = 2994, UI_VHS_TAB = 2995, UI_VHS_IMPORT = 2997, UI_VHS = 3000 };
 enum { VP_RENAME, VP_IMPORT, VP_ERASE, VP_OK, VP_CANCEL, VP_SELECT, VP_SEND };
 enum { UI_BOB_TAB = 16000, UI_BOB_PREV, UI_BOB_NEXT, UI_BOB_REFRESH, UI_BOB_DIR, UI_BOB_VIDDIR, UI_BOB_IMPORT, UI_BOB_CANCEL,
        UI_BOB_KIND = 16010 /* + 0 bobine, 1 cassette */, UI_BOB_RENAME = 16020, UI_BOB_REN_OK, UI_BOB_REN_CANCEL, UI_BOB_EXPORT, UI_BOB_DEL,
@@ -753,295 +749,25 @@ static void VhsClick(int id)
 // Recentes / Par partie (par jour, un petit en-tete) / Favoris (coeur sur la photo choisie, [Album] Favoris du
 // mwcoop-lanceur.ini : noms de fichiers separes par |) ; en bas Ouvrir le dossier, Diaporama (la photo de droite change
 // toutes les 4 s, pastille d'avancement ; un clic ou Echap l'arrete) et le dossier ; a droite la photo choisie.
-struct AlbPhoto { std::wstring path, name; FILETIME t; unsigned long long bytes = 0; Bitmap *thumb = NULL; bool tried = false; };
-static std::vector<AlbPhoto> g_alb;
-static DWORD g_albScanT;
-static int g_albSel = -1;
-static Bitmap *g_albBig; static std::wstring g_albBigOf;
-static DWORD g_albDelT; static int g_albDel = -1;
-static int g_albView;                 // 0 recentes, 1 par partie (jour), 2 favoris
-static std::set<std::wstring> g_albFav; static bool g_albFavLoaded;
-static DWORD g_albSlideT;             // (g_albSlide : plus haut, VhsChar) dernier changement de photo
-static const DWORD kAlbSlideMs = 4000;
-static RectF kAlbGrid(282, 170, 588, 514);
-static void MediaLayout() { float x = g_pageR.X, w = g_pageR.Width, rw = 364, gap = 12, left = w - rw - gap; kMediaCard = RectF(x, 88, left, 656); kMediaView = RectF(x + left + gap, 88, rw, 656); kVhsList = RectF(x + 18, 170, left - 36, 488); kAlbGrid = RectF(x + 18, 170, left - 36, 514); }   // (marges de 18 ; sous le titre et la ligne d'aide, au-dessus de la rangee du bas)
-static const float kAlbCellW = 198, kAlbCellH = 115, kAlbDayH = 28;   // pas de la grille (case de 190 x 107 : 16/9, ecart de 8) ; en-tete d'un jour
 
-static std::wstring AlbDir()
-{
-    wchar_t b[MAX_PATH] = L"";
-    if (!g_gameDir.empty()) GetPrivateProfileStringW(L"Coop", L"DossierPhotos", L"", b, MAX_PATH, ModIni().c_str());
-    if (b[0]) return WithSlash(b);
-    wchar_t pics[MAX_PATH] = L"";
-    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_MYPICTURES, NULL, 0, pics)) && pics[0]) return WithSlash(pics) + L"CoopPictures\\";
-    return LocalDir() + L"CoopPictures\\";
-}
 
-static void AlbFavLoad()
-{
-    g_albFavLoaded = true;
-    g_albFav.clear();
-    std::vector<wchar_t> b(32768);
-    GetPrivateProfileStringW(L"Album", L"Favoris", L"", b.data(), (DWORD)b.size(), g_iniLauncher.c_str());
-    std::wstring all = b.data();
-    for (size_t s = 0; s <= all.size();) {
-        size_t e = all.find(L'|', s); if (e == std::wstring::npos) e = all.size();
-        std::wstring f = Trim(all.substr(s, e - s));
-        if (!f.empty()) g_albFav.insert(f);
-        s = e + 1;
-    }
-}
-static void AlbFavSave()
-{
-    std::wstring all;
-    for (auto &f : g_albFav) all += (all.empty() ? L"" : L"|") + f;
-    WritePrivateProfileStringW(L"Album", L"Favoris", all.empty() ? NULL : all.c_str(), g_iniLauncher.c_str());
-}
-static bool AlbIsFav(const AlbPhoto &p) { return g_albFav.count(p.name) != 0; }
 
-static void AlbScan()
-{
-    g_albScanT = GetTickCount();
-    if (!g_albFavLoaded) AlbFavLoad();
-    std::wstring dir = AlbDir();
-    std::vector<AlbPhoto> found;
-    for (const wchar_t *pat : { L"*.png", L"*.jpg", L"*.jpeg" }) {
-        WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((dir + pat).c_str(), &fd);
-        if (h == INVALID_HANDLE_VALUE) continue;
-        do {
-            if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
-            AlbPhoto p; p.path = dir + fd.cFileName; p.name = fd.cFileName; p.t = fd.ftLastWriteTime;
-            p.bytes = ((unsigned long long)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
-            found.push_back(p);
-        } while (FindNextFileW(h, &fd));
-        FindClose(h);
-    }
-    std::sort(found.begin(), found.end(), [](const AlbPhoto &a, const AlbPhoto &b) { return CompareFileTime(&a.t, &b.t) > 0; });
-    // vignettes deja faites gardees
-    for (auto &n : found) for (auto &o : g_alb) if (o.path == n.path && o.thumb) { n.thumb = o.thumb; n.tried = true; o.thumb = NULL; }
-    std::wstring sel = g_albSel >= 0 && g_albSel < (int)g_alb.size() ? g_alb[g_albSel].path : L"";
-    for (auto &o : g_alb) delete o.thumb;
-    g_alb = found;
-    g_albSel = -1;
-    for (int i = 0; i < (int)g_alb.size(); i++) if (g_alb[i].path == sel) g_albSel = i;
-}
+
+
+
+
+
+
+
+
+static void MediaLayout() { float x = g_pageR.X, w = g_pageR.Width, rw = 364, gap = 12, left = w - rw - gap; kMediaCard = RectF(x, 88, left, 656); kMediaView = RectF(x + left + gap, 88, rw, 656); kVhsList = RectF(x + 18, 170, left - 36, 488); }   // (marges de 18 ; sous le titre et la ligne d'aide, au-dessus de la bande de la cassette choisie)
+
+
+
 
 // Jour local d'une photo (nombre de jours) et son etiquette : Â« Aujourd'hui Â», Â« Hier Â», sinon la date.
-static ULONGLONG AlbDayOf(const FILETIME &ft)
-{
-    FILETIME lt; if (!FileTimeToLocalFileTime(&ft, &lt)) return 0;
-    return ((((ULONGLONG)lt.dwHighDateTime << 32) | lt.dwLowDateTime) / 864000000000ULL);
-}
-static std::wstring AlbDayLabel(const FILETIME &ft)
-{
-    SYSTEMTIME now; GetLocalTime(&now);
-    FILETIME nf; SystemTimeToFileTime(&now, &nf);
-    ULONGLONG a = AlbDayOf(ft), b = (((ULONGLONG)nf.dwHighDateTime << 32) | nf.dwLowDateTime) / 864000000000ULL;
-    if (a == b) return T(L"Aujourd'hui", L"Today");
-    if (a + 1 == b) return T(L"Hier", L"Yesterday");
-    FILETIME lt; SYSTEMTIME st; FileTimeToLocalFileTime(&ft, &lt); FileTimeToSystemTime(&lt, &st);
-    wchar_t buf[32];
-    if (g_fr) swprintf_s(buf, L"%02d/%02d/%04d", st.wDay, st.wMonth, st.wYear); else swprintf_s(buf, L"%04d-%02d-%02d", st.wYear, st.wMonth, st.wDay);
-    return buf;
-}
-
 // Mise en page de la vue : les cases (photo, rectangle sans le defilement) et les en-tetes des jours ; total : hauteur.
-struct AlbCell { int idx; RectF r; };
-struct AlbDay { float y; std::wstring label; };
-static void AlbLayout(std::vector<AlbCell> &cells, std::vector<AlbDay> &days, float &total)
-{
-    cells.clear(); days.clear();
-    float y = 0; int col = 0; ULONGLONG lastDay = ~0ULL;
-    int cols = max(1, (int)(kAlbGrid.Width / kAlbCellW));   // (refonte L6 : autant de colonnes que la grille en contient ; 3 dans l'ancienne interface)
-    for (int i = 0; i < (int)g_alb.size(); i++) {
-        if (g_albView == 2 && !AlbIsFav(g_alb[i])) continue;
-        if (g_albView == 1) {
-            ULONGLONG d = AlbDayOf(g_alb[i].t);
-            if (d != lastDay) { if (col) { y += kAlbCellH; col = 0; } days.push_back({ y, AlbDayLabel(g_alb[i].t) }); y += kAlbDayH; lastDay = d; }
-        }
-        cells.push_back({ i, RectF(kAlbGrid.X + col * kAlbCellW, kAlbGrid.Y + y, kAlbCellW - 8, kAlbCellH - 8) });
-        if (++col == cols) { col = 0; y += kAlbCellH; }
-    }
-    if (col) y += kAlbCellH;
-    total = y;
-}
-static float AlbMaxScroll() { std::vector<AlbCell> c; std::vector<AlbDay> d; float t = 0; AlbLayout(c, d, t); return max(0.0f, t - kAlbGrid.Height); }
 
-static Bitmap *AlbThumb(AlbPhoto &p, float w, float h)
-{
-    if (p.tried) return p.thumb;
-    p.tried = true;
-    if (Bitmap *b = LoadAnyImage(p.path, NULL)) {
-        int W = (int)(w * g_scale), H = (int)(h * g_scale);
-        p.thumb = new Bitmap(W, H, PixelFormat32bppPARGB);
-        Graphics tg(p.thumb); tg.SetInterpolationMode(InterpolationModeHighQualityBicubic);
-        float iw = (float)b->GetWidth(), ih = (float)b->GetHeight(), k = max(W / iw, H / ih);   // (recadre : remplit la case)
-        tg.DrawImage(b, RectF((W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k));
-        delete b;
-    }
-    return p.thumb;
-}
 
 // Date d'une photo pour sa pastille : Â« Aujourd'hui 22:03 Â», Â« Hier 21:40 Â», sinon Â« 15/10 14:32 Â».
-static std::wstring AlbWhen(const FILETIME &ft)
-{
-    FILETIME lt; SYSTEMTIME st, now;
-    if (!FileTimeToLocalFileTime(&ft, &lt) || !FileTimeToSystemTime(&lt, &st)) return L"";
-    GetLocalTime(&now);
-    FILETIME nf; SystemTimeToFileTime(&now, &nf);
-    const ULONGLONG day = 864000000000ULL;
-    ULONGLONG a = (((ULONGLONG)lt.dwHighDateTime << 32) | lt.dwLowDateTime) / day, b = (((ULONGLONG)nf.dwHighDateTime << 32) | nf.dwLowDateTime) / day;
-    wchar_t buf[48];
-    if (a == b) swprintf_s(buf, T(L"Aujourd'hui %02d:%02d", L"Today %02d:%02d"), st.wHour, st.wMinute);
-    else if (a + 1 == b) swprintf_s(buf, T(L"Hier %02d:%02d", L"Yesterday %02d:%02d"), st.wHour, st.wMinute);
-    else swprintf_s(buf, L"%02d/%02d %02d:%02d", st.wDay, st.wMonth, st.wHour, st.wMinute);
-    return buf;
-}
-
 // Diaporama : la photo suivante de la vue (en boucle), la grille la suit.
-static void AlbSlideNext(const std::vector<AlbCell> &cells)
-{
-    if (cells.empty()) { g_albSlide = false; return; }
-    int pos = -1;
-    for (int k = 0; k < (int)cells.size(); k++) if (cells[k].idx == g_albSel) pos = k;
-    const AlbCell &c = cells[(pos + 1) % cells.size()];
-    g_albSel = c.idx; g_albDel = -1; g_albSlideT = GetTickCount();
-    float top = c.r.Y - kAlbGrid.Y, sc = g_scroll[TAB_ALBUM];
-    if (top < sc) g_scroll[TAB_ALBUM] = top; else if (top + c.r.Height > sc + kAlbGrid.Height) g_scroll[TAB_ALBUM] = top + c.r.Height - kAlbGrid.Height;
-}
-
-static void DrawAlbum(Graphics &g)
-{
-    MediaLayout();   // (refonte L4 : cartes a la largeur de la colonne de page, g_pageR)
-    if (GetTickCount() - g_albScanT > 3000) AlbScan();
-    RectF c = kMediaCard, v = kMediaView;
-    Glass(c);
-    Glass(v);
-    float lx = c.X + 18, lw = c.Width - 36;
-    std::vector<AlbCell> cells; std::vector<AlbDay> days; float total = 0;
-    AlbLayout(cells, days, total);
-    if (g_albSlide && GetTickCount() - g_albSlideT >= kAlbSlideMs) AlbSlideNext(cells);
-    Title(g, T(L"Album", L"Album") + (g_alb.empty() ? L"" : L" Â· " + std::to_wstring(g_alb.size()) + T(L" photo", L" photo") + (g_alb.size() > 1 && !g_ru && !g_ar ? L"s" : L"")), RectF(lx, c.Y + 14, 300, 36), 16, kInk);
-    UiSeg(g, RectF(lx + lw - 252, c.Y + 15, 252, 34), { T(L"RÃ©centes", L"Recent"), T(L"Par partie", L"By session"), T(L"Favoris", L"Favorites") }, g_albView, UI_ALB_VIEW, 12);
-    Text(g, T(L"Photos prises au drone (F8 en jeu, clic gauche). Clic sur une photo : en grand Ã  droite.", L"Photos taken with the drone (F8 in game, left click). Click a photo: large on the right."),
-         RectF(lx, c.Y + 52, lw, 18), 12, FontStyleRegular, kGrey, StringAlignmentNear);
-    float ms = max(0.0f, total - kAlbGrid.Height), sc = g_scroll[TAB_ALBUM] = min(g_scroll[TAB_ALBUM], ms);
-    int budget = 3;   // (vignettes chargees par image : pas de gel a l'ouverture)
-    GraphicsState st = g.Save(); g.SetClip(kAlbGrid, CombineModeIntersect);
-    for (const AlbDay &d : days) {   // en-tetes des jours (Par partie)
-        float dy = kAlbGrid.Y + d.y - sc;
-        if (dy + kAlbDayH < kAlbGrid.Y || dy > kAlbGrid.Y + kAlbGrid.Height) continue;
-        Text(g, d.label, RectF(kAlbGrid.X + 2, dy + 4, 300, 18), 11.5f, FontStyleBold, kGrey, StringAlignmentNear);
-        Pen sep(g_dark ? Color(28, 255, 255, 255) : TH(sep), 1);
-        float tw = MeasureW(MeasureG(), d.label, 11.5f, FontStyleBold);
-        g.DrawLine(&sep, kAlbGrid.X + tw + 12, dy + 13, kAlbGrid.X + kAlbGrid.Width - 8 - (ms > 0 ? 14 : 0), dy + 13);
-    }
-    for (const AlbCell &cell : cells) {
-        int i = cell.idx;
-        RectF r = cell.r; r.Y -= sc;
-        if (r.Y + r.Height < kAlbGrid.Y || r.Y > kAlbGrid.Y + kAlbGrid.Height) continue;
-        bool hot = g_uiHot == UI_ALB + i, sel = g_albSel == i;
-        GraphicsPath p; RoundRect(p, r, 12);
-        SolidBrush fb(TH(field)); g.FillPath(&fb, &p);
-        Bitmap *b = g_alb[i].tried ? g_alb[i].thumb : budget-- > 0 ? AlbThumb(g_alb[i], r.Width, r.Height) : NULL;
-        if (b) { GraphicsState s2 = g.Save(); g.SetClip(&p, CombineModeIntersect); g.SetInterpolationMode(InterpolationModeNearestNeighbor); g.DrawImage(b, r); g.Restore(s2); }
-        else Icon(g, IC_IMAGE, r.X + r.Width / 2, r.Y + r.Height / 2, 30, WithA(kGrey, 0.5f), 1.4f);
-        std::wstring when = AlbWhen(g_alb[i].t);   // la date en pastille
-        if (!when.empty()) Pill(g, RectF(r.X + 8, r.Y + r.Height - 8 - 20, PillW(when, 11) - 2, 20), Color(153, 10, 20, 45), when, Color(255, 255, 255, 255), 11);
-        if (AlbIsFav(g_alb[i])) {   // coeur rose en haut a droite
-            SolidBrush hb(Color(150, 10, 20, 45)); g.FillEllipse(&hb, r.X + r.Width - 30, r.Y + 8, 22.0f, 22.0f);
-            Icon(g, IC_HEART, r.X + r.Width - 19, r.Y + 19, 14, Color(255, 255, 143, 168), 2.2f);
-        }
-        Pen pen(sel ? kAcc : hot ? WithA(kAcc, 0.6f) : Color(30, 255, 255, 255), sel ? 2.5f : 1.2f); g.DrawPath(&pen, &p);
-        if (r.Y >= kAlbGrid.Y - 1 && r.Y + r.Height <= kAlbGrid.Y + kAlbGrid.Height + 1) HotZone(r, UI_ALB + i);
-    }
-    g.Restore(st);
-    if (ms > 0) DrawScrollBar(g, kAlbGrid, sc, ms);
-    if (g_alb.empty()) Para(g, T(L"Pas encore de photo. En jeu, F8 lance la camÃ©ra drone ; clic gauche prend la photo.", L"No photo yet. In game, F8 starts the drone camera; left click takes the photo."), RectF(kAlbGrid.X, kAlbGrid.Y + 12, kAlbGrid.Width - 30, 60), 13.5f, kGrey);
-    else if (cells.empty()) Para(g, T(L"Pas encore de favori : choisis une photo, puis Â« Favori Â» Ã  droite.", L"No favorite yet: pick a photo, then \"Favorite\" on the right."), RectF(kAlbGrid.X, kAlbGrid.Y + 12, kAlbGrid.Width - 30, 60), 13.5f, kGrey);
-    {   // rangee du bas : ouvrir le dossier, diaporama, le chemin
-        float fy = c.Y + c.Height - 14 - 36;
-        UiButton(g, RectF(lx, fy, 150, 36), T(L"Ouvrir le dossier", L"Open the folder"), UI_ALB_FOLDER, false, IC_FOLDER, true, 11);
-        UiButton(g, RectF(lx + 160, fy, 118, 36), g_albSlide ? T(L"ArrÃªter", L"Stop") : T(L"Diaporama", L"Slideshow"), UI_ALB_SLIDE, g_albSlide, g_albSlide ? -1 : IC_PLAY, !cells.empty(), 11);
-        Text(g, T(L"Dossier : ", L"Folder: ") + AlbDir(), RectF(lx + 290, fy, lw - 290, 36), 12, FontStyleRegular, kGrey, StringAlignmentFar);
-    }
-    // a droite : la photo choisie
-    if (g_albSel < 0 || g_albSel >= (int)g_alb.size()) {
-        Icon(g, IC_IMAGE, v.X + v.Width / 2, v.Y + 220, 56, WithA(kGrey, 0.45f), 1.4f);
-        Para(g, T(L"Clique sur une photo pour la voir ici.", L"Click a photo to see it here."), RectF(v.X + 24, v.Y + 270, v.Width - 48, 50), 13, kGrey, StringAlignmentCenter);
-        return;
-    }
-    AlbPhoto &ph = g_alb[g_albSel];
-    if (g_albBigOf != ph.path) { delete g_albBig; g_albBig = LoadAnyImage(ph.path, NULL); g_albBigOf = ph.path; }
-    RectF ir(v.X + 16, v.Y + 16, v.Width - 32, 280);
-    std::wstring info = AlbWhen(ph.t);
-    if (g_albBig) {
-        float iw = (float)g_albBig->GetWidth(), ih = (float)g_albBig->GetHeight(), k = min(ir.Width / iw, ir.Height / ih);
-        RectF dr(ir.X + (ir.Width - iw * k) / 2, ir.Y + (ir.Height - ih * k) / 2, iw * k, ih * k);
-        GraphicsPath p; RoundRect(p, dr, 10);
-        GraphicsState s2 = g.Save(); g.SetClip(&p, CombineModeIntersect); g.SetInterpolationMode(InterpolationModeHighQualityBicubic); g.DrawImage(g_albBig, dr); g.Restore(s2);
-        wchar_t sz[64]; swprintf_s(sz, L"%u Ã— %u Â· ", g_albBig->GetWidth(), g_albBig->GetHeight());
-        info = sz + VhsSize(ph.bytes) + L" Â· " + info;
-        if (g_albSlide) {   // pastille d'avancement du diaporama, sur la photo
-            int pos = 0; for (int k = 0; k < (int)cells.size(); k++) if (cells[k].idx == g_albSel) pos = k;
-            std::wstring lab = T(L"Diaporama Â· ", L"Slideshow Â· ") + std::to_wstring(pos + 1) + L" / " + std::to_wstring(cells.size());
-            float pw = PillW(lab, 11) + 4;
-            Pill(g, RectF(dr.X + dr.Width - 8 - pw, dr.Y + 8, pw, 22), Color(170, 10, 20, 45), lab, Color(255, 255, 255, 255), 11);
-            DrawBar(g, RectF(dr.X + 10, dr.Y + dr.Height - 10, dr.Width - 20, 4), min(1.0f, (GetTickCount() - g_albSlideT) / (float)kAlbSlideMs));
-        }
-    }
-    Text(g, ph.name, RectF(v.X + 24, v.Y + 306, v.Width - 48, 26), 14, FontStyleBold, kInk, StringAlignmentNear);
-    Text(g, info, RectF(v.X + 24, v.Y + 334, v.Width - 48, 20), 12.5f, FontStyleRegular, kGrey, StringAlignmentNear);
-    float by = v.Y + 372, bw = v.Width - 48;
-    UiButton(g, RectF(v.X + 24, by, bw, 44), T(L"Ouvrir", L"Open"), UI_ALB_OPEN, true, IC_EYE); by += 54;
-    bool fav = AlbIsFav(ph);
-    UiButton(g, RectF(v.X + 24, by, bw, 44), fav ? T(L"Retirer des favoris", L"Remove from favorites") : T(L"Favori", L"Favorite"), UI_ALB_FAV, false, IC_HEART); by += 54;
-    UiButton(g, RectF(v.X + 24, by, bw, 44), T(L"Afficher dans le dossier", L"Show in folder"), UI_ALB_DIR, false, IC_FOLDER); by += 54;
-    bool arm = g_albDel == g_albSel && GetTickCount() - g_albDelT < 4000;
-    UiButton(g, RectF(v.X + 24, by, bw, 44), arm ? T(L"Confirmer ? (Corbeille)", L"Confirm? (Recycle Bin)") : T(L"Supprimer", L"Delete"), UI_ALB_DEL, false, IC_TRASH);
-}
-
-static void AlbClick(int id)
-{
-    if (id != UI_ALB_SLIDE) g_albSlide = false;   // (un clic arrete le diaporama)
-    if (id == UI_ALB_FOLDER) { std::wstring d = AlbDir(); CreateDirectoryW(d.c_str(), NULL); ShellOpen(d.c_str()); return; }
-    if (id >= UI_ALB_VIEW && id < UI_ALB_VIEW + 3) { g_albView = id - UI_ALB_VIEW; g_scroll[TAB_ALBUM] = 0; return; }
-    if (id == UI_ALB_SLIDE) {
-        g_albSlide = !g_albSlide;
-        if (g_albSlide) {
-            std::vector<AlbCell> cells; std::vector<AlbDay> days; float t = 0;
-            AlbLayout(cells, days, t);
-            bool shown = false;
-            for (auto &c : cells) if (c.idx == g_albSel) shown = true;
-            if (!shown && !cells.empty()) { g_albSel = cells[0].idx; g_albDel = -1; }
-            if (cells.empty()) g_albSlide = false;
-            g_albSlideT = GetTickCount();
-        }
-        return;
-    }
-    if (id >= UI_ALB) { int i = id - UI_ALB; if (i < (int)g_alb.size()) { g_albSel = i; g_albDel = -1; } return; }
-    if (g_albSel < 0 || g_albSel >= (int)g_alb.size()) return;
-    AlbPhoto &ph = g_alb[g_albSel];
-    if (id == UI_ALB_OPEN) { ShellOpen(ph.path.c_str()); return; }
-    if (id == UI_ALB_DIR) { std::wstring a = L"/select,\"" + ph.path + L"\""; ShellExecuteW(g_wnd, L"open", L"explorer.exe", a.c_str(), NULL, SW_SHOWNORMAL); return; }
-    if (id == UI_ALB_FAV) {
-        if (AlbIsFav(ph)) g_albFav.erase(ph.name); else g_albFav.insert(ph.name);
-        AlbFavSave();
-        return;
-    }
-    if (id == UI_ALB_DEL) {
-        if (g_albDel == g_albSel && GetTickCount() - g_albDelT < 4000) {
-            g_albDel = -1;
-            std::wstring from = ph.path; from.push_back(L'\0');   // (liste terminee par deux zeros)
-            SHFILEOPSTRUCTW op = {};
-            op.hwnd = g_wnd; op.wFunc = FO_DELETE; op.pFrom = from.c_str();
-            op.fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI;
-            if (SHFileOperationW(&op) == 0 && !op.fAnyOperationsAborted) {
-                if (g_albFav.erase(ph.name)) AlbFavSave();
-                SetStatus(K_OK, T(L"Photo mise Ã  la Corbeille", L"Photo moved to the Recycle Bin")); delete g_albBig; g_albBig = NULL; g_albBigOf.clear(); g_albSel = -1; AlbScan();
-            }
-            else SetStatus(K_ERR, T(L"Photo pas supprimÃ©e", L"Photo not deleted"));
-        } else { g_albDel = g_albSel; g_albDelT = GetTickCount(); SetStatus(K_WARN, T(L"Clique encore pour mettre la photo Ã  la Corbeille", L"Click again to move the photo to the Recycle Bin")); }
-    }
-}
-

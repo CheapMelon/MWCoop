@@ -1689,8 +1689,7 @@ static bool UiClick(int id)
     if (id == UI_PLACES_OPEN || id == UI_PLACES_EXPORT) { PlacesClick(id); return true; }   // (page Outils : placement des sieges, outils-places.inc)
     if (id >= UI_SAVE_NEW && id < UI_SAVE_END) { SaveClick(id); return true; }   // (saves.inc)
     if (id >= UI_BOB_TAB && id < UI_BOB_END) { BobClick(id); return true; }   // (onglet Bobines : bobines.inc)
-    if (id >= UI_VHS_OPEN && id < UI_ALB_OPEN) { VhsClick(id); return true; }   // (media.inc)
-    if (id >= UI_ALB_OPEN && id < UI_ALB + 4000) { AlbClick(id); return true; }
+    if (id >= UI_VHS_OPEN && id < 3490) { VhsClick(id); return true; }   // (media.inc)
     if (id == UI_LOG_CLEAR) {   // second clic dans les 4 s : les parties rangees a la corbeille
         if (g_logDelKey == L"**" && GetTickCount() - g_logDelT < 4000) { g_logDelKey.clear(); LogsDeleteAll(); }
         else { g_logDelKey = L"**"; g_logDelT = GetTickCount(); SetStatus(K_WARN, T(L"Clique encore pour mettre toutes les parties rangées à la corbeille", L"Click again to move every stored session to the Recycle Bin")); }
