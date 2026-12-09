@@ -660,7 +660,7 @@ static void DrawBob(Graphics &g)
         Para(g, T(L"Aucun film dans cette partie. Filme au caméscope, importe une vidéo ici ou en jeu (bobine en main, R), ou reçois-en d'un autre joueur.", L"No film in this game. Record with the camcorder, import a video here or in game (reel in hand, R), or receive some from another player."),
              RectF(lr.X, lr.Y + 12, lr.Width - 30, 60), 13.5f, kGrey);
     } else {
-        float ms = BobMaxScroll(), sc = g_scroll[TAB_VHS] = min(g_scroll[TAB_VHS], ms);
+        float ms = BobMaxScroll(), sc = g_scroll[TAB_HOME] = min(g_scroll[TAB_HOME], ms);
         GraphicsState st = g.Save(); g.SetClip(lr, CombineModeIntersect);
         for (int i = 0; i < (int)g_bob.size(); i++) {
             BobFilm &f = g_bob[i];
@@ -766,12 +766,12 @@ static void DrawBob(Graphics &g)
 
 static void BobClick(int id)
 {
-    if (id == UI_BOB_TAB) { if (g_tab != TAB_VHS) GoPage(TAB_VHS); if (!g_mediaBob) { g_mediaBob = true; g_scroll[TAB_VHS] = 0; } g_vhsEdit = -1; BobEnter(); return; }
+    if (id == UI_BOB_TAB) { if (g_tab != TAB_HOME) GoPage(TAB_HOME); if (!g_mediaBob) { g_mediaBob = true; g_scroll[TAB_HOME] = 0; } g_vhsEdit = -1; BobEnter(); return; }
     if (id == UI_BOB_PREV || id == UI_BOB_NEXT) {
         if (g_bobSlots.empty()) return;
         int i = BobSlotIndex(), n = (int)g_bobSlots.size();
         i = ((i < 0 ? 0 : i) + (id == UI_BOB_NEXT ? 1 : n - 1)) % n;
-        g_bobProf = g_bobSlots[i].prof; g_bobSelId.clear(); g_bobChk.clear(); g_bobEdit = false; g_bobDelT = 0; g_scroll[TAB_VHS] = 0;
+        g_bobProf = g_bobSlots[i].prof; g_bobSelId.clear(); g_bobChk.clear(); g_bobEdit = false; g_bobDelT = 0; g_scroll[TAB_HOME] = 0;
         BobScan(); return;
     }
     if (id == UI_BOB_REFRESH) { g_bobEdit = false; BobEnter(); return; }

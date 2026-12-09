@@ -230,7 +230,6 @@ static void GoPage(int p)
     g_focus = -1; g_optHot = -1; g_lobbyOpts = false;
     if (p == TAB_NOTES) NotesMarkSeen();
     if (p == TAB_LOGS) { LogsScan(); CrashSeen(); }
-    if (p == TAB_VHS) { g_vhsEdit = -1; g_mediaBob = false; VhsScan(); }   // (la barre ouvre VHS ; l'onglet Bobines remet g_mediaBob ensuite)
     if (p == TAB_CARNET) CarnetEnter();
     if (p == TAB_SAVES) { g_saveEdit = -1; SavesScan(); }
     if (p == TAB_MODS || p == TAB_CONTENT) MscScan();
@@ -564,11 +563,7 @@ static void DrawHeader(Graphics &g)
     case TAB_API: title = T(L"API pour les moddeurs", L"API for modders"); sub = T(L"MWCoop.CoopApi : la doc, la DLL et un exemple", L"MWCoop.CoopApi: docs, DLL and an example"); break;
     case TAB_CARNET: title = T(L"Carnet du copilote", L"Co-driver's pace notes"); sub = T(L"Tes notes sur le trac\351 des sp\351ciales du rallye : le copilote les lit en jeu, carnet en main.", L"Your notes on the rally stages' layout: the co-driver reads them in game, notebook in hand."); break;
     case TAB_TOOLS: title = T(L"Outils", L"Tools"); sub = T(L"Des programmes à part pour aller plus loin, à télécharger d'un clic.", L"Separate programs to go further, downloaded in one click."); break;
-    case TAB_VHS:
-        if (g_tab == TAB_VHS && g_mediaBob) { title = T(L"Bobines de cinéma", L"Cinema reels"); sub = T(L"Les films de chaque partie : importer, renommer, exporter, faire de la place.", L"The films of each game: import, rename, export, free up space."); break; }
-        if (g_game == GAME_MSC) { title = T(L"Album", L"Album"); sub = T(L"Les photos prises au drone.", L"The photos taken with the drone."); break; }   // (pas de VHS sur MSC)
-        title = T(L"VHS", L"VHS"); sub = T(L"Tes cassettes pour la télé du salon.", L"Your tapes for the living-room TV."); break;
-    case TAB_SAVES: title = T(L"Sauvegardes", L"Saves"); sub = T(L"Tes parties, dont la sauvegarde solo du jeu. L'hôte choisit laquelle lancer ; les invités la reçoivent.", L"Your games, including the game's solo save. The host picks which one to start; guests receive it."); break;
+    case TAB_SAVES: title = T(L"Sauvegardes", L"Saves"); sub = T(L"Tes parties, dont la sauvegarde solo du jeu. L'h\u00F4te choisit laquelle lancer ; les invit\u00E9s la re\u00E7oivent.", L"Your games, including the game's solo save. The host picks which one to start; guests receive it."); break;
     }
     // commandes de droite : fermer, reduire, theme, langue | API moddeurs, Journaux, Credits (retour de JD, 18/10 : comme
     // avant le rework), puis celles de la page.
@@ -625,7 +620,6 @@ static void DrawHeader(Graphics &g)
             UiSeg(g, r, lab, g_tab == TAB_CONTENT ? 0 : 1, UI_SEG, 13);
             right -= w + 10;
         } else if (g_tab == TAB_SKIN) { g_persoTabRight = right; PersoTabsDraw(g); right -= PersoTabsW() + 10; }   // (Tenue / Visage : tenue.inc)
-        else if (g_tab == TAB_VHS) { g_mediaTabRight = right; MediaTabsDraw(g); right -= MediaTabsW() + 10; }   // (VHS : media.inc)
         else if (g_tab == TAB_WIKI || g_tab == TAB_NOTES || g_tab == TAB_CREDITS) DrawGuideHead(g, right);   // (Chercher, Guide / Nouveautes / Credits : wiki.inc)
         else if (g_tab == TAB_LOBBY) DrawLobbyHeadControls(g, right);
         else if (g_tab == TAB_GFX || g_tab == TAB_COOP) DrawSetSearchBox(g, right);   // (Chercher un reglage)
@@ -1517,7 +1511,6 @@ static void DrawUI(Graphics &g)
     case TAB_TOOLS: DrawToolsPage(g); break;
     case TAB_CREDITS: DrawCreditsPage(g); break;
     case TAB_WIKI: DrawWikiPage(g); break;
-    case TAB_VHS: DrawVhs(g); break;
     case TAB_SAVES: DrawSaves(g); break;
     default: DrawHome(g); break;
     }
