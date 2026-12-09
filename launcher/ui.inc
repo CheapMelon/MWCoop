@@ -22,146 +22,19 @@ static void BezPath(GraphicsPath &p, std::initializer_list<float> v)
 static void SceneDraw(Graphics &g)
 {
     bool dk = g_dark;
-    const ScenePal &pal = ScenePalette();   // (couleurs du theme : launcher.cpp)
     RectF c(0, 0, kCardW, kCardH);
-    {   // ciel
-        LinearGradientBrush sky(RectF(0, -1, kCardW, kCardH + 2), Color(255, 0, 0, 0), Color(255, 0, 0, 0), LinearGradientModeVertical);
-        REAL pos[4] = { 0, 0.45f, 0.78f, 1 };
-        sky.SetInterpolationColors(pal.sky, pos, 4);
-        g.FillRectangle(&sky, c);
-    }
-    {   // aurore (sombre) ou voiles roses (clair) : formes nettes dans une petite image, agrandie = floue
-        const int lw = 256, lh = 160;
-        Bitmap low(lw, lh, PixelFormat32bppPARGB);
-        {
-            Graphics lg(&low);
-            lg.SetSmoothingMode(SmoothingModeAntiAlias);
-            lg.Clear(Color(0, 0, 0, 0));
-            lg.ScaleTransform(lw / kCardW, lh / kCardH);
-            auto band = [&](std::initializer_list<float> top, std::initializer_list<float> bot, const Color *cols, int n, float alpha) {
-                GraphicsPath p;
-                BezPath(p, top);
-                std::vector<float> b(bot);
-                std::vector<PointF> pts;
-                for (size_t i = 0; i + 1 < b.size(); i += 2) pts.push_back(PointF(b[i], b[i + 1]));
-                PointF lp;
-                p.GetLastPoint(&lp);
-                p.AddLine(lp, pts[0]);   // (le bas, de droite a gauche)
-                p.AddBeziers(pts.data(), (INT)pts.size());
-                p.CloseFigure();
-                LinearGradientBrush lb(RectF(-60, 0, 1460, 10), Color(0, 0, 0, 0), Color(0, 0, 0, 0), LinearGradientModeHorizontal);
-                std::vector<Color> cc(cols, cols + n);
-                for (auto &x : cc) x = Color((BYTE)(x.GetA() * alpha), x.GetR(), x.GetG(), x.GetB());
-                std::vector<REAL> ps;
-                for (int i = 0; i < n; i++) ps.push_back(n == 4 ? (i == 0 ? 0 : i == 1 ? 0.3f : i == 2 ? 0.65f : 1) : i / (float)(n - 1));
-                lb.SetInterpolationColors(cc.data(), ps.data(), n);
-                lg.FillPath(&lb, &p);
-            };
-            float af = g_aurore == 0 ? 0.0f : g_aurore == 1 ? 0.45f : 1.0f;   // (Reglages > Theme : aurore off, calme, vivante)
-            if (dk && af > 0) {   // (nuit : trois voiles aux couleurs du theme -- bleu-vert et violet, verts seuls, ambre et orange)
-                band({ -60, 250, 160, 120, 330, 300, 560, 180, 790, 60, 900, 60, 1140, 170, 1380, 280, 1360, 140, 1400, 120 },
-                     { 1400, 230, 1180, 260, 1010, 170, 780, 290, 550, 410, 380, 330, 160, 300, -60, 270, -40, 330, -60, 340 }, pal.aurA, 4, af);
-                band({ -40, 140, 220, 60, 420, 200, 700, 110, 980, 20, 1080, 30, 1320, 90 },
-                     { 1320, 150, 1060, 120, 900, 200, 640, 190, 380, 180, 200, 170, -40, 220 }, pal.aurB, 4, af);
-                band({ 300, 330, 520, 260, 760, 380, 1000, 300, 1240, 220, 1240, 270, 1320, 300 },
-                     { 1320, 350, 1080, 360, 900, 400, 640, 390, 380, 380, 380, 380, 300, 380 }, pal.aurA, 4, 0.6f * af);
-            } else if (af > 0) {
-                band({ -60, 250, 160, 160, 330, 300, 560, 220, 790, 140, 900, 120, 1140, 200, 1380, 280, 1360, 180, 1400, 160 },
-                     { 1400, 260, 1180, 290, 1010, 220, 780, 320, 550, 410, 380, 350, 160, 330, -60, 300, -40, 350, -60, 360 }, pal.aurA, 4, 0.9f * af);
-            }
-        }
-        const int tw = 48, th = 30;
-        Bitmap tiny(tw, th, PixelFormat32bppPARGB);
-        {
-            Graphics tg(&tiny);
-            tg.Clear(Color(0, 0, 0, 0));
-            tg.SetInterpolationMode(InterpolationModeHighQualityBilinear);
-            tg.SetPixelOffsetMode(PixelOffsetModeHalf);
-            tg.DrawImage(&low, RectF(0, 0, (REAL)tw, (REAL)th));
-        }
-        g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
-        ImageAttributes ia;
-        ia.SetWrapMode(WrapModeTileFlipXY);
-        g.DrawImage(&tiny, RectF(0, 0, kCardW, kCardH), 0, 0, (REAL)tw, (REAL)th, UnitPixel, &ia);
-    }
-    bool msc = g_game == GAME_MSC;   // (ete : moins d'etoiles, soleil bas au lieu de la lune, pas de neige)
-    if (dk) {   // etoiles
-        SolidBrush sb(Color(200, 230, 238, 255));
-        for (int i = 0; i < (msc ? 30 : 90); i++) {
-            float x = Rnd01(i, 81) * kCardW, y = Rnd01(i, 82) * 330, r = 0.5f + Rnd01(i, 83) * 0.9f;
-            sb.SetColor(Color((BYTE)(90 + 140 * Rnd01(i, 84)), 230, 238, 255));
-            g.FillEllipse(&sb, x - r, y - r, 2 * r, 2 * r);
-        }
-    }
-    if (msc) {   // soleil : bas sur l'horizon, orange (soir d'ete), ou haut et blanc (jour)
-        float mx = 1090, my = dk ? 470.0f : 120.0f, rad = dk ? 260.0f : 150.0f;
-        GraphicsPath gp; gp.AddEllipse(mx - rad, my - rad, 2 * rad, 2 * rad);
-        PathGradientBrush pg(&gp);
-        pg.SetCenterColor(dk ? Color(200, 255, 170, 90) : Color(200, 255, 252, 230));
-        Color edge(0, 255, 200, 120); int one = 1;
-        pg.SetSurroundColors(&edge, &one);
-        g.FillPath(&pg, &gp);
-        SolidBrush disc(dk ? Color(255, 255, 196, 120) : Color(255, 255, 250, 225));
-        g.FillEllipse(&disc, mx - 34, my - 34, 68.0f, 68.0f);
-    } else {   // lune (sombre) ou soleil pale (clair)
-        float mx = 1090, my = dk ? 120.0f : 150.0f;
-        GraphicsPath gp; gp.AddEllipse(mx - 130, my - 130, 260.0f, 260.0f);
-        PathGradientBrush pg(&gp);
-        pg.SetCenterColor(dk ? Color(120, 234, 244, 255) : Color(170, 255, 246, 220));
-        Color edge(0, 255, 255, 255); int one = 1;
-        pg.SetSurroundColors(&edge, &one);
-        g.FillPath(&pg, &gp);
-        SolidBrush disc(dk ? Color(255, 238, 245, 255) : Color(235, 255, 250, 232));
-        g.FillEllipse(&disc, mx - 30, my - 30, 60.0f, 60.0f);
-        if (dk) { SolidBrush cr(Color(255, 215, 227, 245)); g.FillEllipse(&cr, mx - 16, my - 14, 12.0f, 12.0f); g.FillEllipse(&cr, mx + 6, my + 6, 8.0f, 8.0f); }
-    }
-    {   // collines : lointaines, proches (adoucies)
-        PointF far_[] = { PointF(0, 560), PointF(120, 478), PointF(210, 516), PointF(330, 440), PointF(470, 516), PointF(590, 456), PointF(720, 526), PointF(860, 446), PointF(990, 508), PointF(1120, 456), PointF(1280, 516) };
-        GraphicsPath fp; fp.AddCurve(far_, 11, 0.45f); fp.AddLine(PointF(1280, 516), PointF(1280, 800)); fp.AddLine(PointF(1280, 800), PointF(0, 800)); fp.CloseFigure();
-        SolidBrush fb(pal.farHill); g.FillPath(&fb, &fp);
-        PointF near_[] = { PointF(0, 600), PointF(90, 562), PointF(200, 588), PointF(300, 548), PointF(430, 598), PointF(560, 562), PointF(700, 606), PointF(820, 566), PointF(960, 598), PointF(1100, 562), PointF(1280, 598) };
-        GraphicsPath np; np.AddCurve(near_, 11, 0.45f); np.AddLine(PointF(1280, 598), PointF(1280, 800)); np.AddLine(PointF(1280, 800), PointF(0, 800)); np.CloseFigure();
-        SolidBrush nb(pal.nearHill); g.FillPath(&nb, &np);
-    }
-    {   // sapins
-        SolidBrush ink(pal.treeInk), snow(pal.treeSnow);
-        for (int i = 0; i < 48; i++) {
-            if (Rnd01(i, 91) < 0.22f) continue;
-            float x = i * 27.5f + Rnd01(i, 92) * 16 - 8, base = 652 + Rnd01(i, 93) * 12, h = 44 + Rnd01(i, 94) * 66;
-            if (x > 900 && x < 1080) h *= 0.6f;   // (devant la maison : plus petits)
-            SceneSpruce(g, x, base, h, &ink, &snow);
-        }
-    }
-    {   // neige au sol, congere
-        GraphicsPath sp;
-        BezPath(sp, { 0, 660, 220, 630, 420, 650, 640, 640, 860, 630, 1060, 628, 1280, 650 });
-        sp.AddLine(PointF(1280, 650), PointF(1280, 800)); sp.AddLine(PointF(1280, 800), PointF(0, 800)); sp.CloseFigure();
-        LinearGradientBrush sb(RectF(0, 625, kCardW, 180), pal.snow0, pal.snow1, LinearGradientModeVertical);
-        g.FillPath(&sb, &sp);
-        GraphicsPath dp;
-        BezPath(dp, { 0, 700, 260, 680, 520, 712, 780, 696, 1040, 680, 1140, 690, 1280, 704 });
-        dp.AddLine(PointF(1280, 704), PointF(1280, 800)); dp.AddLine(PointF(1280, 800), PointF(0, 800)); dp.CloseFigure();
-        SolidBrush db(pal.drift); g.FillPath(&db, &dp);
-    }
-    {   // maison eclairee et vieille voiture
-        GraphicsPath gp; gp.AddEllipse(865.0f, 492.0f, 240.0f, 240.0f);
-        PathGradientBrush pg(&gp);
-        pg.SetCenterColor(dk ? Color(140, 255, 179, 71) : Color(70, 255, 179, 71));
-        Color edge(0, 255, 179, 71); int one = 1;
-        pg.SetSurroundColors(&edge, &one);
-        g.FillPath(&pg, &gp);
-        SolidBrush wall(Color(255, 74, 42, 36)), roofD(Color(255, 58, 34, 32)), roofS(msc ? Color(255, 70, 40, 36) : dk ? Color(255, 223, 233, 247) : Color(255, 250, 252, 255)), win(Color(255, 255, 199, 106)), door(Color(255, 36, 19, 15));
-        g.FillRectangle(&wall, 922.0f, 586.0f, 128.0f, 62.0f);
-        PointF rs[] = { PointF(908, 590), PointF(986, 540), PointF(1064, 590) }; g.FillPolygon(&roofS, rs, 3);
-        PointF rd[] = { PointF(916, 592), PointF(986, 548), PointF(1056, 592) }; g.FillPolygon(&roofD, rd, 3);
-        g.FillRectangle(&roofD, 1022.0f, 548.0f, 12.0f, 28.0f);
-        g.FillRectangle(&win, 938.0f, 602.0f, 22.0f, 20.0f); g.FillRectangle(&win, 1012.0f, 602.0f, 22.0f, 20.0f);
-        g.FillRectangle(&door, 976.0f, 610.0f, 18.0f, 38.0f);
-        SolidBrush car(msc ? Color(255, 214, 104, 40) : Color(255, 20, 29, 51)), wheel(Color(255, 7, 12, 24));   // (MSC : la Satsuma orange)
-        GraphicsPath cp; RoundRect(cp, RectF(1080, 626, 74, 18), 5); g.FillPath(&car, &cp);
-        PointF top[] = { PointF(1094, 626), PointF(1104, 612), PointF(1134, 612), PointF(1144, 626) }; g.FillPolygon(&car, top, 4);
-        if (!msc) { PointF sn[] = { PointF(1094, 612), PointF(1104, 606), PointF(1134, 606), PointF(1140, 612) }; g.FillPolygon(&roofS, sn, 4); }
-        g.FillEllipse(&wheel, 1091.0f, 638.0f, 14.0f, 14.0f); g.FillEllipse(&wheel, 1131.0f, 638.0f, 14.0f, 14.0f);
+    // Solid dark background
+    SolidBrush bg(dk ? Color(255, 15, 20, 35) : Color(255, 40, 50, 70));
+    g.FillRectangle(&bg, c);
+    
+    // Snowfall
+    SolidBrush sb(dk ? Color(200, 230, 238, 255) : Color(180, 240, 248, 255));
+    bool msc = g_game == GAME_MSC;
+    for (int i = 0; i < (msc ? 30 : 90); i++) {
+        float x = Rnd01(i, 81) * kCardW, y = Rnd01(i, 82) * kCardH, r = 0.5f + Rnd01(i, 83) * 0.9f;
+        sb.SetColor(Color((BYTE)(dk ? 90 + 140 * Rnd01(i, 84) : 120 + 100 * Rnd01(i, 84)), 
+                           dk ? 230 : 240, dk ? 238 : 248, 255));
+        g.FillEllipse(&sb, x - r, y - r, 2 * r, 2 * r);
     }
 }
 
