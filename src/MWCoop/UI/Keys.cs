@@ -41,7 +41,6 @@ namespace MWCoop
         public static KeyCode DroneRollLeft { get { return Get("DronePencherG", Azerty ? KeyCode.A : KeyCode.Q); } }
         public static KeyCode DroneRollRight { get { return Get("DronePencherD", KeyCode.E); } }
         public static KeyCode DroneReset { get { return Get("DroneRecentrer", KeyCode.X); } }
-        public static KeyCode DronePhoto { get { return Get("DronePhoto", KeyCode.Mouse0); } }
         public static KeyCode DroneGrid { get { return Get("DroneGrille", KeyCode.G); } }
         public static KeyCode DroneHud { get { return Get("DroneInterface", KeyCode.H); } }
 

@@ -31,9 +31,9 @@ namespace MWCoop
         static Quaternion eyeSaved;
         static Vector3 pos, vel;
         static float yaw, pitch, roll, fov = 60f, baseFov = 60f, camFov;
-        static bool showUi = true, grid = true, hooked, capturing;
+        static bool showUi = true, grid = true, hooked;
         static Vector3 eyeLocal; static Quaternion eyeLocalRot; static bool moved; static int lastFrame = -1;
-        static float nextSend, flashUntil = -1, savedAt = -100; static string savedName;
+        static float nextSend, flashUntil = -1;
         static Light flashLight;
 
         public static void OnLevelLoaded()
@@ -165,7 +165,6 @@ namespace MWCoop
             if (Input.GetKeyDown(Keys.DroneReset)) { roll = 0f; fov = baseFov; }
             if (Input.GetKeyDown(Keys.DroneGrid)) grid = !grid;
             if (Input.GetKeyDown(Keys.DroneHud)) showUi = !showUi;
-            if (Input.GetKeyDown(Keys.DronePhoto) && !capturing && Core.I != null) Core.I.StartCoroutine(Shoot());
         }
 
         // Deplacement par glissement : un obstacle (pas le joueur, pas un declencheur) arrete le drone a 15 cm.
@@ -213,62 +212,6 @@ namespace MWCoop
         {
             yield return new WaitForEndOfFrame();
             PutBack();
-        }
-
-        // ---------------------------------------------------------------- photo
-        static string Folder
-        {
-            get
-            {
-                string f = Config.Get("Coop", "DossierPhotos", "");
-                if (f.Length == 0)
-                {
-                    string pics = "";
-                    try { pics = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyPictures); } catch { }
-                    f = System.IO.Path.Combine(pics.Length > 0 ? pics : Log.DataDir, "CoopPictures");
-                }
-                return f;
-            }
-        }
-
-        static IEnumerator Shoot()
-        {
-            capturing = true;
-            Flash(pos, true);   // (lumiere allumee avant le rendu : elle eclaire la photo)
-            yield return new WaitForEndOfFrame();
-            string name = null;
-            try
-            {
-                var tex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
-                tex.Apply();
-                byte[] png = tex.EncodeToPNG();
-                Object.Destroy(tex);
-                string dir = Folder;
-                System.IO.Directory.CreateDirectory(dir);
-                name = "MWCoop_" + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + ".png";
-                string path = System.IO.Path.Combine(dir, name);
-                for (int i = 2; System.IO.File.Exists(path); i++) { name = "MWCoop_" + System.DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + "_" + i + ".png"; path = System.IO.Path.Combine(dir, name); }
-                System.IO.File.WriteAllBytes(path, png);
-                Log.Info("drone : photo " + path + " (" + Screen.width + "x" + Screen.height + ", " + png.Length / 1024 + " Ko)");
-            }
-            catch (System.Exception e) { Log.Warn("drone : photo pas enregistree : " + e.Message); name = null; }
-            capturing = false;
-            savedName = name; savedAt = Time.realtimeSinceStartup;
-            Shutter(null);
-            if (Session.RemoteCount > 0) Session.SendAll(new NetWriter(Msg.Job).U8(Session.LocalId).Str("@flash").Vec(pos), true);
-        }
-
-        // Flash : lumiere ponctuelle 0,12 s au drone (et blanc a l'ecran chez celui qui prend la photo, apres l'image).
-        static void Flash(Vector3 at, bool local)
-        {
-            var go = new GameObject("MWCoop flash");
-            go.transform.position = at;
-            Light l = go.AddComponent<Light>();
-            l.type = LightType.Point; l.range = 14f; l.intensity = 3.5f; l.color = new Color(1f, 0.97f, 0.92f);
-            l.shadows = LightShadows.None;
-            if (local) { if (flashLight != null) Object.Destroy(flashLight.gameObject); flashLight = l; flashUntil = Time.realtimeSinceStartup + 0.12f; }
-            else Object.Destroy(go, 0.12f);
         }
 
         // ---------------------------------------------------------------- viseur (Core.OnGUI)
@@ -322,8 +265,6 @@ namespace MWCoop
             Style.Round(new Rect(ir.x + Style.Px(12), ir.center.y - Style.Px(5), Style.Px(10), Style.Px(10)), Style.Px(5), new Color(0.95f, 0.25f, 0.22f, 0.55f + 0.45f * Mathf.PingPong(now * 1.6f, 1f)));
             Style.Text(new Rect(ir.x + Style.Px(26), ir.y, iw - Style.Px(30), ih), info, 15, TextAnchor.MiddleCenter, Style.White);
             Legend();
-            if (now - savedAt < 4f && savedName != null)
-                Hint(Lang.T("Photo enregistrée : CoopPictures\\", "Photo saved: CoopPictures\\") + savedName);
         }
 
         static void Corners(Rect r, float len, float th, Color c)
@@ -354,7 +295,6 @@ namespace MWCoop
                 new KeyValuePair<string, string>(Lang.T("Molette", "Wheel") + ", " + Keys.Label(Keys.DroneZoomIn) + " / " + Keys.Label(Keys.DroneZoomOut), Lang.T("Zoom", "Zoom")),
                 new KeyValuePair<string, string>(Keys.Label(Keys.DroneRollLeft) + " / " + Keys.Label(Keys.DroneRollRight), Lang.T("Pencher", "Tilt")),
                 new KeyValuePair<string, string>(Keys.Label(Keys.DroneReset), Lang.T("Recentrer", "Reset")),
-                new KeyValuePair<string, string>(Keys.Label(Keys.DronePhoto), Lang.T("Prendre la photo", "Take the photo")),
                 new KeyValuePair<string, string>(Keys.Label(Keys.DroneGrid), Lang.T("Grille", "Grid")),
                 new KeyValuePair<string, string>(Keys.Label(Keys.DroneHud), Lang.T("Cacher l'interface", "Hide interface")),
                 new KeyValuePair<string, string>(Keys.Label(Keys.Drone), Lang.T("Quitter le drone", "Leave the drone")),
@@ -402,13 +342,6 @@ namespace MWCoop
             }
             if (now - r.LastAt > 0.01f) { r.Vel = Vector3.Lerp(r.Vel, (p - r.Last) / Mathf.Max(0.02f, now - r.LastAt), 0.5f); }
             r.Last = p; r.LastAt = now; r.Target = p; r.TargetRot = q; r.SeenAt = now;
-        }
-
-        public static void OnFlash(int who, Vector3 p)
-        {
-            if (who == Session.LocalId) return;
-            Flash(p, false);
-            Shutter(p);
         }
 
         static void UpdateRemotes()
@@ -525,38 +458,6 @@ namespace MWCoop
             hum = AudioClip.Create("MWCoop drone", n, 1, rate, false);
             hum.SetData(d, 0);
             return hum;
-        }
-
-        // Declic de l'obturateur : deux claquements (ouverture, fermeture), au drone (null : chez soi, sans position).
-        static void Shutter(Vector3? at)
-        {
-            if (click == null)
-            {
-                const int rate = 22050; int n = (int)(rate * 0.16f);
-                var d = new float[n];
-                var rnd = new System.Random(3);
-                for (int i = 0; i < n; i++)
-                {
-                    float t = (float)i / rate, v = 0f;
-                    foreach (float s0 in new[] { 0f, 0.075f })
-                    {
-                        float u = t - s0;
-                        if (u < 0f) continue;
-                        float env = Mathf.Exp(-u * 160f);
-                        v += env * (((float)rnd.NextDouble() * 2f - 1f) * 0.7f + Mathf.Sin(2 * Mathf.PI * 2300f * u) * 0.5f);
-                    }
-                    d[i] = Mathf.Clamp(v * 0.8f, -1f, 1f);
-                }
-                click = AudioClip.Create("MWCoop declic", n, 1, rate, false);
-                click.SetData(d, 0);
-            }
-            var go = new GameObject("MWCoop declic");
-            AudioSource a = go.AddComponent<AudioSource>();
-            a.clip = click; a.volume = 0.8f;
-            if (at.HasValue) { go.transform.position = at.Value; a.spatialBlend = 1f; a.rolloffMode = AudioRolloffMode.Linear; a.minDistance = 1f; a.maxDistance = 30f; }
-            else a.spatialBlend = 0f;
-            a.Play();
-            Object.Destroy(go, 1f);
         }
 
         // ---------------------------------------------------------------- essais

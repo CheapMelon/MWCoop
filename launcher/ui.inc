@@ -254,25 +254,24 @@ static void PageOk() { int back = g_snapFrom >= 0 && !PageSnap(g_snapFrom) && Pa
 
 // ---- barre de navigation
 struct NavItem { int page, icon; const wchar_t *fr, *en; };
-// Rangement de la maquette validee par JD (17/10) : JOUER / MOI / REGLAGES / MEDIA & AIDE -- une page = une tache ;
+// Rangement de la maquette validee par JD (17/10) : JOUER / MOI / REGLAGES -- une page = une tache ;
 // les options d'un salon se reglent dans le salon, les reglages durables dans Reglages (Jeu = graphismes, Co-op).
 static const NavItem kNav[] = {
     { TAB_HOME, IC_HOME, L"Accueil", L"Home" }, { TAB_LOBBY, IC_USERS, L"Salon", L"Lobby" }, { TAB_SAVES, IC_FILE, L"Sauvegardes", L"Saves" },
     { TAB_SKIN, IC_SHIRT, L"Personnage", L"Character" }, { TAB_CAR, IC_CAR, L"Voiture", L"Car" }, { TAB_CONTENT, IC_BOX, L"Contenu envoy\351", L"Sent content" },
     { TAB_GFX, IC_SLIDERS, L"Jeu", L"Game" }, { TAB_COOP, IC_GLOBE, L"Co-op", L"Co-op" }, { TAB_MODS, IC_PUZZLE, L"Mods", L"Mods" },
-    { TAB_ALBUM, IC_IMAGE, L"Album", L"Album" },   // (MEDIA : media.inc, demande de JD, 13/10)
     { TAB_WIKI, IC_BOOK, L"Guide", L"Guide" },   // (guide des joueurs, wiki.inc)
     { TAB_NOTES, IC_SPARK, L"Nouveaut\351s", L"What's new" } };
 // Journaux et API moddeurs : boutons de l'en-tete, a gauche de la langue (demande de JD, 07/10 : place liberee a gauche).
-static const int kNavGroupN[] = { 3, 3, 2, 3 };   // pages de chaque groupe, dans l'ordre de kNav
-static const int kNavGroups = 4;
-static const wchar_t *kNavGroupFr[] = { L"JOUER", L"MOI", L"RÉGLAGES", L"MÉDIA & AIDE" }, *kNavGroupEn[] = { L"PLAY", L"ME", L"SETTINGS", L"MEDIA & HELP" };
+static const int kNavGroupN[] = { 3, 3, 4 };   // pages de chaque groupe, dans l'ordre de kNav
+static const int kNavGroups = 3;
+static const wchar_t *kNavGroupFr[] = { L"JOUER", L"MOI", L"RÉGLAGES" }, *kNavGroupEn[] = { L"PLAY", L"ME", L"SETTINGS" };
 static Bitmap *g_logo;
 // Groupes pliables (demande de JD, 10/10) : MON PERSONNAGE, PARTAGE, JEU (pas JOUER ni INFOS). Plies : [Lanceur] RailPlie
 // (numeros de groupe). La page ouverte reste montree meme dans un groupe plie ; tout est deplie pendant la visite guidee.
 static bool TutoActive();   // (tuto.inc)
 static int g_railFold = -1;   // bits des groupes plies (-1 : pas encore lu)
-static bool RailFoldable(int k) { return k >= 1 && k <= 3; }   // (MOI, REGLAGES, MEDIA & AIDE)
+static bool RailFoldable(int k) { return k >= 1 && k <= 2; }   // (MOI, REGLAGES)
 static bool RailFolded(int k)
 {
     if (g_railFold < 0) {
