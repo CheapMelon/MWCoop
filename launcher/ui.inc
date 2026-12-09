@@ -19,18 +19,8 @@ static void BezPath(GraphicsPath &p, std::initializer_list<float> v)
     for (auto it = v.begin(); it != v.end(); it += 2) pts.push_back(PointF(*it, *(it + 1)));
     p.AddBeziers(pts.data(), (INT)pts.size());
 }
-static Bitmap *g_bgScene = NULL;
-
 static void SceneDraw(Graphics &g)
 {
-    if (!g_bgScene) g_bgScene = LoadPngRes(12);
-    if (g_bgScene)
-    {
-        g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
-        g.DrawImage(g_bgScene, RectF(0, 0, kCardW, kCardH), 0, 0, (REAL)g_bgScene->GetWidth(), (REAL)g_bgScene->GetHeight(), UnitPixel);
-        return;
-    }
-    // Fallback: original procedural scene
     bool dk = g_dark;
     const ScenePal &pal = ScenePalette();   // (couleurs du theme : launcher.cpp)
     RectF c(0, 0, kCardW, kCardH);

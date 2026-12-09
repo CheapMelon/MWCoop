@@ -40,8 +40,6 @@
 62 RCDATA "carnet\\symboles.png"
 // Carnet du copilote : police manuscrite Caveat (SIL OFL 1.1, licence carnet\Caveat-OFL.txt), la meme que le mod
 63 RCDATA "carnet\Caveat-Regular.ttf"
-// 12 : background image for launcher scene (mywintercarbg.png from root)
-12 RCDATA "mywintercarbg.png"
 
 1 VERSIONINFO
 FILEVERSION MWV_NUM
