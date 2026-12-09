@@ -300,10 +300,8 @@ static void VhsTick()   // (Tick, chaque image)
 }
 
 // ---- saisie du titre (WM_CHAR, avant le reste)
-static bool g_albSlide;   // (Album : diaporama en cours -- Echap l'arrete)
 static bool VhsChar(wchar_t c)
 {
-    if (g_tab == TAB_ALBUM) { if (c == 27 && g_albSlide) { g_albSlide = false; return true; } return false; }
     if (g_tab == TAB_VHS && g_mediaBob) return BobChar(c);
     if (g_tab != TAB_VHS || g_vhsEdit < 0) return false;
     if (c == 8) { if (!g_vhsEditText.empty()) g_vhsEditText.pop_back(); }
@@ -508,25 +506,24 @@ static bool VhsExportTick()
     return true;
 }
 
-// Onglets de la page MEDIA (Bobines / Album), dessines par l.en-tete : zones UI_BOB_TAB (Bobines, bobines.inc) et UI_VHS_TAB + 1 (Album).
-// bobines.inc) et UI_VHS_TAB + 1 (Album).
-static float MediaTabsW() { return PillW(T(L"Bobines", L"Reels"), 13) + 16 + 6 + PillW(T(L"Album", L"Album"), 13) + 16; }
+// Onglets de la page MEDIA (Bobines), dessines par l.en-tete : zone UI_BOB_TAB (Bobines, bobines.inc).
+static float MediaTabsW() { return PillW(T(L"Bobines", L"Reels"), 13) + 16; }
 static RectF MediaTabRect(int k)   // (bulle du tuto : onglet k)
 {
-    const std::wstring lab[2] = { T(L"Bobines", L"Reels"), T(L"Album", L"Album") };
+    const std::wstring lab[1] = { T(L"Bobines", L"Reels") };
     float x = g_mediaTabRight - MediaTabsW();
     for (int i = 0; i < k; i++) x += PillW(lab[i], 13) + 16 + 6;
     return RectF(x, 26, PillW(lab[k], 13) + 16, 36);
 }
 static void MediaTabsDraw(Graphics &g)
 {
-    const std::wstring labS[2] = { T(L"Bobines", L"Reels"), T(L"Album", L"Album") }; const wchar_t *lab[2] = { labS[0].c_str(), labS[1].c_str() };
-    const int ids[2] = { UI_BOB_TAB, UI_VHS_TAB + 1 };
+    const std::wstring labS[1] = { T(L"Bobines", L"Reels") }; const wchar_t *lab[1] = { labS[0].c_str() };
+    const int ids[1] = { UI_BOB_TAB };
     float x = g_mediaTabRight - MediaTabsW();
-    for (int k = 0; k < 2; k++) {
+    for (int k = 0; k < 1; k++) {
         float w = PillW(lab[k], 13) + 16;
         RectF r(x, 26, w, 36);
-        bool on = k == 1 ? g_tab == TAB_ALBUM : g_tab == TAB_VHS && g_mediaBob, hot = g_uiHot == ids[k];
+        bool on = g_tab == TAB_VHS && g_mediaBob, hot = g_uiHot == ids[k];
         GraphicsPath p; RoundRect(p, r, r.Height / 2);
         SolidBrush b(on ? kAcc : hot ? TH(cardSel) : TH(btn2)); g.FillPath(&b, &p);
         if (!on) { Pen pen(TH(fieldBorder), 1); g.DrawPath(&pen, &p); }
@@ -716,7 +713,6 @@ static void DrawVhs(Graphics &g)
 static void VhsClick(int id)
 {
     if (id == UI_VHS_TAB) { GoPage(TAB_VHS); if (g_mediaBob) { g_mediaBob = false; g_scroll[TAB_VHS] = 0; VhsScan(); } return; }
-    if (id == UI_VHS_TAB + 1) { GoPage(TAB_ALBUM); return; }
     if (id == UI_VHS_IMPORT) {   // sur la cassette choisie, sinon la premiere vierge (sinon la premiere)
         int i = g_vhsSel;
         if (i < 0) { for (int k = 0; k < (int)g_vhs.size() && i < 0; k++) if (g_vhs[k].films.empty()) i = k; }

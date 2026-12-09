@@ -516,7 +516,7 @@ static void WinAnimTest()
     g_animTestFails = 0; g_animTestNoLive = true; SoftToastsClear();
     InvalidateAll(); PresentNew();
     for (int t = 0; t < TAB_COUNT; t++) {   // la barre de gauche : chaque ligne (l'indicateur glisse, la page change)
-        if (SoftNavIndex(t) < 0 || t == g_tab || t == TAB_ALBUM) continue;   // (Album : vignettes chargees en arriere-plan, image jamais stable)
+        if (SoftNavIndex(t) < 0 || t == g_tab) continue;
         SoftPressNote(UI_NAV + t); UiClick(UI_NAV + t); InvalidateAll();
         char what[64]; sprintf_s(what, "barre, page %d", t); g_animTestTrace = false; WinAnimCheck(what); g_animTestTrace = false;
     }
@@ -576,7 +576,7 @@ static void WinAnimTest()
         };
         int crawled = 0, skipped = 0, failsBefore = g_animTestFails;
         for (int t = 0; t < TAB_COUNT; t++) {
-            if (SoftNavIndex(t) < 0 || t == TAB_ALBUM) continue;
+            if (SoftNavIndex(t) < 0) continue;
             UiClick(UI_NAV + t); InvalidateAll();
             char what[96]; sprintf_s(what, "parcours, page %d", t); WinAnimCheck(what);
             if (g_tab != t) continue;   // (page refusee : pas de jeu, pas de salon)
@@ -584,7 +584,7 @@ static void WinAnimTest()
                 if (t == TAB_COOP) { UiClick(2900 + tab); InvalidateAll(); sprintf_s(what, "parcours, Reglages onglet %d", tab); WinAnimCheck(what); }
                 std::vector<HotRect> zones = g_zones;
                 for (const HotRect &z : zones) {
-                    if (z.id < 0 || z.id == UI_NONE || (z.id >= UI_NAV && z.id < UI_NAV_GROUP) || (z.id >= 2900 && z.id < 2910) || z.id == 2996) continue;   // (2996 : onglet Album, vignettes en arriere-plan)
+                    if (z.id < 0 || z.id == UI_NONE || (z.id >= UI_NAV && z.id < UI_NAV_GROUP) || (z.id >= 2900 && z.id < 2910)) continue;
                     if (!safe(z.id)) { skipped++; continue; }
                     SoftPressNote(z.id); UiClick(z.id); InvalidateAll();
                     sprintf_s(what, "parcours, page %d, zone %d", t, z.id); WinAnimCheck(what); crawled++;

@@ -117,7 +117,7 @@ namespace MWCoop
             if (!hooked) { hooked = true; Camera.onPreCull += PreCull; }
             showUi = true;
             Active = true;
-            Log.Info("drone : mode photo (portee " + Range + " m, photos dans " + Folder + ")");
+            Log.Info("drone : mode photo (portee " + Range + " m)");
         }
 
         static void Exit(bool send)
@@ -224,10 +224,7 @@ namespace MWCoop
             float lh = Mathf.Round(H * 0.085f);
             Style.Logo(new Rect(Mathf.Round(H * 0.03f), Mathf.Round(H * 0.03f), 0, lh));
             Style.Alpha = 1f;
-            if (capturing) return;
             float now = Time.realtimeSinceStartup;
-            // Blanc du flash, apres l'image.
-            if (now - savedAt < 0.35f) { Style.Fill(new Rect(0, 0, W, H), new Color(1f, 1f, 1f, 0.8f * (1f - (now - savedAt) / 0.35f))); }
             if (!showUi) { Hint(Lang.T("Interface cachée : ", "Interface hidden: ") + Keys.Label(Keys.DroneHud)); return; }
             Color line = new Color(1f, 1f, 1f, 0.55f), soft = new Color(1f, 1f, 1f, 0.28f);
             float th = Mathf.Max(1f, Style.Px(1.5f));
@@ -469,7 +466,7 @@ namespace MWCoop
             {
                 if (t > 30f && testStep == 0 && !Active) { testStep = 1; Enter(); Log.Info("autotest : drone, mode photo " + (Active ? "actif" : "REFUSE")); }
                 if (Active && t > 31f && t < 35f) { Move(Vector3.up * 0.3f * Time.deltaTime); yaw += 15f * Time.deltaTime; roll = 8f; fov = 45f; }
-                if (Active && t > 40f && testStep == 1 && Core.I != null) { testStep = 2; Core.I.StartCoroutine(Shoot()); }
+                if (Active && t > 40f && testStep == 1 && Core.I != null) { testStep = 2; Log.Info("autotest : drone, photo test skipped (photo disabled)"); }
                 if (t > 41f && testStep == 2) { testStep = 3; Autotest.CaptureSoon("drone-viseur", 0.05f); }
                 if (t > 50f && testStep == 3) { testStep = 4; Exit(true); Log.Info("autotest : drone, sortie"); }
             }

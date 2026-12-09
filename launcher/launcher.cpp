@@ -1999,7 +1999,7 @@ static void UpdateTick()
 
 // ---------------------------------------------------------------- boutons
 // Pages (lanceur 2026, barre de navigation a gauche : ui.inc). TAB_COOP : les reglages ; TAB_SKIN : la tenue.
-enum { TAB_HOME, TAB_LOBBY, TAB_SKIN, TAB_CAR, TAB_CONTENT, TAB_MODS, TAB_NOTES, TAB_LOGS, TAB_COOP, TAB_API, TAB_GFX, TAB_CREDITS, TAB_WIKI, TAB_VHS, TAB_ALBUM, TAB_SAVES, TAB_TOOLS, TAB_BUG, TAB_CARNET, TAB_COUNT };
+enum { TAB_HOME, TAB_LOBBY, TAB_SKIN, TAB_CAR, TAB_CONTENT, TAB_MODS, TAB_NOTES, TAB_LOGS, TAB_COOP, TAB_API, TAB_GFX, TAB_CREDITS, TAB_WIKI, TAB_VHS, TAB_SAVES, TAB_TOOLS, TAB_BUG, TAB_CARNET, TAB_COUNT };
 static int g_tab = TAB_HOME;
 
 enum { B_HOST, B_JOIN, B_SOLO, B_EXE, B_BUY, B_THEME, B_CLOSE, B_MIN, B_LOGS, B_COLOR, B_LOGDIR, B_LOGZIP, B_NETIP, B_NETSTEAM, B_UPDATE, B_LANG, B_UPDLANCEUR, B_BUG, B_MAX, B_SOLOCOOP, B_COUNT };   // (B_MAX : Agrandir, nouvelle interface seulement -- fenetre.inc)   // (Journaux, API et Credits : raccourcis de page de l'en-tete, ui.inc HeadPage)
@@ -2891,7 +2891,7 @@ static float AddonsMaxScroll();    // (voiture.inc)
 static void DrawMods(Graphics &g);
 static void DrawServer(Graphics &g);
 static float SigMaxScroll();   // (signalnatif.inc)
-static float MaxScroll(int t) { return t == TAB_BUG ? SigMaxScroll() : t == TAB_SAVES ? SavesMaxScroll() : t == TAB_MODS ? MscMaxScroll() : t == TAB_LOBBY ? LobbyMaxScroll() : t == TAB_LOGS ? LogsMaxScroll() : t == TAB_GFX || t == TAB_COOP ? GfxMaxScroll() : t == TAB_NOTES ? NotesMaxScroll() : t == TAB_WIKI ? WikiMaxScroll() : t == TAB_VHS ? VhsMaxScroll() : t == TAB_ALBUM ? AlbMaxScroll() : t == TAB_CREDITS ? CreditsMaxScroll() : t == TAB_CAR ? AddonsMaxScroll() : 0.0f; }
+static float MaxScroll(int t) { return t == TAB_BUG ? SigMaxScroll() : t == TAB_SAVES ? SavesMaxScroll() : t == TAB_MODS ? MscMaxScroll() : t == TAB_LOBBY ? LobbyMaxScroll() : t == TAB_LOGS ? LogsMaxScroll() : t == TAB_GFX || t == TAB_COOP ? GfxMaxScroll() : t == TAB_NOTES ? NotesMaxScroll() : t == TAB_WIKI ? WikiMaxScroll() : t == TAB_VHS ? VhsMaxScroll() : t == TAB_CREDITS ? CreditsMaxScroll() : t == TAB_CAR ? AddonsMaxScroll() : 0.0f; }
 
 static int ValueIndex(const Opt &o, int v)
 {
@@ -8662,10 +8662,6 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
         else if (st == L"guide-recherche-vide") { g_tab = TAB_WIKI; g_wikiSearch.clear(); g_wikiFocus = true; }   // (champ Chercher du Guide, ouvert vide)
         else if (st == L"accueil-win7") { g_tab = TAB_HOME; g_steamNet = true; }   // (Windows 7 avec MWCOOP_WIN7=1 : la ligne sous STEAM et son lien vers le Guide)
         else if (st == L"guide-reseau-win7") { g_tab = TAB_WIKI; g_wikiSel = WA_NET; g_scroll[TAB_WIKI] = 270; }   // (article Reseau, section Windows 7 / VxKex)
-        else if (st == L"album-partie" || st == L"album-favoris") {   // (Album : Par partie, Favoris -- les deux premieres photos, en memoire)
-            g_tab = TAB_ALBUM; AlbScan(); g_albView = st == L"album-partie" ? 1 : 2;
-            if (g_albView == 2) { for (size_t i = 0; i < g_alb.size() && i < 2; i++) g_albFav.insert(g_alb[i].name); if (!g_alb.empty()) g_albSel = 0; }
-        }
         else if (st == L"voiture") { g_tab = TAB_CAR; }   // couleur : CouleurVoiture du mwcoop.ini du jeu
         else if (st == L"addon-vitres" || st == L"addon-vitres-perso" || st == L"addon-vitres-livree") {   // volet d'un addon factice avec vitres (04/11) : Vitres (gabarit / -perso : une image transparente importee), -livree : l'onglet Livree
             g_tab = TAB_CAR; g_addonsTab = true; g_addonsPage = 1;
@@ -8773,7 +8769,6 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
         }
         else if (st == L"vhs") { g_tab = TAB_VHS; VhsScan(); }        // pages MEDIA (media.inc)
         else if (st == L"vhs1") { g_tab = TAB_VHS; VhsScan(); g_vhsSel = 0; g_pvStart = GetTickCount() - 4000; }   // (cassette choisie, apercu a 4 s)
-        else if (st == L"album") { g_tab = TAB_ALBUM; AlbScan(); }
         else if (st == L"carnet" || st == L"carnet-note") { g_tab = TAB_CARNET; CarnetEnter(); g_cnCapNote = st == L"carnet-note"; }   // (page Carnet : la speciale et le carnet laisses par /testcarnet)
         else if (st == L"bobines" || st == L"bobines1" || st == L"bobines-sup") {   // (onglet Bobines : la partie-1 de /testbobines si elle existe)
             g_tab = TAB_VHS; g_mediaBob = true; g_bobProfSet = true; g_bobProf = GetFileAttributesW((SaveProfRoot() + L"partie-1").c_str()) != INVALID_FILE_ATTRIBUTES ? L"partie-1" : L"";

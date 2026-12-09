@@ -435,9 +435,8 @@ static const WikiBlock kW_Drone[] = {
               L"Every key can be changed in Settings > Keys > Drone camera (Delete on a key: the default one). No drone from the driver's seat." },
     { WB_H, L"L'album du lanceur", L"The launcher's album" },
     { WB_P, L"Page Album (MÉDIA & AIDE) : tes photos, en vues Récentes, Par partie ou Favoris. Clique une photo pour la voir en grand à droite ; le cœur la met en favori, Supprimer l'envoie à la corbeille. Diaporama les fait défiler ; Ouvrir le dossier mène à Images\\CoopPictures.",
-            L"Album page (MEDIA & HELP): your photos, in Recent, By session or Favorites views. Click a photo to see it big on the right; the heart makes it a favorite, Delete sends it to the Recycle Bin. Slideshow runs through them; Open the folder leads to Pictures\\CoopPictures." },
+        L"Album page (MEDIA & HELP): your photos, in Recent, By session or Favorites views. Click a photo to see it big on the right; the heart makes it a favorite, Delete sends it to the Recycle Bin. Slideshow runs through them; Open the folder leads to Pictures\\CoopPictures." },
     { WB_GO, L"Ouvrir les Réglages", L"Open Settings", TAB_COOP },
-    { WB_GO, L"Voir mes photos (Album)", L"See my photos (Album)", TAB_ALBUM },
 };
 
 
