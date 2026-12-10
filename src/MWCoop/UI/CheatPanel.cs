@@ -210,17 +210,14 @@ namespace MWCoop
                     if (Kit.Button(new Rect(ix + lw, cy, sw, bh), Lang.T("Oui", "On"), 0, false, ok, null, 12)) Do(wx + " oui", Game.Msc ? Lang.T("Il pleut", "It's raining") : Lang.T("Il neige", "It's snowing"));
                     if (Kit.Button(new Rect(ix + lw + sw + gap, cy, sw, bh), Lang.T("Non", "Off"), 0, false, ok, null, 12)) Do(wx + " non", Lang.T("Temps sec", "Dry weather"));
                     cy += bh + gap;
-                    // Meteo : type de temps
-                    if (Game.Msc)
-                    {
-                        Style.Text(new Rect(ix, cy, lw, bh), Lang.T("Meteo", "Weather"), 13, TextAnchor.MiddleLeft, Kit.Soft);
-                        sw = Mathf.Floor((iw - lw - 2 * gap) / 3);
-                        if (Kit.Button(new Rect(ix + lw, cy, sw, bh), Lang.T("Clair", "Clear"), 0, false, ok, null, 12)) Do("/meteo clair", Lang.T("Meteo : clair", "Weather: clear"));
-                        if (Kit.Button(new Rect(ix + lw + sw + gap, cy, sw, bh), Lang.T("Nuageux", "Cloudy"), 0, false, ok, null, 12)) Do("/meteo nuageux", Lang.T("Meteo : nuageux", "Weather: cloudy"));
-                        if (Kit.Button(new Rect(ix + lw + 2 * (sw + gap), cy, sw, bh), Lang.T("Orage", "Storm"), 0, false, ok, null, 12)) Do("/meteo orage", Lang.T("Meteo : orage", "Weather: storm"));
-                        cy += bh + gap;
-                    }
-                    // Tonnerre
+                    // Meteo : type de temps (MSC et MWC)
+                    Style.Text(new Rect(ix, cy, lw, bh), Lang.T("Meteo", "Weather"), 13, TextAnchor.MiddleLeft, Kit.Soft);
+                    sw = Mathf.Floor((iw - lw - 2 * gap) / 3);
+                    if (Kit.Button(new Rect(ix + lw, cy, sw, bh), Lang.T("Clair", "Clear"), 0, false, ok, null, 12)) Do("/meteo clair", Lang.T("Meteo : clair", "Weather: clear"));
+                    if (Kit.Button(new Rect(ix + lw + sw + gap, cy, sw, bh), Lang.T("Nuageux", "Cloudy"), 0, false, ok, null, 12)) Do("/meteo nuageux", Lang.T("Meteo : nuageux", "Weather: cloudy"));
+                    if (Kit.Button(new Rect(ix + lw + 2 * (sw + gap), cy, sw, bh), Game.Msc ? Lang.T("Orage", "Storm") : Lang.T("Tempete", "Snowstorm"), 0, false, ok, null, 12)) Do("/meteo orage", Game.Msc ? Lang.T("Meteo : orage", "Weather: storm") : Lang.T("Meteo : tempete", "Weather: snowstorm"));
+                    cy += bh + gap;
+                    // Tonnerre (MSC seulement)
                     if (Game.Msc)
                     {
                         Style.Text(new Rect(ix, cy, lw, bh), Lang.T("Tonnerre", "Thunder"), 13, TextAnchor.MiddleLeft, Kit.Soft);
@@ -229,7 +226,7 @@ namespace MWCoop
                         if (Kit.Button(new Rect(ix + lw + sw + gap, cy, sw, bh), Lang.T("Non", "Off"), 0, false, ok, null, 12)) Do("/tonnerre non", Lang.T("Tonnerre : non", "Thunder: off"));
                         cy += bh + gap;
                     }
-                    // (My Summer Car : la pluie, pas de neige l'ete -- Cheats.SetRainMsc)
+                    // Neige / Pluie
                     Style.Text(new Rect(ix, cy, lw, bh), Game.Msc ? Lang.T("Pluie", "Rain") : Lang.T("Neige", "Snow"), 13, TextAnchor.MiddleLeft, Kit.Soft);
                     float sw2 = Mathf.Floor((iw - lw - gap) / 2);
                     string wx = Game.Msc ? "/pluie" : "/neige";
