@@ -263,4 +263,4 @@ build.cmd
 
 ## Disclosure
 
-Developed with AI assistance (Claude & NVIDIA Nemotron), directed and tested by a human. My Winter Car belongs to Amistech Games; this project is not affiliated with them.
+Developed with AI assistance (Claude & NVIDIA Nemotron), directed and tested by a human. My Winter Car/My Summer Car belongs to Amistech Games; this project is not affiliated with them.
