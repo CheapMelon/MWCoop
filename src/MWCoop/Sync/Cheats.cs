@@ -350,6 +350,26 @@ namespace MWCoop
                     if (WorldHere) { if (Game.Msc) SetRainMsc(on.Value); else SetSnow(on.Value); }
                     return null;
                 }
+                case "meteo":
+                case "weather":
+                {
+                    string wx = arg.Trim().ToLowerInvariant();
+                    int wt = -1;
+                    if (wx == "clair" || wx == "clear") wt = 0;
+                    else if (wx == "nuageux" || wx == "cloudy") wt = 1;
+                    else if (wx == "orage" || wx == "storm") wt = 2;
+                    if (wt < 0) return Lang.T("Meteo : clair, nuageux, orage.", "Weather: clear, cloudy, storm.");
+                    if (WorldHere) { if (Game.Msc) SetMeteoMsc(wt); else SetMeteoMwc(wt); }
+                    return null;
+                }
+                case "tonnerre":
+                case "thunder":
+                {
+                    bool? on = OnOff(arg);
+                    if (on == null) return Lang.T("/tonnerre oui ou /tonnerre non", "/thunder on or /thunder off");
+                    if (WorldHere) { if (Game.Msc) SetThunderMsc(on.Value); else SetThunderMwc(on.Value); }
+                    return null;
+                }
             }
             return Lang.T("Commande inconnue. /aide pour la liste.", "Unknown command. /help for the list.");
         }
@@ -371,6 +391,8 @@ namespace MWCoop
             if (world && c == "livraison") SkipDeliveries();
             if (world && c == "heure") { int h; if (int.TryParse(arg, out h) && h >= 0 && h <= 24) SetHour(h); }
             if (world && (c == "neige" || c == "pluie")) { bool? on = OnOff(arg); if (on != null) { if (Game.Msc) SetRainMsc(on.Value); else SetSnow(on.Value); } }
+            if (world && (c == "meteo" || c == "weather")) { int wt = -1; string wx = arg.Trim().ToLowerInvariant(); if (wx == "clair" || wx == "clear") wt = 0; else if (wx == "nuageux" || wx == "cloudy") wt = 1; else if (wx == "orage" || wx == "storm") wt = 2; if (wt >= 0) { if (Game.Msc) SetMeteoMsc(wt); else SetMeteoMwc(wt); } }
+            if (world && (c == "tonnerre" || c == "thunder")) { bool? on = OnOff(arg); if (on != null) { if (Game.Msc) SetThunderMsc(on.Value); else SetThunderMwc(on.Value); } }
             if (c == "amener" && from != null)
             {
                 PlayerInfo me = FindPlayer(arg);
@@ -526,7 +548,39 @@ namespace MWCoop
             return true;
         }
 
-        // ---------------------------------------------------------------- police
+        // ---------------------------------------------------------------- meteorologie
+        public static void SetMeteoMsc(int wt)
+        {
+            PlayMakerFSM wx = Game.FindFsm("MAP/CloudSystem/Clouds", "Weather");
+            if (wx == null || !wx.Fsm.Initialized) { Log.Warn("triches : meteo, MAP/CloudSystem/Clouds::Weather introuvable"); return; }
+            wx.FsmVariables.GetFsmInt("WeatherType").Value = wt;
+            wx.FsmVariables.GetFsmInt("WeatherCloudID").Value = wt == 2 ? 1 : 0;
+            Game.SetState(wx, wt == 2 ? "Storm" : wt == 1 ? "Cloudy" : "Clear");
+            Log.Info("triches : meteo MSC " + (wt == 2 ? "orage" : wt == 1 ? "nuageux" : "clair"));
+        }
+        public static void SetMeteoMwc(int wt)
+        {
+            PlayMakerFSM wx = Game.FindFsm("MAP/WEATHER/Clouds", "Weather");
+            if (wx == null || !wx.Fsm.Initialized) { Log.Warn("triches : meteo, MAP/WEATHER/Clouds::Weather introuvable"); return; }
+            wx.FsmVariables.GetFsmInt("WeatherType").Value = wt;
+            wx.FsmVariables.GetFsmInt("WeatherCloudID").Value = wt == 2 ? 1 : 0;
+            Game.SetState(wx, wt == 2 ? "Storm" : wt == 1 ? "Cloudy" : "Clear");
+            Log.Info("triches : meteo MWC " + (wt == 2 ? "orage" : wt == 1 ? "nuageux" : "clair"));
+        }
+        public static void SetThunderMsc(bool on)
+        {
+            PlayMakerFSM wx = Game.FindFsm("MAP/CloudSystem/Clouds", "Weather");
+            if (wx == null || !wx.Fsm.Initialized) { Log.Warn("triches : tonnerre, MAP/CloudSystem/Clouds::Weather introuvable"); return; }
+            wx.FsmVariables.GetFsmFloat("ThunderForce").Value = on ? 1f : 0f;
+            Log.Info("triches : tonnerre MSC " + (on ? "oui" : "non"));
+        }
+        public static void SetThunderMwc(bool on)
+        {
+            PlayMakerFSM wx = Game.FindFsm("MAP/WEATHER/Clouds", "Weather");
+            if (wx == null || !wx.Fsm.Initialized) { Log.Warn("triches : tonnerre, MAP/WEATHER/Clouds::Weather introuvable"); return; }
+            wx.FsmVariables.GetFsmFloat("ThunderForce").Value = on ? 1f : 0f;
+            Log.Info("triches : tonnerre MWC " + (on ? "oui" : "non"));
+        }
         static readonly string[] CrimeInts = { "AttemptedManslaughter", "ManSlaughter", "PoliceEvasion", "TrafficFatality", "DaysAttemptedManslaughter", "DaysEvasion", "DaysFines", "DaysManslaughter", "DaysTrafficFatality", "DaysInJail", "Sentence" };
         static string Free()
         {
