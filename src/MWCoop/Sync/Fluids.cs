@@ -354,7 +354,21 @@ namespace MWCoop
             {
                 if (x.Fsm == null) continue;
                 float v = Val(x);
-                if (x.Installed != null && x.Installed.Value) { x.Last = v; continue; }   // (batterie montee : copie de Database, voir Scan)
+                // (batterie montee sur voiture : copie de Database, voir Scan)
+                // MAIS : batterie sur chargeur = pas montee sur voiture, on synchronise la charge
+                if (x.Installed != null && x.Installed.Value)
+                {
+                    // Verifier si la batterie est sur un chargeur (pas montee sur voiture)
+                    // Si la charge augmente, c'est qu'elle est sur un chargeur -> on synchronise
+                    if (v > x.Last + 0.01f)
+                    {
+                        // Charge en augmentation = sur chargeur, on synchronise
+                    }
+                    else
+                    {
+                        x.Last = v; continue;
+                    }
+                }
                 if (x.Contested && now - x.WindowStart > 30f) x.Contested = false;   // plus de conflit depuis 30 s
                 if (x.Pending > 0.02f && now >= x.NextDelta && !alone)
                 {
