@@ -34,7 +34,7 @@
 
 ### The Launcher
 
-`MWCoop.exe` installs the mod, offers one-click updates, checks your game, and runs the **lobby**. Since 0.97 it is a frosted-glass window over a northern-lights night: every page is in the left sidebar (Home, Lobby, Saves, Character, Car, Sent Content, Settings, Mods, Album, Guide, What's New), with a built-in **Guide** and a guided tour for every new button.
+`MWCoop.exe` installs the mod, offers one-click updates, checks your game, and runs the **lobby**. Since 0.97 it is a frosted-glass window over a northern-lights night: every page is in the left sidebar (Home, Lobby, Saves, Character, Car, Sent Content, Settings, Mods, Guide, What's New), with a built-in **Guide** and a guided tour for every new button.
 
 <p align="center">
   <img src="docs/img/lanceur-accueil.png" width="100%" alt="Launcher home page">
