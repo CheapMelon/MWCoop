@@ -329,6 +329,24 @@ namespace MWCoop
                 if (Time.realtimeSinceStartup < nextSend) return;
                 nextSend = Time.realtimeSinceStartup + (fast ? 0.1f : 1f);
                 if (Session.RemoteCount == 0) return;
+                
+                int wtype = 0, cloudId = 0;
+                bool rain = false;
+                float thunder = 0f;
+                
+                if (hasWx && weather != null && weather.Fsm.Initialized)
+                {
+                    FsmVariables wv = weather.FsmVariables;
+                    FsmInt wt = wv.GetFsmInt("WeatherType");
+                    FsmInt wid = wv.GetFsmInt("WeatherCloudID");
+                    FsmBool wr = wv.GetFsmBool("Rain");
+                    FsmFloat th = wv.GetFsmFloat("ThunderForce");
+                    wtype = wt.Value;
+                    cloudId = wid.Value;
+                    rain = wr.Value;
+                    thunder = th.Value;
+                }
+                
                 var w = new NetWriter(Msg.World)
                     .I32(GlobalInt("GlobalDay")).I32(GlobalInt("GlobalDaysPassed")).I32(GlobalInt("GlobalWeeksPassed"))
                     .I32(sunColor.FsmVariables.GetFsmInt("Time").Value)
@@ -338,7 +356,11 @@ namespace MWCoop
                     .Quat(cloudObjects != null ? cloudObjects.rotation : Quaternion.identity)
                     .F32(GlobalFloat("AmbientTemperature"))
                     .Bool(forecast != null && forecast.FsmVariables.GetFsmBool("Snowing").Value)
-                    .F32(GlobalFloat("GlobalTimeScale"));
+                    .F32(GlobalFloat("GlobalTimeScale"))
+                    .I32(wtype)
+                    .I32(cloudId)
+                    .Bool(rain)
+                    .F32(thunder);
                 if (needleHour != null && needleMinute != null) w.F32(needleHour.localEulerAngles.y).F32(needleMinute.localEulerAngles.y);
                 Session.Broadcast(w, false);
             }
@@ -452,6 +474,11 @@ namespace MWCoop
             float temp = r.F32();
             bool snowing = r.Bool();
             float hostScale = r.F32();
+            // Nouveaux champs meteo
+            int wtype = r.I32();
+            int cloudId = r.I32();
+            bool rain = r.Bool();
+            float thunder = r.F32();
             bool fast = hostScale <= SleepScale + 0.01f;
             hostFast = fast;
             SetBeds(fast ? SleepScale : NormalScale);
@@ -509,6 +536,15 @@ namespace MWCoop
                 if (ts != null) ts.Value = Mathf.Clamp((temp + 50f) / 50f, 0f, 2f);
             }
             if (forecast != null) forecast.FsmVariables.GetFsmBool("Snowing").Value = snowing;
+            // Appliquer les nouveaux champs meteo recus de l'hote
+            if (weather != null && weather.Fsm.Initialized)
+            {
+                FsmVariables wv = weather.FsmVariables;
+                wv.GetFsmInt("WeatherType").Value = wtype;
+                wv.GetFsmInt("WeatherCloudID").Value = cloudId;
+                wv.GetFsmBool("Rain").Value = rain;
+                wv.GetFsmFloat("ThunderForce").Value = thunder;
+            }
             // Ce que fait 'Fudge' (Forecast, coupe ici) avec Snowing : les nuages (CloudObjects) n'existent que les
             // jours de neige, et la neige qui tombe sur le joueur (PLAYER/Rain :: Rain, RainYes). Sans cela le ciel de
             // l'invite restait celui du chargement (couvert chez lui, degage chez l'hote).
