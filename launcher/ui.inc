@@ -719,43 +719,10 @@ static void DrawHome(Graphics &g)
         RectF d(b.X + b.Width - 26, b.Y + 15, 14, 14);
         if (g_carColor >= 0) { SolidBrush cb(CarRgb(g_carColor)); g.FillEllipse(&cb, d); } else DrawCarWheel(g, d);
     }
-    // --- a droite : Steam seulement, heberger / rejoindre, solo, nouveautes
+    // --- a droite : heberger / rejoindre, solo, nouveautes (Steam est le seul reseau)
     float rx = g_pageR.X + colW + SPACE_4, rw = g_pageR.Width - colW - SPACE_4;
-    RectF net(rx, g_pageR.Y, rw, 120);
-    Glass(net);
-    Title(g, T(L"Par Steam", L"Through Steam"), RectF(net.X + SPACE_4, net.Y + SPACE_2, 300, 24), TEXT_XL, kInk);
-    Text(g, T(L"Tes amis doivent être sur Steam", L"Your friends must be on Steam"), RectF(net.X + 300, net.Y + SPACE_2, net.Width - 320, 24), TEXT_SM, FontStyleRegular, kGrey, StringAlignmentFar);
-    Button &b = g_btn[B_NETSTEAM];
-    b.r = RectF(net.X + SPACE_4, net.Y + 50, net.Width - SPACE_6, 64);
-    GraphicsPath p; RoundRect(p, b.r, RADIUS_4);
-    SolidBrush fb(Mix(TH(card), TH(cardSel), b.hover)); g.FillPath(&fb, &p);
-    Pen pen(TH(choiceBorder), 1.0f); g.DrawPath(&pen, &p);
-    Icon(g, IC_STEAM, b.r.X + 28, b.r.Y + 32, ICON_XL, kAcc, 1.8f);
-    Text(g, L"STEAM", RectF(b.r.X + 54, b.r.Y + 11, 160, 22), TEXT_MD, FontStyleBold, kInk, StringAlignmentNear);
-    if (!IsWin7()) { Graphics &mg = MeasureG(); float sw = MeasureW(mg, L"STEAM", 15, FontStyleBold); Text(g, T(L"conseillé", L"recommended"), RectF(b.r.X + 58 + sw, b.r.Y + 13, 120, 20), TEXT_XS, FontStyleBold, kOk, StringAlignmentNear); }
-    Text(g, T(L"Invitations, sans port ni pare-feu", L"Invites, no port or firewall"), RectF(b.r.X + 54, b.r.Y + 33, b.r.Width - 60, 20), TEXT_BASE, FontStyleRegular, kGrey, StringAlignmentNear);
-    RectF row(net.X + SPACE_4, net.Y + 126, net.Width - SPACE_6, INPUT_H_MD);
-    if (IsWin7()) {
-        g_fields[1].r = g_fields[2].r = RectF(0, 0, 0, 0);
-        bool hot = g_uiHot == UI_HOME_WIN7GUIDE;
-        GraphicsPath p2; RoundRect(p2, row, RADIUS_3);
-        SolidBrush fb2(WithA(kWarn, hot ? 0.20f : 0.12f)); g.FillPath(&fb2, &p2);
-        Pen pen2(WithA(kWarn, 0.6f), 1.0f); g.DrawPath(&pen2, &p2);
-        Para(g, std::wstring(Win7SteamText()) + L" · " + T(L"Méthode optionnelle, à tes risques : Guide ›", L"Optional method, at your own risk: Guide ›"), RectF(row.X + SPACE_4, row.Y + 4, row.Width - SPACE_6, row.Height - 6), TEXT_BASE, kWarn);
-        HotZone(row, UI_HOME_WIN7GUIDE);
-    } else {
-        g_fields[1].r = g_fields[2].r = RectF(0, 0, 0, 0);
-        bool hot = g_uiHot == UI_HOME_STEAMOPT;
-        GraphicsPath p2; RoundRect(p2, row, RADIUS_3);
-        SolidBrush fb2(WithA(kAcc, hot ? 0.18f : 0.10f)); g.FillPath(&fb2, &p2);
-        Pen pen2(WithA(kAcc, hot ? 0.9f : 0.5f), 1.0f); g.DrawPath(&pen2, &p2);
-        Text(g, T(L"Option de lancement Steam", L"Steam launch option"), RectF(row.X + SPACE_4, row.Y + 3, row.Width - 120, 20), TEXT_MD, FontStyleBold, kInk, StringAlignmentNear);
-        Text(g, T(L"Pour qu'une invitation acceptée ouvre MWCoop (et pas le jeu seul)", L"So that an accepted invite opens MWCoop (not the bare game)"), RectF(row.X + SPACE_4, row.Y + 22, row.Width - 120, 18), TEXT_XS, FontStyleRegular, kGrey, StringAlignmentNear);
-        Pill(g, RectF(row.X + row.Width - 86, row.Y + 10, 74, 24), kAcc, T(L"GUIDE", L"GUIDE"), kOnAcc, TEXT_XS);
-        HotZone(row, UI_HOME_STEAMOPT);
-    }
     // heberger / rejoindre (ou : retour au salon)
-    float ty = net.Y + net.Height + SPACE_4, th = 196;
+    float ty = g_pageR.Y + SPACE_2, th = 196;
     if (lobby != LB_NONE) {
         RectF t(rx, ty, rw, th);
         bool hot = g_uiHot == UI_HOME_LOBBY;
