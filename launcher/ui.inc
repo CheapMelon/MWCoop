@@ -253,13 +253,13 @@ static void PageOk() { int back = g_snapFrom >= 0 && !PageSnap(g_snapFrom) && Pa
 // ---- barre de navigation
 struct NavItem { int page, icon; const wchar_t *fr, *en; };
 // Rangement de la maquette validee par JD (17/10) : JOUER / MOI / REGLAGES -- une page = une tache ;
-// les options d'un salon se reglent dans le salon, les reglages durables dans Reglages (Jeu = graphismes, Co-op).
-static const NavItem kNav[] = {
-    { TAB_HOME, IC_HOME, L"Accueil", L"Home" }, { TAB_LOBBY, IC_USERS, L"Salon", L"Lobby" }, { TAB_SAVES, IC_FILE, L"Sauvegardes", L"Saves" },
-    { TAB_SKIN, IC_SHIRT, L"Personnage", L"Character" }, { TAB_CAR, IC_CAR, L"Voiture", L"Car" }, { TAB_CONTENT, IC_BOX, L"Contenu envoy\351", L"Sent content" },
-    { TAB_GFX, IC_SLIDERS, L"Jeu", L"Game" }, { TAB_COOP, IC_GLOBE, L"Co-op", L"Co-op" }, { TAB_MODS, IC_PUZZLE, L"Mods", L"Mods" },
-    { TAB_WIKI, IC_BOOK, L"Guide", L"Guide" },   // (guide des joueurs, wiki.inc)
-    { TAB_NOTES, IC_SPARK, L"Nouveaut\351s", L"What's new" } };
+    // les options d'un salon se reglent dans le salon, les reglages durables dans Reglages (Jeu = graphismes, Co-op).
+    static const NavItem kNav[] = {
+        { TAB_HOME, IC_HOME, L"Accueil", L"Home" }, { TAB_LOBBY, IC_USERS, L"Salon", L"Lobby" }, { TAB_SAVES, IC_FILE, L"Sauvegardes", L"Saves" },
+        { TAB_SKIN, IC_SHIRT, L"Personnage", L"Character" }, { TAB_CAR, IC_CAR, L"Voiture", L"Car" }, { TAB_CONTENT, IC_BOX, L"Contenu envoy\351", L"Sent content" },
+        { TAB_GFX, IC_SLIDERS, L"Jeu", L"Game" }, { TAB_COOP, IC_GLOBE, L"Co-op", L"Co-op" }, { TAB_MODS, IC_PUZZLE, L"Mods", L"Mods" },
+        { TAB_WIKI, IC_BOOK, L"Guide", L"Guide" },   // (guide des joueurs, wiki.inc)
+        { TAB_NOTES, IC_BOOK, L"Nouveaut\351s", L"What's new" } };
 // Journaux et API moddeurs : boutons de l'en-tete, a gauche de la langue (demande de JD, 07/10 : place liberee a gauche).
 static const int kNavGroupN[] = { 3, 3, 4 };   // pages de chaque groupe, dans l'ordre de kNav
 static const int kNavGroups = 3;
@@ -335,9 +335,9 @@ static void DrawNavItem(Graphics &g, RectF r, int page, int icon, const wchar_t 
         int n = MscModCount();
         if (n > 0) { std::wstring s = std::to_wstring(n); float w = PillW(s, 10.5f); Pill(g, RectF(rx - w, r.Y + (r.Height - 20) / 2, w, 20), TH(cardSel), s, kInk, 10.5f); }
     } else if (page == TAB_NOTES && NotesUnseen() && !on) {
-        const wchar_t *s = T(L"NOUV.", L"NEW");
+        const wchar_t *s = T(L"\u2022", L"\u2022");
         float w = PillW(s, 10);
-        Pill(g, RectF(rx - w, r.Y + (r.Height - 20) / 2, w, 20), kAcc, s, kOnAcc, 10);
+        Pill(g, RectF(rx - w, r.Y + (r.Height - 20) / 2, w, 20), kOk, s, kOk, 10);
     }
     if (on && page != TAB_LOBBY && page != TAB_MODS && page != TAB_CAR) { SolidBrush db(kAcc); g.FillEllipse(&db, rx - 6, r.Y + r.Height / 2 - 3, 6.0f, 6.0f); }
     if (en) { RectF z = RailClip(r); if (z.Height > 0) HotZone(z, UI_NAV + page); }
@@ -363,9 +363,8 @@ static void DrawRail(Graphics &g)
     if (g_btn[B_UPDATE].visible) {   // mise a jour proposee : bouton sous la version
         Button &b = g_btn[B_UPDATE];
         b.r = RectF(28, 170, 208, 40);
-        float pulse = b.enabled ? 0.5f + 0.5f * sinf(g_time * 3.0f) : 0.0f;
         GraphicsPath gp; RoundRect(gp, RectF(b.r.X - 3, b.r.Y - 3, b.r.Width + 6, b.r.Height + 6), 15);
-        SolidBrush glow(WithA(kAcc, 0.10f + 0.14f * pulse * (1 - b.hover))); g.FillPath(&glow, &gp);
+        SolidBrush glow(WithA(kAcc, 0.10f + 0.14f * (1 - b.hover))); g.FillPath(&glow, &gp);
         GraphicsPath p; RoundRect(p, b.r, 12);
         SolidBrush fb(WithA(kAcc, b.enabled ? 1.0f : 0.45f)); g.FillPath(&fb, &p);
         if (b.hover > 0.01f) { SolidBrush hb(Color((BYTE)(60 * b.hover), 255, 255, 255)); g.FillPath(&hb, &p); }
@@ -454,8 +453,8 @@ static std::wstring Greeting()
 {
     SYSTEMTIME st; GetLocalTime(&st);
     std::wstring n = PlayerName();
-    if (st.wHour >= 5 && st.wHour < 18) return std::wstring(st.wHour < 12 ? T(L"Bonjour, ", L"Good morning, ") : T(L"Bonjour, ", L"Good afternoon, ")) + n;
-    return std::wstring(T(L"Bonsoir, ", L"Good evening, ")) + n;
+    if (st.wHour >= 5 && st.wHour < 18) return std::wstring(st.wHour < 12 ? T(L"Bonjour ", L"Good morning ") : T(L"Bonjour ", L"Good afternoon ")) + n;
+    return std::wstring(T(L"Bonsoir ", L"Good evening ")) + n;
 }
 static void DrawLobbyHeadControls(Graphics &g, float &right);   // (salon, plus bas)
 
@@ -495,25 +494,25 @@ static void RgbStar(Graphics &g, float cx, float cy, float size, float t, bool o
 }
 
 // Raccourcis de page de l'en-tete : API moddeurs, Journaux (pastille rouge : la derniere partie s'est arretee brutalement)
-// et Credits (etoile RGB). Contour accent quand la page est ouverte. (Remis a la demande de JD, 18/10.)
-static void HeadPage(Graphics &g, RectF r, int page, int icon)
-{
-    bool en = PageEnabled(page), on = g_tab == page && g_state == ST_IDLE, hot = en && g_uiHot == UI_NAV + page;
-    g_navR[page] = r;
-    GraphicsPath p; RoundRect(p, r, 14);
-    SolidBrush fb(on ? TH(cardSel) : Mix(TH(btn2), TH(btn2Hot), hot ? 1.0f : 0.0f)); g.FillPath(&fb, &p);
-    Pen pen(on ? WithA(kAcc, 0.8f) : TH(fieldBorder), on ? 1.4f : 1.0f); g.DrawPath(&pen, &p);
-    if (page == TAB_CREDITS) {   // contributeurs : etoile RGB, contour de la meme teinte
-        Pen rp(Hue(g_time * 70.0f + 120.0f, (BYTE)(on || hot ? 200 : 110)), on ? 1.6f : 1.2f); g.DrawPath(&rp, &p);
-        RgbStar(g, r.X + r.Width / 2, r.Y + r.Height / 2, 20, g_time, on || hot);
-    } else Icon(g, icon, r.X + r.Width / 2, r.Y + r.Height / 2, 18, WithA(on ? kAcc : kInk, en ? 1.0f : 0.4f), 2.0f);
-    if (page == TAB_LOGS && g_crashT && !on) {
-        RectF d(r.X + r.Width - 13, r.Y - 3, 16, 16);
-        SolidBrush rb(kRed); g.FillEllipse(&rb, d);
-        Text(g, L"!", d, 10.5f, FontStyleBold, Color(255, 255, 255, 255));
+    // et Credits (etoile). Contour accent quand la page est ouverte. (Remis a la demande de JD, 18/10.)
+    static void HeadPage(Graphics &g, RectF r, int page, int icon)
+    {
+        bool en = PageEnabled(page), on = g_tab == page && g_state == ST_IDLE, hot = en && g_uiHot == UI_NAV + page;
+        g_navR[page] = r;
+        GraphicsPath p; RoundRect(p, r, 14);
+        SolidBrush fb(on ? TH(cardSel) : Mix(TH(btn2), TH(btn2Hot), hot ? 1.0f : 0.0f)); g.FillPath(&fb, &p);
+        Pen pen(on ? WithA(kAcc, 0.8f) : TH(fieldBorder), on ? 1.4f : 1.0f); g.DrawPath(&pen, &p);
+        if (page == TAB_CREDITS) {   // contributeurs : etoile statique
+            Pen rp(on ? WithA(kAcc, 0.8f) : TH(fieldBorder), on ? 1.4f : 1.0f); g.DrawPath(&rp, &p);
+            Icon(g, IC_STAR, r.X + r.Width / 2, r.Y + r.Height / 2, 18, WithA(on ? kAcc : kInk, en ? 1.0f : 0.4f), 2.0f);
+        } else Icon(g, icon, r.X + r.Width / 2, r.Y + r.Height / 2, 18, WithA(on ? kAcc : kInk, en ? 1.0f : 0.4f), 2.0f);
+        if (page == TAB_LOGS && g_crashT && !on) {
+            RectF d(r.X + r.Width - 13, r.Y - 3, 16, 16);
+            SolidBrush rb(kRed); g.FillEllipse(&rb, d);
+            Text(g, L"!", d, 10.5f, FontStyleBold, Color(255, 255, 255, 255));
+        }
+        if (en) { RectF z = RailClip(r); if (z.Height > 0) HotZone(z, UI_NAV + page); }
     }
-    if (en) { RectF z = RailClip(r); if (z.Height > 0) HotZone(z, UI_NAV + page); }
-}
 static float g_headRight = 940;   // bord gauche des raccourcis de l'en-tete (champ Chercher de la visite : tuto.inc)
 static void DrawGuideHead(Graphics &g, float &right);   // (wiki.inc : champ Chercher et pilules du Guide)
 static void DrawHeader(Graphics &g)
@@ -522,8 +521,8 @@ static void DrawHeader(Graphics &g)
     if (g_state == ST_RUNNING) { title = T(L"Partie en cours", L"Game running"); sub = g_launchInfo; }
     else if (g_state == ST_LAUNCH || g_state == ST_CLOSING) { title = T(L"Lancement", L"Starting"); sub = g_launchInfo; }
     else switch (g_tab) {
-    case TAB_HOME: title = g_gameDir.empty() ? std::wstring(T(L"Bienvenue", L"Welcome")) : Greeting(); sub = g_game == GAME_MSC ? T(L"Prêt pour un été à plusieurs ? Tes amis doivent choisir le même chemin que toi.", L"Ready for a summer together? Your friends must pick the same path as you.")
-                                      : T(L"Prêt pour un hiver à plusieurs ? Tes amis doivent choisir le même chemin que toi.", L"Ready for a winter together? Your friends must pick the same path as you."); break;
+    case TAB_HOME: title = g_gameDir.empty() ? std::wstring(T(L"Bienvenue", L"Welcome")) : T(L"Accueil", L"Home"); sub = g_game == GAME_MSC ? T(L"Prêt pour un été à plusieurs. Tes amis doivent choisir le même chemin que toi.", L"Ready for a summer together. Your friends must pick the same path as you.")
+                                      : T(L"Prêt pour un hiver à plusieurs. Tes amis doivent choisir le même chemin que toi.", L"Ready for a winter together. Your friends must pick the same path as you."); break;
     case TAB_LOBBY: {
         int lobby = g_lobby;
         bool host = lobby == LB_HOST;
@@ -709,7 +708,7 @@ static void DrawHome(Graphics &g)
     RectF stage(left.X + SPACE_4, left.Y + 44, colW - SPACE_6, 430);
     DrawHomeLook(g, stage);
     HotZone(stage, UI_HOME_LOOK);
-    SmallLabel(g, T(L"PSEUDO", L"NICKNAME"), RectF(left.X + SPACE_4, left.Y + 486, 200, 18), kGrey);
+    SmallLabel(g, T(L"Pseudo", L"Nickname"), RectF(left.X + SPACE_4, left.Y + 486, 200, 18), kGrey);
     g_fields[0].r = RectF(left.X + SPACE_4, left.Y + 508, colW - SPACE_6, INPUT_H_LG);
     DrawField(g, 0, L"");
     {   // tenue, voiture
@@ -745,10 +744,10 @@ static void DrawHome(Graphics &g)
     }
     RectF row(net.X + SPACE_4, net.Y + 126, net.Width - SPACE_6, INPUT_H_MD);
     if (!g_steamNet) {
-        SmallLabel(g, T(L"ADRESSE DE L'HÔTE", L"HOST ADDRESS"), RectF(row.X, row.Y, 130, row.Height), kGrey);
+        SmallLabel(g, T(L"Adresse de l'hôte", L"Host address"), RectF(row.X, row.Y, 130, row.Height), kGrey);
         g_fields[1].r = RectF(row.X + 134, row.Y, row.Width - 134 - 150, row.Height);
         DrawField(g, 1, L"");
-        SmallLabel(g, T(L"CODE", L"CODE"), RectF(row.X + row.Width - 142, row.Y, 40, row.Height), kGrey);
+        SmallLabel(g, T(L"Code", L"Code"), RectF(row.X + row.Width - 142, row.Y, 40, row.Height), kGrey);
         g_fields[2].r = RectF(row.X + row.Width - 100, row.Y, 100, row.Height);
         DrawField(g, 2, L"");
     } else if (IsWin7()) {
@@ -1399,7 +1398,7 @@ static void DrawCreditsPage(Graphics &g)
 {
     RectF c(g_pageR.X, g_pageR.Y, g_pageR.Width, g_pageR.Height);
     Glass(c);
-    Title(g, T(L"Merci !", L"Thank you!"), RectF(c.X + 28, c.Y + 22, 400, 30), 22, kInk);
+    Title(g, T(L"Merci", L"Thank you"), RectF(c.X + 28, c.Y + 22, 400, 30), 22, kInk);
     Para(g, T(L"MWCoop grandit aussi grâce à vous et aux créateurs qui partagent leur travail. Chaque personne qui donne quelque chose au mod est créditée ici.",
               L"MWCoop also grows thanks to you and to the creators who share their work. Everyone who gives something to the mod is credited here."),
          RectF(c.X + 28, c.Y + 58, c.Width - 56, 40), 13, kGrey);

@@ -236,7 +236,7 @@ static void DrawToolCard(Graphics &g, ToolPkg &t, RectF c, const ToolText &tx, i
     else if (newer) UiButton(g, main, T(L"Mettre à jour", L"Update"), idGet, true, IC_DOWNLOAD);
     else {
         bool just = t.launchT && GetTickCount() - t.launchT < 3000;
-        UiButton(g, main, just ? T(L"Lancé !", L"Started!") : T(L"Lancer", L"Launch"), idRun, true, just ? IC_CHECK : IC_PLAY);
+        UiButton(g, main, just ? T(L"Lancé", L"Started") : T(L"Lancer", L"Launch"), idRun, true, just ? IC_CHECK : IC_PLAY);
     }
     if (installed && !t.busy) {
         if (newer) UiButton(g, second, T(L"Lancer", L"Launch"), idRun, false, IC_PLAY);

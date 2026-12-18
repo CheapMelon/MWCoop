@@ -68,7 +68,7 @@ static void DrawApiPage(Graphics &g)
     }
     // exemple
     y += 10;
-    SmallLabel(g, T(L"EXEMPLE", L"EXAMPLE"), RectF(c.X + 26, y + 8, 200, 20), WithA(kGrey, 0.9f));
+    SmallLabel(g, T(L"Exemple", L"Example"), RectF(c.X + 26, y + 8, 200, 20), WithA(kGrey, 0.9f));
     UiSeg(g, RectF(c.X + c.Width - 24 - 330, y, 330, 36), { T(L"Par réflexion", L"Through reflection"), T(L"Référence directe", L"Direct reference") }, g_apiEx, UI_API_EX0);
     y += 48;
     RectF box(c.X + 24, y, c.Width - 48, c.Y + c.Height - 20 - y);
@@ -108,7 +108,7 @@ static void DrawApiPage(Graphics &g)
     }
     g.Restore(st);
     bool copied = g_apiCopiedT && GetTickCount() - g_apiCopiedT < 2000;
-    UiButton(g, RectF(box.X + box.Width - 126, box.Y + 10, 114, 34), copied ? T(L"Copié !", L"Copied!") : T(L"Copier", L"Copy"), UI_API_COPY, false, copied ? IC_CHECK : IC_FILE, true, 10);
+    UiButton(g, RectF(box.X + box.Width - 126, box.Y + 10, 114, 34), copied ? T(L"Copié", L"Copied") : T(L"Copier", L"Copy"), UI_API_COPY, false, copied ? IC_CHECK : IC_FILE, true, 10);
 
     // ---- droite : ou la trouver
     RectF w = kApiWhere;

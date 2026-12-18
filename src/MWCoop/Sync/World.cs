@@ -330,6 +330,7 @@ namespace MWCoop
                 nextSend = Time.realtimeSinceStartup + (fast ? 0.1f : 1f);
                 if (Session.RemoteCount == 0) return;
                 
+                bool hasWx = weather != null && weather.Fsm.Initialized;
                 int wtype = 0, cloudId = 0;
                 bool rain = false;
                 float thunder = 0f;
@@ -535,7 +536,6 @@ namespace MWCoop
                 FsmFloat ts = FsmVariables.GlobalVariables.FindFsmFloat("ThermometerScale");
                 if (ts != null) ts.Value = Mathf.Clamp((temp + 50f) / 50f, 0f, 2f);
             }
-            if (forecast != null) forecast.FsmVariables.GetFsmBool("Snowing").Value = snowing;
             // Appliquer les nouveaux champs meteo recus de l'hote
             if (weather != null && weather.Fsm.Initialized)
             {
@@ -545,18 +545,21 @@ namespace MWCoop
                 wv.GetFsmBool("Rain").Value = rain;
                 wv.GetFsmFloat("ThunderForce").Value = thunder;
             }
+            // Pour MWC : le snowing derive de WeatherType == 2 (Snowstorm)
+            bool isSnowing = (wtype == 2);
+            if (forecast != null) forecast.FsmVariables.GetFsmBool("Snowing").Value = isSnowing;
             // Ce que fait 'Fudge' (Forecast, coupe ici) avec Snowing : les nuages (CloudObjects) n'existent que les
             // jours de neige, et la neige qui tombe sur le joueur (PLAYER/Rain :: Rain, RainYes). Sans cela le ciel de
             // l'invite restait celui du chargement (couvert chez lui, degage chez l'hote).
-            if (cloudObjects != null && cloudObjects.gameObject.activeSelf != snowing)
+            if (cloudObjects != null && cloudObjects.gameObject.activeSelf != isSnowing)
             {
-                cloudObjects.gameObject.SetActive(snowing);
-                Log.Info("monde : nuages " + (snowing ? "affiches" : "caches") + " (hote)");
+                cloudObjects.gameObject.SetActive(isSnowing);
+                Log.Info("monde : nuages " + (isSnowing ? "affiches" : "caches") + " (hote)");
             }
-            if (!snowing && forecast != null && Config.GetInt("Test", "TeleInvite", 1) != 0) TvQuiet();
+            if (!isSnowing && forecast != null && Config.GetInt("Test", "TeleInvite", 1) != 0) TvQuiet();
             if (playerRain == null) { GameObject pr = Game.PlayerPart("Rain"); if (pr != null) playerRain = Game.FsmOn(pr, "Rain"); }
             FsmBool rainYes = playerRain != null ? playerRain.FsmVariables.FindFsmBool("RainYes") : null;
-            if (rainYes != null) rainYes.Value = snowing;
+            if (rainYes != null) rainYes.Value = rain;
         }
 
         // Bruit de la tele (Systems/TV/TVNoise :: Animate, Alpha : seuil de transparence, 1,1 = invisible ; son TVAudioNoise) : sans tempete,

@@ -107,7 +107,7 @@ static void DrawAddonsHome(Graphics &g)
     }
     // ---- les modules (Mods)
     float y = cy + ch + 26;
-    SmallLabel(g, T(L"MODULES DU MOD CO-OP", L"MODULES OF THE CO-OP MOD"), RectF(x, y, w, 16), kAcc);
+    SmallLabel(g, T(L"Modules du mod co-op", L"Modules of the co-op mod"), RectF(x, y, w, 16), kAcc);
     y += 24;
     RectF kc(x, y, w, 196);
     GraphicsPath kp; RoundRect(kp, kc, 18);

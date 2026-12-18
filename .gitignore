@@ -40,3 +40,9 @@ outils-prives/
 
 # Journaux des essais (relais chaos, vidages)
 dumps/
+
+# Kilo configuration and cache
+.kilo/
+.kilocode/
+kilo.json
+kilo.jsonc

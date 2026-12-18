@@ -2576,15 +2576,14 @@ static const FontFamily *UiFamily(const wchar_t *want)
     cache[want] = got;
     return got;
 }
-// Famille selon la graisse demandee : gras = Nunito ExtraBold, normal = Nunito SemiBold (instances statiques, style
-// "Regular" dans leur fichier : le bit gras est retire, sinon GDI+ epaissirait encore) ; sans elles, la variable (gras
-// synthetise), puis UiFamily (Segoe UI...). Consolas reste a part.
-static const FontFamily *UiFamilyStyled(const wchar_t *want, int style)
-{
-    if (!wcscmp(want, L"Consolas") || !g_nunito) return UiFamily(want);
-    FontFamily *f = (style & FontStyleBold) ? g_nunitoBold : g_nunitoSemi;
-    return f ? f : g_nunito;
-}
+// Famille selon la graisse demandee : gras = Nunito SemiBold (600 max), normal = Nunito Variable (400 defaut)
+    // Instances statiques (SemiBold, ExtraBold) servent de secours ; Consolas reste a part.
+    static const FontFamily *UiFamilyStyled(const wchar_t *want, int style)
+    {
+        if (!wcscmp(want, L"Consolas") || !g_nunito) return UiFamily(want);
+        FontFamily *f = (style & FontStyleBold) ? g_nunitoSemi : g_nunito;
+        return f ? f : g_nunito;
+    }
 static int UiStyleFor(const wchar_t *want, int style)
 {
     const FontFamily *f = UiFamilyStyled(want, style);

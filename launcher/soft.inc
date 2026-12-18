@@ -27,7 +27,7 @@ static SoftTokens g_soft = kSoftDark;   // jetons courants (theme + accent du je
 static bool g_softDark = true;
 static int g_softMode = -1;             // 0 clair, 1 sombre, 2 auto (-1 : pas encore lu)
 static bool g_softDemo;                 // /capture ... composants
-static const float kSoftRCard = 22, kSoftRCtl = 14;
+static const float kSoftRCard = 20, kSoftRCtl = 12;
 static const int kSoftTPress = 140, kSoftTUi = 220, kSoftTPage = 280;
 enum { SE_OUT, SE_MOVE, SE_LINEAR };   // courbes
 

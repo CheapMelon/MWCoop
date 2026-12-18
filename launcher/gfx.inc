@@ -1100,7 +1100,7 @@ static void SetGfxRow(Graphics &g, const SetItem &it, int idx, RectF row, const 
     if (p.off) {
         GraphicsPath vp; RoundRect(vp, ctl, 9);
         SolidBrush vb(WithA(TH(btn2), 0.5f)); g.FillPath(&vb, &vp);
-        Text(g, p.why, ctl, 11.5f, FontStyleItalic, kGrey);
+        Text(g, p.why, ctl, 11.5f, FontStyleRegular, kGrey);
         return;
     }
     if (p.toggle) { UiToggle(g, ctl, GfxGet(r.key) == 1, hot); HotZone(row, id); return; }

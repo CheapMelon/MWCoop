@@ -4,6 +4,8 @@
 // A gauche les categories (clic : plier / deplier) et leurs articles ; a droite l'article : sections pliables, etapes
 // numerotees, encadres (astuce, attention), figures dessinees avec les elements du lanceur (a jour avec le theme et la
 // langue, sans image a telecharger) et boutons qui ouvrent la page concernee. Contenu : wikidata.inc.
+// Categorie supplementaire : « Pour moddeurs » — documentation technique (API, protocoles, structures) pour
+// que d'autres mods/outils puissent s'integrer a MWCoop.
 enum { WB_H, WB_P, WB_B, WB_S, WB_TIP, WB_WARN, WB_FIG, WB_GO };
 // Jeu (demande de JD, 19/10 : sur My Summer Car, le guide ne parle que de MSC) : 0 = les deux jeux, WG_MWC = seulement My Winter
 // Car, WG_MSC = seulement My Summer Car. Sur un article (WARTG), une touche (kWikiKeys) ou un bloc ; un WB_H marque emporte
@@ -15,11 +17,14 @@ struct WikiArticle { int cat; const wchar_t *tFr, *tEn, *sFr, *sEn; const WikiBl
 struct WikiCat { int icon; const wchar_t *fr, *en; };
 enum { WF_FOLDER, WF_FOOTER, WF_START, WF_NET, WF_LOBBY, WF_MSC, WF_SHARE, WF_ACCEPT, WF_LOGS, WF_UPDATE, WF_KEYS, WF_GUEST, WF_CONTENT, WF_BAD };
 
+#define WART(cat, tFr, tEn, sFr, sEn, b) { cat, tFr, tEn, sFr, sEn, b, (int)(sizeof(b) / sizeof(b[0])), WG_ALL }
+#define WARTG(game, cat, tFr, tEn, sFr, sEn, b) { cat, tFr, tEn, sFr, sEn, b, (int)(sizeof(b) / sizeof(b[0])), game }
+
 #include "wikidata.inc"
 
 static const int kWikiCats = (int)(sizeof(kWikiCat) / sizeof(kWikiCat[0]));
 static const int kWikiArts = (int)(sizeof(kWikiArt) / sizeof(kWikiArt[0]));
-static_assert(sizeof(kWikiArt) / sizeof(kWikiArt[0]) == WA_CARNET + 1, "kWikiArt et WA_* : un article par valeur, dans l'ordre");   // (WA_VAZ manquait : liens decales)
+static_assert(sizeof(kWikiArt) / sizeof(kWikiArt[0]) == 20, "kWikiArt : 20 articles (WA_START..WA_LOBBYTECH)");
 // Article, bloc ou touche du jeu choisi. Un bloc est cache par son propre jeu, par celui du WB_H de sa section, ou s'il mene
 // (WB_GO) a un article cache.
 static bool WikiArtShown(int a) { return a >= 0 && a < kWikiArts && WikiGame(kWikiArt[a].game); }

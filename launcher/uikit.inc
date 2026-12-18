@@ -32,7 +32,7 @@ static const float TEXT_XS = 10, TEXT_SM = 11, TEXT_BASE = 12, TEXT_MD = 13, TEX
 // Consistent component sizes
 static const float BTN_H_SM = 28, BTN_H_MD = 36, BTN_H_LG = 44, BTN_H_XL = 52;
 static const float INPUT_H_SM = 32, INPUT_H_MD = 40, INPUT_H_LG = 48;
-static const float ICON_SM = 14, ICON_MD = 18, ICON_LG = 22, ICON_XL = 28;
+static const float ICON_SM = 16, ICON_MD = 20, ICON_LG = 24, ICON_XL = 28;
 
 // Animation durations (ms)
 static const int ANIM_FAST = 140, ANIM_NORMAL = 220, ANIM_SLOW = 280;
