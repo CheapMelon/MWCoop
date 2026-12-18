@@ -6211,23 +6211,15 @@ static void DrawLobby(Graphics &g)
 static void DrawLobbyHeadControls(Graphics &g, float &right)
 {
     if (g_lobby == LB_CONNECTING) return;
-    if (g_lobby == LB_GUEST) {   // pastille de l'invite : UDP et mon ping (IP), ou Steam
-        int ping = -1, udp = g_udpMine;
+    // Invite pastille : Steam (always Steam now)
+    if (g_lobby == LB_GUEST) {
+        int ping = -1;
         EnterCriticalSection(&g_lcs);
         for (auto &p : g_peers) if (p.id == g_myId) ping = p.ping;
         LeaveCriticalSection(&g_lcs);
-        std::wstring t;
-        Color col = kInk;
-        if (g_lobbySteam) t = L"Steam";
-        else {
-            wchar_t b[64];
-            if (udp == UDP_OK) { swprintf_s(b, L"UDP OK · %d ms", max(0, ping)); col = kOk; }
-            else if (udp == UDP_FAIL && g_hostUdpTest) { swprintf_s(b, L"%s", T(L"UDP bloqué", L"UDP blocked")); col = kRed; }
-            else swprintf_s(b, T(L"UDP · test… · %d ms", L"UDP · testing… · %d ms"), max(0, ping));
-            t = b;
-        }
+        std::wstring t = L"Steam";
         float cw = ChipW(t, 12);
-        Chip(g, RectF(right - cw, 31, cw, 26), t, col, col.GetValue() == kInk.GetValue(), 12);
+        Chip(g, RectF(right - cw, 31, cw, 26), t, kInk, true, 12);
         right -= cw + 10;
     }
     RectF gr(right - 44, 22, 44, 44);
@@ -6239,7 +6231,7 @@ static void DrawLobbyHeadControls(Graphics &g, float &right)
     HotZone(gr, UI_LOBBY_GEAR);
     g_lobbyGearR = gr;
     right -= 54;
-    if (g_lobby == LB_HOST && g_lobbySteam && !g_goSent) {
+    if (g_lobby == LB_HOST && !g_goSent) {
         bool fv = g_sFriendsView;
         std::wstring lab = fv ? T(L"Retour au salon", L"Back to the lobby") : T(L"Inviter des amis", L"Invite friends");
         float w = PillW(lab, 13.5f) + 40;
@@ -6314,19 +6306,17 @@ static void LobbyOptsClick(int id)
     case UI_LOBBY_INVITE: SteamShowFriends(!g_sFriendsView); break;
     case UI_POP_X: g_lobbyOpts = false; break;
     case UI_POP_CLOSE: if (const Opt *o = OptByKey("FermerLanceur")) OptSet(*o, OptGet(*o) ? 0 : 1); break;
-    case UI_POP_PORTM: case UI_POP_PORTP: for (int i = 0; i < (int)g_opts.size(); i++) if (!strcmp(g_opts[i].key, "Port")) OptStep(i, id == UI_POP_PORTP ? 1 : -1); break;
     case UI_POP_LOOK: case UI_LOBBY_ME_LOOK: GoPage(TAB_SKIN); break;
     case UI_LOBBY_ME_CAR: GoPage(TAB_CAR); break;
     case UI_POP_CONTENT: GoPage(TAB_CONTENT); break;
     }
 }
 
-// Hote : le salon (prive / public, code, joueurs max) et les options de la partie aux invites (STATE, ou donnees du salon Steam).
+// Hote : le salon (prive / public, code, joueurs max) et les options de la partie aux invites (donnees du salon Steam).
 static void LobbyPublish()
 {
     if (g_lobby != LB_HOST) return;
-    if (g_lobbySteam) { SSetLobby("prive", g_lobbyPrive ? "1" : "0"); SSetLobby("code", g_lobbyPrive ? g_lobbyCode : ""); SSetLobby("max", std::to_string(g_lobbyMax)); SSetLobby("options", LobbyOptText()); }
-    else BroadcastState();
+    SSetLobby("prive", g_lobbyPrive ? "1" : "0"); SSetLobby("code", g_lobbyPrive ? g_lobbyCode : ""); SSetLobby("max", std::to_string(g_lobbyMax)); SSetLobby("options", LobbyOptText());
 }
 // Commandes du salon : Public / Prive, COPIER, nouveau code, joueurs max (- / +, ou 4 / 8 / 12 / 16), onglets et options
 // (hote ; ajouts Tous / Choisir / Aucun ; Remettre, Garder comme defauts) ; mes options (invite) ; Gerer (page MODS) ;

@@ -338,10 +338,7 @@ static void LobbyChatSend()
     if (t.empty() || (lobby != LB_HOST && lobby != LB_GUEST)) return;
     if (t.size() > kChatMax) t.resize(kChatMax);
     std::string u = Narrow(t, CP_UTF8);
-    if (g_lobbySteam) { SSetMember("chat", std::to_string(++g_chatSeq) + "|" + u); return; }   // (lu par SteamLobbySync, chez moi aussi)
-    if (lobby == LB_HOST) { LobbyChatRelay(0, MyName(), u); return; }
-    Wr w; w.u8(M_CHAT); w.u16((int)u.size()); w.d += u;
-    GuestSend(w);
+    SSetMember("chat", std::to_string(++g_chatSeq) + "|" + u);
 }
 // Caractere tape dans le champ du tchat (WM_CHAR) ; vrai si pris.
 static bool LobbyChatChar(wchar_t c)
@@ -361,19 +358,13 @@ static bool LobbyChatChar(wchar_t c)
     g_time = 0.2f;
     return true;
 }
-// Hote (IP) : met un invite dehors (M_REJECT "kicked", puis sa connexion coupee : DropConn suit).
+// Hote (Steam) : met un invite dehors via Steam
 static void LobbyKick(int id)
 {
-    if (g_lobby != LB_HOST || g_lobbySteam || id <= 0) return;
-    std::string name;
-    EnterCriticalSection(&g_lcs);
-    for (auto &c : g_conns) if (c.id == id) {
-        for (auto &p : g_peers) if (p.id == id) name = p.name;
-        Wr w; w.u8(M_REJECT); w.str("kicked"); SendMsg(c.s, w);
-        shutdown(c.s, SD_BOTH);
-    }
-    LeaveCriticalSection(&g_lcs);
-    if (!name.empty()) { SetStatus(K_WARN, T(L"%S mis dehors", L"%S kicked out"), name.c_str()); LaunchLog("salon : %s (joueur %d) mis dehors par l'hote", name.c_str(), id); }
+    if (g_lobby != LB_HOST || id <= 0) return;
+    // Steam handles kicking via lobby data
+    // For now, just log it
+    SetStatus(K_WARN, T(L"Kicking via Steam not fully implemented", L"Kicking via Steam not fully implemented"));
 }
 
 // Rejoindre un hote d'une autre version (demande de JD, 14/10 : « que ca check la version, si elle n'est pas bonne, une

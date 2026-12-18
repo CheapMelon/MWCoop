@@ -652,13 +652,12 @@ static const SetItem kSetItems[] = {
     { 10, SI_GFX, "Ronflements", NULL, NULL, L"Les joueurs endormis, à 12 m", L"Sleeping players, within 12 m" },
     { 10, SI_GFX, "Armoire", NULL, NULL, L"Chambre et appartement, touche d'usage", L"Bedroom and apartment, use key", 0, 1 },
     { 10, SI_OPT, "ContenuEnvoye", L"Mon contenu envoyé", L"My content sent", NULL, NULL },
-    { 11, SI_X, "net", L"Réseau par défaut", L"Default network", L"Steam : amis ; IP / VPN : port à ouvrir", L"Steam: friends; IP / VPN: port to open", 1 },
-    { 11, SI_OPT, "Port", L"Port (IP / VPN)", L"Port (IP / VPN)", L"UDP et TCP ; à rediriger sur la box", L"UDP and TCP; to forward on the router", 1 },
+    { 11, SI_X, "net", L"Réseau par défaut", L"Default network", L"Steam : invitations d'amis", L"Steam: friend invites", 1 },
     { 11, SI_OPT, "FermerLanceur", L"Fermer le lanceur pendant le jeu", L"Close the launcher during the game", L"Sinon il reste ouvert : joueurs, ping, renvois", L"Otherwise it stays open: players, ping, kicks" },
     { 11, SI_BREAK, NULL, NULL, NULL, NULL, NULL },
     { 11, SI_OPT, "LancerSteam", L"Lancer le jeu par Steam", L"Start the game through Steam", L"Seulement si MWCoop ne se charge pas depuis le lanceur", L"Only if MWCoop doesn't load from the launcher" },
     { 11, SI_X, "steamline", L"Option de lancement Steam", L"Steam launch option", L"Pour que JOUER ouvre MWCoop (facultatif)", L"So that PLAY opens MWCoop (optional)" },
-    { 11, SI_X, "footer", L"Vérifie le port, le pare-feu et Steam.", L"Checks the port, the firewall and Steam.", L"TE", NULL, 2 },
+    { 11, SI_X, "footer", L"Vérifie Steam.", L"Checks Steam.", L"TE", NULL, 2 },
     { 12, SI_SEC, NULL, L"Avec les autres", L"With the others", NULL, NULL },
     { 12, SI_GFX, "Touche:Tchat", NULL, NULL, NULL, NULL },
     { 12, SI_GFX, "Touche:Vocal", L"Parler", L"Talk", L"Vocal de proximité, touche tenue", L"Proximity voice, hold the key" },
@@ -1302,7 +1301,7 @@ static float SetItemH(const SetItem &it, float w)
         else if (!strcmp(k, "densite")) labs = { T(L"Aérée", L"Airy"), T(L"Normale", L"Normal"), T(L"Compacte", L"Compact") };
         else if (!strcmp(k, "max")) labs = { L"2", L"4", L"8", L"12", L"16" };
         else if (!strcmp(k, "prive")) labs = { T(L"Public", L"Public"), T(L"Privé", L"Private") };
-        else if (!strcmp(k, "net")) labs = { L"Steam", L"IP / VPN" };
+        else if (!strcmp(k, "net")) labs = { L"Steam" };
         else if (!strcmp(k, "canal")) labs = { L"MSC", L"MWC" };
         else if (!strcmp(k, "sessions")) labs = { L"3", L"10", L"30" };
         else if (!strcmp(k, "start")) labs = { T(L"Copie", L"Copy"), T(L"Dossier du jeu", L"Game folder"), L"Steam" };
@@ -1412,8 +1411,7 @@ static float SetDrawItem(Graphics &g, const SetItem &it, float x, float y, float
         } else if (!strcmp(k, "prive")) {
             bool prive = GetPrivateProfileIntW(L"Lanceur", L"SalonPrive", 1, g_iniLauncher.c_str()) != 0;
             SetSegRow(g, it, row, { T(L"Public", L"Public"), T(L"Privé", L"Private") }, prive ? 1 : 0, UI_SET_PRIV);
-        } else if (!strcmp(k, "net")) SetSegRow(g, it, row, { L"Steam", L"IP / VPN" }, g_steamNet ? 0 : 1, UI_SET_STEAM, g_lobby == LB_NONE);
-        else if (!strcmp(k, "steamline")) SetButtonRow(g, it, row, T(L"Voir la ligne", L"Show the line"), UI_SET_STEAMLINE);
+        } else if (!strcmp(k, "steamline")) SetButtonRow(g, it, row, T(L"Voir la ligne", L"Show the line"), UI_SET_STEAMLINE);
         else if (!strcmp(k, "hudstyles")) {   // quatre tuiles : Vanilla, Carte, Anneaux, Bandeau (apercu miniature)
             static const wchar_t *nf[] = { L"Vanilla", L"Carte", L"Anneaux", L"Bandeau" }, *ne[] = { L"Vanilla", L"Card", L"Rings", L"Strip" };
             static const wchar_t *sf[] = { L"Le HUD d'origine du jeu", L"Verre dépoli dans un coin", L"Discret, en bas", L"Fin, centré en haut" };

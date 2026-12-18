@@ -389,12 +389,8 @@ static void SteamLobbyJoin(SteamId lobby)
     if (!lobby) return;
     if (!SteamUp()) { SetStatus(K_ERR, L"%s", g_steamWhy.c_str()); return; }
     if (g_lobby != LB_NONE) {
-        if (g_lobbySteam && g_sLobby == lobby) return;
+        if (g_sLobby == lobby) return;
         LobbyClose();
-    }
-    if (!g_steamNet) {   // (invitation acceptee lanceur en mode IP : on passe en Steam)
-        g_steamNet = true;
-        WritePrivateProfileStringW(L"Lanceur", L"Reseau", L"steam", g_iniLauncher.c_str());
     }
     SavePlayer();
     SyncReset();
@@ -444,7 +440,7 @@ static void SteamPresence()
 
 static void SteamCreated(bool ok, int result, SteamId lobby)
 {
-    if (g_sCallStale || !g_lobbySteam || g_lobby != LB_CONNECTING) {   // (salon ferme pendant la creation)
+    if (g_sCallStale || g_lobby != LB_CONNECTING) {   // (salon ferme pendant la creation)
         if (ok && lobby) sapi::LeaveLobby(sapi::mm, lobby);
         return;
     }
@@ -481,7 +477,7 @@ static void SteamCreated(bool ok, int result, SteamId lobby)
 
 static void SteamEntered(bool ok, uint32_t response, SteamId lobby)
 {
-    if (g_sCallStale || !g_lobbySteam || g_lobby != LB_CONNECTING) {
+    if (g_sCallStale || g_lobby != LB_CONNECTING) {
         if (ok && response == 1 && lobby) sapi::LeaveLobby(sapi::mm, lobby);
         return;
     }
@@ -829,10 +825,10 @@ static void SteamTick()
     if (g_sConnect && !g_sCall && g_state == ST_IDLE && !g_busy && !g_goWait && g_modOk) {
         SteamId l = g_sConnect;
         g_sConnect = 0;
-        if (g_sInvite == l) { g_sInvitedTo = l; g_sInvite = 0; }   // (invitation recue ici puis acceptee dans Steam : pas de code a taper)
-        if (!(g_lobbySteam && g_sLobby == l)) SteamLobbyJoin(l);
+        if (g_sInvite == l) { g_sInvitedTo = l; g_sInvite = 0; }
+        if (g_sLobby != l) SteamLobbyJoin(l);
     }
-    if (g_lobbySteam && g_sLobby && (g_lobby == LB_HOST || g_lobby == LB_GUEST) && now - lastSync >= 100) { lastSync = now; SteamLobbySync(); }
+    if (g_sLobby && (g_lobby == LB_HOST || g_lobby == LB_GUEST) && now - lastSync >= 100) { lastSync = now; SteamLobbySync(); }
     if (g_sFriendsView && now - lastFriends >= 3000) { lastFriends = now; SteamFriendsRefresh(); }
 }
 

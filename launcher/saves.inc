@@ -144,7 +144,7 @@ static void SaveSetCurrent(const std::wstring &prof)
 {
     WritePrivateProfileStringW(L"Lanceur", L"Sauvegarde", prof.empty() ? NULL : prof.c_str(), g_iniLauncher.c_str());
     TestLog("sauvegardes : utilisee %s (%s)", prof.empty() ? "principale" : Narrow(prof, CP_UTF8).c_str(), Narrow(SaveNameOf(prof), CP_UTF8).c_str());
-    if (g_lobby == LB_HOST) { if (g_lobbySteam) SSetLobby("sauvegarde", Narrow(SaveNameOf(prof), CP_UTF8)); else BroadcastState(); }
+    if (g_lobby == LB_HOST) SSetLobby("sauvegarde", Narrow(SaveNameOf(prof), CP_UTF8));
 }
 
 // partie.txt (UTF-8) de la partie : cle=valeur par ligne.

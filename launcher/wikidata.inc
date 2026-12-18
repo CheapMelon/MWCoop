@@ -51,8 +51,7 @@ static const WikiBlock kW_Start[] = {
     { WB_WARN, L"Tous les joueurs doivent être sur le même jeu pour jouer ensemble. En rejoignant un hôte de l'autre jeu, le lanceur propose de changer.", L"All players must be on the same game to play together. When joining a host on the other game, the launcher offers to switch." },
     { WB_H, L"Première partie", L"First session" },
     { WB_S, L"Sur l'Accueil : choisis ton pseudo (Réglages > Lanceur > Identité).", L"On Home: pick your nickname (Settings > Launcher > Identity)." },
-    { WB_S, L"Choisis le réseau : STEAM (recommandé) ou IP / VPN.", L"Choose the network: STEAM (recommended) or IP / VPN." },
-    { WB_S, L"Héberge ou rejoins un ami, puis lance la partie.", L"Host or join a friend, then start the game." },
+    { WB_S, L"Le réseau est Steam. Héberge ou rejoins un ami, puis lance la partie.", L"The network is Steam. Host or join a friend, then start the game." },
     { WB_GO, L"Ouvrir l'Accueil", L"Open Home", TAB_HOME },
 };
 
@@ -89,16 +88,11 @@ static const WikiBlock kW_Steam[] = {
 // ================================================================ JOUER ENSEMBLE
 static const WikiBlock kW_Host[] = {
     { WB_H, L"Héberger une partie", L"Host a game" },
-    { WB_S, L"Choisis le réseau : STEAM (plus simple) ou IP / VPN.", L"Choose network: STEAM (easiest) or IP / VPN." },
     { WB_S, L"Clique HÉBERGER.", L"Click HOST." },
     { WB_S, L"Choisis « Continuer ma partie » (ta sauvegarde actuelle) ou « Nouvelle partie » (remplace ta sauvegarde, confirmation demandée).", L"Pick \"Continue my game\" (your current save) or \"New game\" (replaces your save, confirmation asked)." },
     { WB_H, L"Réseau STEAM", L"STEAM network" },
     { WB_B, L"Aucun port, aucune adresse, aucun pare-feu à régler. Steam gère le relais NAT.", L"No port, no address, no firewall to configure. Steam handles NAT relay." },
     { WB_B, L"Invite tes amis Steam depuis le salon (bouton INVITER).", L"Invite your Steam friends from the lobby (INVITE button)." },
-    { WB_H, L"Réseau IP / VPN", L"IP / VPN network" },
-    { WB_S, L"Pour réseau local ou VPN de jeu (Radmin VPN, ZeroTier, Hamachi, Tailscale…).", L"For local network or gaming VPN (Radmin VPN, ZeroTier, Hamachi, Tailscale…)." },
-    { WB_S, L"Port 7870 par défaut (Réglages > Co-op > Réseau). Ouvre ce port en UDP ET TCP sur ta box (pas de VPN).", L"Port 7870 default (Settings > Co-op > Network). Forward this port in UDP AND TCP on your router (if no VPN)." },
-    { WB_S, L"Donne ton adresse (IP du VPN ou publique) + le code de session (si privé) à tes amis.", L"Give your address (VPN IP or public) + session code (if private) to your friends." },
     { WB_H, L"Le salon : code, options, lancement", L"The lobby: code, options, start" },
     { WB_S, L"Bandeau « Code de session » en haut : Public (tout le monde entre) ou Privé (code 6 caractères). COPIER met le code dans le presse-papiers, la flèche en génère un autre.", L"\"Session code\" banner at top: Public (anyone joins) or Private (6-char code). COPY puts code in clipboard, arrow generates a new one." },
     { WB_S, L"Carte Options > onglet « La partie » : argent de départ, triches, renverser, coups de poing, Ventti, Ajouts MWCoop (Tous/Choisir/Aucun), joueurs max (2/4/8/12/16). Ces options ne valent que pour CE salon.", L"Options card > \"The game\" tab: starting money, cheats, run over, punches, Ventti, MWCoop Additions (All/Choose/None), max players (2/4/8/12/16). These only apply to THIS lobby." },

@@ -157,11 +157,11 @@ static float WikiFigure(Graphics &g, int id, RectF a, bool draw)
         Text(g, T(L"(ton réglage actuel est en couleur)", L"(your current setting is highlighted)"), RectF(x, y + 128, w, 18), 11, FontStyleRegular, kGrey, StringAlignmentNear);
         return 150;
     }
-    case WF_NET: {   // accueil : Steam / IP, puis heberger / rejoindre / solo
+    case WF_NET: {   // accueil : Steam seulement, puis heberger / rejoindre / solo
         if (!draw) return 244;
-        UiSeg(g, RectF(x, y, 260, 40), { L"STEAM", L"IP / VPN" }, g_steamNet ? 0 : 1, Z, 12.5f);
+        Text(g, L"STEAM", RectF(x, y, 260, 40), 13.5f, FontStyleBold, kAcc, StringAlignmentCenter);
         WikiBadge(g, x + 270, y + 20, 1);
-        float bw = (w - 12) / 2;   // (deux rangees : les libelles russes ne tiennent pas sur quatre colonnes)
+        float bw = (w - 12) / 2;
         UiButton(g, RectF(x, y + 56, bw, 44), T(L"HÉBERGER", L"HOST"), Z, true, IC_HOMEPLUS);
         UiButton(g, RectF(x + bw + 12, y + 56, bw, 44), T(L"REJOINDRE", L"JOIN"), Z, false, IC_LOGIN);
         UiButton(g, RectF(x, y + 132, bw, 44), T(L"SOLO", L"SOLO"), Z, false, IC_PLAY);
