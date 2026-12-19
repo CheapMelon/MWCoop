@@ -160,70 +160,33 @@ static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, f
     auto circ = [&](float x, float y, float r) { g.DrawEllipse(&pen, cx + (x - r - 12) * k, cy + (y - r - 12) * k, 2 * r * k, 2 * r * k); };
     auto bez = [&](GraphicsPath &p, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3) { p.AddBezier(P(x0, y0), P(x1, y1), P(x2, y2), P(x3, y3)); };
     switch (id) {
-    case IC_HOME: {
-        // Lucide-style house: clean roof triangle + rectangle body + door
-        poly({ 12, 4.5f, 20.5f, 11.5f, 3.5f, 11.5f }, true);  // roof
-        poly({ 5.5f, 11.5f, 5.5f, 21.5f, 18.5f, 21.5f, 18.5f, 11.5f }, true);  // body
-        poly({ 10.5f, 16.5f, 10.5f, 21.5f, 13.5f, 21.5f, 13.5f, 16.5f }, true);  // door
-        break;
-    }
-    case IC_HOMEPLUS: {
-        poly({ 12, 4.5f, 20.5f, 11.5f, 3.5f, 11.5f }, true);
-        poly({ 5.5f, 11.5f, 5.5f, 21.5f, 18.5f, 21.5f, 18.5f, 11.5f }, true);
-        poly({ 10.5f, 16.5f, 10.5f, 21.5f, 13.5f, 21.5f, 13.5f, 16.5f }, true);
-        line(12, 10, 12, 14); line(10, 12, 14, 12);  // plus on door
-        break;
-    }
+    case IC_HOME: poly({ 3, 11, 12, 4, 21, 11 }, false); poly({ 5, 10, 5, 20, 19, 20, 19, 10 }, false); break;
+    case IC_HOMEPLUS: poly({ 3, 11, 12, 4, 21, 11 }, false); poly({ 5, 10, 5, 20, 19, 20, 19, 10 }, false); line(12, 12, 12, 17); line(9.5f, 14.5f, 14.5f, 14.5f); break;
     case IC_USERS: {
-        // Lucide-style users: two overlapping circles with bodies
-        circ(8, 7.5f, 3.2f);
-        circ(16, 7.5f, 3.2f);
-        poly({ 3, 21, 8, 14.5f, 13, 21 }, true);
-        poly({ 11, 21, 16, 14.5f, 21, 21 }, true);
+        circ(9, 8, 3.5f);
+        GraphicsPath p; bez(p, 2.5f, 20, 3.3f, 16.4f, 5.9f, 14.5f, 9, 14.5f); bez(p, 9, 14.5f, 12.1f, 14.5f, 14.7f, 16.4f, 15.5f, 20); g.DrawPath(&pen, &p);
+        GraphicsPath q; bez(q, 16, 4.6f, 18.6f, 5.2f, 18.6f, 10.8f, 16, 11.4f); g.DrawPath(&pen, &q);
+        GraphicsPath r; bez(r, 18, 14.8f, 19.8f, 15.4f, 21, 17.2f, 21.5f, 20); g.DrawPath(&pen, &r);
         break;
     }
     case IC_SHIRT: {
-        // Lucide-style user/shirt: clean profile
-        poly({ 12, 4.5f, 8, 9, 5.5f, 14.5f, 5.5f, 21.5f, 18.5f, 21.5f, 18.5f, 14.5f, 16, 9, 12, 4.5f }, true);
-        // collar
-        line(9.5f, 9, 12, 6.5f); line(12, 6.5f, 14.5f, 9);
+        GraphicsPath p;
+        PointF a[] = { P(8, 3), P(3, 6), P(5, 11), P(8, 10), P(8, 21), P(16, 21), P(16, 10), P(19, 11), P(21, 6), P(16, 3) };
+        p.AddLines(a, 10);
+        bez(p, 16, 3, 15.5f, 4.6f, 14, 5.6f, 12, 5.6f); bez(p, 12, 5.6f, 10, 5.6f, 8.5f, 4.6f, 8, 3);
+        p.CloseFigure(); g.DrawPath(&pen, &p);
         break;
     }
-    case IC_CAR: {
-        // Lucide-style car: cleaner sedan profile
-        poly({ 4, 17, 4, 11.5f, 7, 7, 17, 7, 20, 11.5f, 20, 17 }, true);
-        line(4, 11.5f, 20, 11.5f);
-        circ(7.5f, 17.5f, 1.8f);
-        circ(16.5f, 17.5f, 1.8f);
-        // windows
-        line(7, 11.5f, 7, 8.5f); line(10, 8.5f, 14, 8.5f); line(14, 11.5f, 14, 8.5f);
-        break;
-    }
-    case IC_BOX: {
-        // Lucide-style package: clean isometric box
-        poly({ 20.5f, 7, 12, 3, 3.5f, 7, 12, 11 }, true);  // top
-        poly({ 3.5f, 7, 3.5f, 19.5f, 12, 23.5f, 20.5f, 19.5f, 20.5f, 7 }, false);  // sides
-        line(12, 11, 12, 19.5f);  // center line
-        break;
-    }
+    case IC_CAR: poly({ 4, 16, 4, 12, 6.2f, 7, 17.8f, 7, 20, 12, 20, 16 }, true); line(4, 12, 20, 12); circ(7.5f, 16.5f, 1.8f); circ(16.5f, 16.5f, 1.8f); break;
+    case IC_BOX: poly({ 21, 8, 12, 3, 3, 8, 12, 13 }, true); poly({ 3, 8, 3, 16, 12, 21, 21, 16, 21, 8 }, false); line(12, 13, 12, 21); break;
     case IC_PUZZLE: {
-        // Lucide-style puzzle piece
         GraphicsPath p; RoundRect(p, RectF(cx - 8 * k, cy - 4 * k, 12 * k, 12 * k), 2 * k); g.DrawPath(&pen, &p);
-        // tabs
-        poly({ 10, 5.5f, 12, 5.5f, 12, 7, 10, 7 }, true);
-        poly({ 16.5f, 11, 18, 11, 18, 13, 16.5f, 13 }, true);
-        poly({ 10, 15.5f, 12, 15.5f, 12, 17, 10, 17 }, true);
+        circ(10, 6.2f, 2.2f); circ(18.2f, 14, 2.2f);
         break;
     }
-    case IC_FILE: {
-        // Lucide-style document
-        poly({ 15, 4.5f, 7.5f, 4.5f, 7.5f, 21.5f, 16.5f, 21.5f, 16.5f, 8.5f }, true);
-        poly({ 15, 4.5f, 15, 8.5f, 16.5f, 8.5f }, false);
-        line(10.5f, 11.5f, 13.5f, 11.5f);
-        line(10.5f, 14.5f, 13.5f, 14.5f);
-        line(10.5f, 17.5f, 11.5f, 17.5f);
-        break;
-    }
+    case IC_SPARK: poly({ 12, 3, 13.8f, 8.2f, 19, 10, 13.8f, 11.8f, 12, 17, 10.2f, 11.8f, 5, 10, 10.2f, 8.2f }, true);
+                   poly({ 19, 16, 19.8f, 18.2f, 22, 19, 19.8f, 19.8f, 19, 22, 18.2f, 19.8f, 16, 19, 18.2f, 18.2f }, true); break;
+    case IC_FILE: poly({ 14, 3, 6, 3, 6, 21, 18, 21, 18, 7 }, true); poly({ 14, 3, 14, 7, 18, 7 }, false); line(9, 12, 15, 12); line(9, 16, 15, 16); break;
     case IC_GEAR: {   // roue dentee : 8 dents, trou au centre
         GraphicsPath p;
         std::vector<PointF> pts;
@@ -263,13 +226,7 @@ static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, f
                    line(10.2f, 10, 10.5f, 16.5f); line(13.8f, 10, 13.5f, 16.5f); break;
     case IC_PLAY: poly({ 7, 4, 20, 12, 7, 20 }, true); break;
     case IC_LOGIN: poly({ 10, 4, 18, 4, 18, 20, 10, 20 }, false); line(3, 12, 14, 12); poly({ 10, 8, 14, 12, 10, 16 }, false); break;
-    case IC_GLOBE: {
-        // Lucide-style globe: circle + meridian + equator
-        circ(12, 12, 9);
-        line(3, 12, 21, 12);  // equator
-        g.DrawEllipse(&pen, cx - 9 * k, cy - 9 * k, 18 * k, 18 * k);  // meridian
-        break;
-    }
+    case IC_GLOBE: circ(12, 12, 9); line(3, 12, 21, 12); g.DrawEllipse(&pen, cx - 3.8f * k, cy - 9 * k, 7.6f * k, 18 * k); break;
     case IC_WIFI: {
         auto arc = [&](float ccy, float r, float a0, float sw) { g.DrawArc(&pen, cx - r * k, cy + (ccy - 12 - r) * k, 2 * r * k, 2 * r * k, a0, sw); };
         arc(20.18f, 15, 228.2f, 83.6f); arc(20.1f, 10, 229.5f, 81); arc(20, 5, 233.1f, 73.7f);
@@ -280,20 +237,18 @@ static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, f
     case IC_FOLDER: poly({ 3, 6, 9, 6, 11, 8, 21, 8, 21, 19, 3, 19 }, true); break;
     case IC_ZIP: poly({ 3, 4, 21, 4, 21, 9, 3, 9 }, true); poly({ 5, 9, 5, 19, 19, 19, 19, 9 }, false); line(10, 13, 14, 13); break;
     case IC_ALERT: poly({ 12, 3, 21.5f, 20, 2.5f, 20 }, true); line(12, 10, 12, 14); line(12, 17, 12, 17.4f); break;
-    case IC_BOOK: {
-        // Lucide-style open book
-        poly({ 5, 5.5f, 5, 18.5f, 11.5f, 20.5f, 18.5f, 18.5f, 18.5f, 5.5f, 11.5f, 3.5f }, true);  // left page
-        poly({ 19, 5.5f, 19, 18.5f, 12, 20.5f, 5.5f, 18.5f, 5.5f, 5.5f, 12, 3.5f }, true);  // right page
-        line(12, 3.5f, 12, 20.5f);  // spine
+    case IC_BOOK: {   // livre ouvert : le guide
+        GraphicsPath l; bez(l, 12, 6.5f, 9.5f, 4.6f, 6, 4.4f, 3, 5); l.AddLine(P(3, 5), P(3, 18.5f)); bez(l, 3, 18.5f, 6, 17.9f, 9.5f, 18.2f, 12, 20); g.DrawPath(&pen, &l);
+        GraphicsPath r; bez(r, 12, 6.5f, 14.5f, 4.6f, 18, 4.4f, 21, 5); r.AddLine(P(21, 5), P(21, 18.5f)); bez(r, 21, 18.5f, 18, 17.9f, 14.5f, 18.2f, 12, 20); g.DrawPath(&pen, &r);
+        line(12, 6.5f, 12, 20);
         break;
     }
-    case IC_TOOLS: {
-        // Lucide-style wrench
-        poly({ 15.5f, 5.5f, 15.5f, 7, 17.5f, 7, 18.5f, 8.5f, 20, 10.5f, 20, 12.5f, 18.5f, 14, 16.5f, 14.5f, 15, 14.5f, 14, 16, 11.5f, 16, 9.5f, 14.5f, 8, 15.5f, 6.5f, 16, 5 }, true);
-        // handle
-        poly({ 8.5f, 16, 8.5f, 20, 5.5f, 20, 5.5f, 16 }, true);
+    case IC_TOOLS:   // cle plate (page OUTILS, 20/10) : tete ouverte en haut a droite, manche vers le bas a gauche
+        poly({ 14.7f, 6.3f, 14.45f, 6.74f, 14.45f, 7.26f, 14.7f, 7.7f, 16.3f, 9.3f, 16.74f, 9.55f, 17.26f, 9.55f, 17.7f, 9.3f, 21.47f, 5.53f, 21.9f, 6.91f, 21.99f, 8.36f,
+               21.73f, 9.78f, 21.14f, 11.11f, 20.25f, 12.25f, 19.11f, 13.14f, 17.78f, 13.73f, 16.36f, 13.99f, 14.91f, 13.9f, 13.53f, 13.47f, 6.62f, 20.38f, 5.45f, 20.98f,
+               4.16f, 20.77f, 3.23f, 19.84f, 3.02f, 18.55f, 3.62f, 17.38f, 10.53f, 10.47f, 10.1f, 9.09f, 10.01f, 7.64f, 10.27f, 6.22f, 10.86f, 4.89f, 11.75f, 3.75f,
+               12.89f, 2.86f, 14.22f, 2.27f, 15.64f, 2.01f, 17.09f, 2.1f, 18.47f, 2.53f }, true);
         break;
-    }
     case IC_MAP: poly({ 3, 6, 9, 4, 15, 6, 21, 4, 21, 18, 15, 20, 9, 18, 3, 20 }, true); line(9, 4, 9, 18); line(15, 6, 15, 20); break;
     case IC_BUG:   // insecte : signaler un bug (en-tete)
         g.DrawEllipse(&pen, cx - 5 * k, cy - 3.5f * k, 10 * k, 12.5f * k); circ(12, 6, 2.4f); line(12, 9, 12, 20.5f);
@@ -301,11 +256,7 @@ static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, f
         line(17, 11.5f, 20.5f, 10); line(17, 15, 21, 15); line(16.4f, 18.2f, 19.8f, 20.5f);
         line(10.6f, 4.2f, 9, 2.5f); line(13.4f, 4.2f, 15, 2.5f);
         break;
-    case IC_STAR: {
-        // Lucide-style star (5-pointed)
-        poly({ 12, 3.5f, 13.8f, 8.2f, 19.5f, 8.8f, 15.2f, 12.8f, 16.8f, 18.8f, 12, 15.5f, 7.2f, 18.8f, 8.8f, 12.8f, 4.5f, 8.8f, 10.2f, 8.2f }, true);
-        break;
-    }
+    case IC_STAR: poly({ 12, 3.5f, 14.35f, 9.26f, 20.56f, 9.72f, 15.8f, 13.74f, 17.29f, 19.78f, 12, 16.5f, 6.71f, 19.78f, 8.2f, 13.74f, 3.44f, 9.72f, 9.65f, 9.26f }, true); break;
     case IC_HEART: {
         GraphicsPath p;
         bez(p, 12, 20, 7, 16.5f, 4.5f, 12.5f, 4.5f, 9.5f); bez(p, 4.5f, 9.5f, 4.5f, 5.5f, 10, 4.5f, 12, 7.2f);
@@ -314,21 +265,18 @@ static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, f
         break;
     }
     case IC_CODE: poly({ 8, 8, 4, 12, 8, 16 }, false); poly({ 16, 8, 20, 12, 16, 16 }, false); break;
-    case IC_SLIDERS: {
-        // Lucide-style sliders: three horizontal lines with handles
-        line(3.5f, 5.5f, 20.5f, 5.5f);
-        line(3.5f, 12, 20.5f, 12);
-        line(3.5f, 18.5f, 20.5f, 18.5f);
+    case IC_SLIDERS: {   // trois curseurs : les graphismes
+        line(4, 7, 20, 7); line(4, 12, 20, 12); line(4, 17, 20, 17);
         SolidBrush kb(c);
-        const float kx[3] = { 15.5f, 8.5f, 13.5f };
-        const float ky[3] = { 5.5f, 12, 18.5f };
+        const float kx[3] = { 15, 8, 13 }, ky[3] = { 7, 12, 17 };
         for (int i = 0; i < 3; i++) g.FillEllipse(&kb, cx + (kx[i] - 12 - 2.6f) * k, cy + (ky[i] - 12 - 2.6f) * k, 5.2f * k, 5.2f * k);
         break;
     }
-    case IC_BRACES: {
-        // Lucide-style braces { }
-        poly({ 9.5f, 4, 6.5f, 4, 7.5f, 6, 7.5f, 9, 6.5f, 11, 9.5f, 11, 8.5f, 9, 8.5f, 7.5f, 9.5f, 5.5f }, true);
-        poly({ 15.5f, 4, 18.5f, 4, 17.5f, 6, 17.5f, 9, 18.5f, 11, 15.5f, 11, 16.5f, 9, 16.5f, 7.5f, 15.5f, 5.5f }, true);
+    case IC_BRACES: {   // { } : l'API
+        GraphicsPath p1; bez(p1, 9, 4, 6, 4, 7, 6, 7, 9); bez(p1, 7, 9, 7, 11, 6, 12, 4, 12); g.DrawPath(&pen, &p1);
+        GraphicsPath p2; bez(p2, 4, 12, 6, 12, 7, 13, 7, 15); bez(p2, 7, 15, 7, 18, 6, 20, 9, 20); g.DrawPath(&pen, &p2);
+        GraphicsPath p3; bez(p3, 15, 4, 18, 4, 17, 6, 17, 9); bez(p3, 17, 9, 17, 11, 18, 12, 20, 12); g.DrawPath(&pen, &p3);
+        GraphicsPath p4; bez(p4, 20, 12, 18, 12, 17, 13, 17, 15); bez(p4, 17, 15, 17, 18, 18, 20, 15, 20); g.DrawPath(&pen, &p4);
         break;
     }
     case IC_SHUFFLE: {
