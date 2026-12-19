@@ -17,7 +17,7 @@ enum { WA_START=0, WA_GAME=1, WA_STEAM=2, WA_HOST=3, WA_JOIN=4, WA_LOBBY=5, WA_M
 // Touches du jeu (affichées dans le guide)
 struct WikiKey { const wchar_t *key, *fr, *en; int game; };
 static const WikiKey kWikiKeys[] = {
-    { L"F10", L"Menu coop : joueurs, tchat, course sur glace, apparence, HUD, graphismes, synchro", L"Co-op menu: players, chat, ice race, appearance, HUD, graphics, sync", WG_MWC },
+    { L"F10", L"Menu coop : joueurs, tchat, rallye, apparence, HUD, graphismes, synchro", L"Co-op menu: players, chat, rally, appearance, HUD, graphics, sync", WG_MWC },
     { L"F10", L"Menu coop : joueurs, tchat, dragsters, rallye, apparence, HUD, graphismes, synchro", L"Co-op menu: players, chat, drag race, rally, appearance, HUD, graphics, sync", WG_MSC },
     { L"T", L"Écrire aux autres joueurs (discussion) — touche réglable : Réglages > Touches", L"Write to the other players (chat) — key can be changed: Settings > Keys" },
     { L"N", L"Porte-monnaie : donner de l'argent à un autre joueur (touche réglable)", L"Wallet: give money to another player (key can be changed)", WG_MWC },
@@ -131,7 +131,7 @@ static const WikiBlock kW_Lobby[] = {
     { WB_H, L"Pendant la partie", L"During the game" },
     { WB_B, L"Lanceur ouvert : liste des joueurs + ping. Par IP, l'hôte peut exclure un joueur (double-clic sur sa ligne).", L"Launcher open: player list + ping. By IP, host can kick a player (double-click their row)." },
     { WB_B, L"Marqueur partagé : clic molette (réglable) sur ce que tu regardes, ou clic droit sur la carte M. Un par joueur, visible par tous avec la distance.", L"Shared marker: middle-click (configurable) on what you look at, or right-click on M map. One per player, visible to all with distance." },
-    { WB_B, L"Carte M : tes objectifs en doré (fosse, bois, oncle, taxi, boîtes). Un boulot = à celui qui l'a pris. Rallye : tracé des spéciales + heure de départ. Course sur glace : piste + place sur la grille.", L"M map: your objectives in gold (septic, firewood, uncle, taxi, mailboxes). A job = whoever took it. Rally: stage routes + start time. Ice race: track + grid spot." },
+    { WB_B, L"Carte M : tes objectifs en doré (fosse, bois, oncle, taxi, boîtes). Un boulot = à celui qui l'a pris. Rallye : tracé des spéciales + heure de départ.", L"M map: your objectives in gold (septic, firewood, uncle, taxi, mailboxes). A job = whoever took it. Rally: stage routes + start time." },
 };
 
 // ================================================================ MODS ET PARTAGE
@@ -234,7 +234,7 @@ static const WikiBlock kW_Shared[] = {
     { WB_B, L"MSC : SATSUMA, GIFU, KEKMET, HAYOSIKO, FERNDALE, RUSCKO, JONNEZ, FLATBED, bateau, Fiad 131, addons.", L"MSC: SATSUMA, GIFU, KEKMET, HAYOSIKO, FERNDALE, RUSCKO, JONNEZ, FLATBED, boat, Fiad 131, addons." },
     { WB_B, L"Monde : heure/météo de l'hôte, circulation, PNJ, portes, machines, radio, feux, sauna.", L"World: host's time/weather, traffic, NPCs, doors, machines, radio, fires, sauna." },
     { WB_B, L"Objets : ce qu'on déplace, boit, mange, cuisine, rayons, vitrines. Magasins, boulots, appels.", L"Items: what you move, drink, eat, cook, shelves, displays. Shops, jobs, calls." },
-    { WB_B, L"Courses : rallye + course sur glace (MWC) / rallye + dragsters (MSC) avec temps et trophées.", L"Races: rally + ice race (MWC) / rally + dragsters (MSC) with times and trophies." },
+    { WB_B, L"Courses : rallye (MWC) / rallye + dragsters (MSC) avec temps et trophées.", L"Races: rally (MWC) / rally + dragsters (MSC) with times and trophies." },
     { WB_B, L"Ajouts MWCoop (s21, cinéma, musée, Ässäkylä…) : ceux choisis par l'hôte, pour tous.", L"MWCoop additions (s21, cinema, museum, Ässäkylä…): host's choices, for everyone." },
     { WB_B, L"Mods et contenu de l'hôte (CD, radio, images) : envoyés aux invités, accord demandé pour les mods.", L"Host's mods and content (CDs, radio, images): sent to guests, OK asked for mods." },
     { WB_H, L"Ce que chacun garde pour lui", L"What each player keeps" },
@@ -538,7 +538,7 @@ static const WikiBlock kW_Sync[] = {
     { WB_B, L"Les objets : ce qu'on déplace, boit, mange ou cuisine, les rayons et les vitrines.", L"Items: what you move, drink, eat or cook, shelves and display cabinets." },
     { WB_B, L"Les magasins, les boulots et les appels.", L"Shops, jobs and phone calls." },
     { WB_H, L"Les courses et les ajouts", L"Races and additions" },
-    { WB_B, L"Le rallye et la course sur glace.", L"The rally and the ice race.", 0, WG_MWC },
+    { WB_B, L"Le rallye.", L"The rally.", 0, WG_MWC },
     { WB_B, L"Le rallye et les dragsters, avec les temps et les trophées de chacun.", L"The rally and the drag races, with everyone's times and trophies.", 0, WG_MSC },
     { WB_B, L"Les ajouts MWCoop (boutique s21, cinéma, musée, Ässäkylä...) : ceux choisis par l'hôte, pour tout le monde.", L"MWCoop additions (s21 shop, cinema, museum, Ässäkylä...): the ones the host chose, for everyone." },
     { WB_B, L"Les mods et le contenu de l'hôte (CD, radio, images) : envoyés à ses invités, avec leur accord pour les mods.", L"The host's mods and content (CDs, radio, images): sent to their guests, with their OK for the mods." },

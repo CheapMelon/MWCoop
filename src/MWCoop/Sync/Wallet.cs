@@ -792,7 +792,6 @@ namespace MWCoop
                 case "kilju vendu a Jokke": return Lang.T("kilju vendu \u00E0 Jokke", "kilju sold to Jokke");
                 case "gains du loto": return Lang.T("gains du loto", "lottery win");
                 case "prix du rallye": return Lang.T("prix du rallye", "rally prize");
-                case "prix de la course sur glace": return Lang.T("prix de la course sur glace", "ice race prize");
             }
             return Lang.Fr ? label : Lang.R("income");
         }

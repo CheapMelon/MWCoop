@@ -23,8 +23,6 @@ namespace MWCoop
     // Rallye : 'AIdrivers' (choix de la voiture et du pilote) et 'GenerateTimes' (temps de depart tires au hasard) ne
     // tournent que chez l'hote ; sa table des resultats (RallyCars, hashtable Results : pilote -> temps) est recopiee
     // chez les invites, dont 'Leaderboard' refait le meme classement (tele, tableau).
-    // Pilotes humains : Rally (rallye) et IceRace (course sur glace, relecture du 15/10, ecart n1), appeles d'ici (meme
-    // boucle, memes messages Msg.Race : rangs 10-14 Rally, 20+ IceRace).
     public static class Races
     {
         class Car
@@ -52,16 +50,12 @@ namespace MWCoop
 
         const int F_ON = 1, F_BRAKE = 2, F_ENGINE = 4;
         const int K_CARS = 1, K_RESULTS = 2, K_HASH = 3, K_HASHREPLY = 4, K_ROOTS = 5, K_HELPERS = 6;
-        // (MSC, audit 02/11 : invite en speciale -> hote, chrono de sa journee ; RallyMsc. Rang libre entre Rally (10-14) et IceRace
-        // (20+) : un ancien hote le passe a Rally.OnMessage, qui l'ignore)
+        // (MSC, audit 02/11 : invite en speciale -> hote, chrono de sa journee ; RallyMsc)
         public const int K_MSCSTAGE = 15;
-        // Course en place cette semaine (RACES 'SwapDates' : semaine paire le rallye, impaire la glace), d'apres l'hote :
-        // chez l'invite le choix n'etait refait qu'a son reveil (WAKEUP) -- voitures IA de la glace roulant sur une piste eteinte.
         // My Summer Car (22/10) : memes automates (RallyCars :: AIdrivers / GenerateTimes / Leaderboard, RALLYCAR1-3 :: Steering /
-        // Throttle / SkinChange / Timing / Disable, Spectators :: Helpers), mais a la racine RALLY, pas RACES/RALLY ; pas de course
-        // sur glace (ICERACE introuvable : IceRace reste inactif).
+        // Throttle / SkinChange / Timing / Disable, Spectators :: Helpers), mais a la racine RALLY, pas RACES/RALLY
         static string Rp(string sub) { return Game.Msc ? sub : "RACES/" + sub; }
-        static string[] Roots { get { return Game.Msc ? new[] { "RALLY" } : new[] { "RACES/RALLY", "RACES/ICERACE" }; } }
+        static string[] Roots { get { return Game.Msc ? new[] { "RALLY" } : new[] { "RACES/RALLY" }; } }
         static float nextRoots;
         static readonly List<Car> cars = new List<Car>();
         static bool built;
@@ -84,7 +78,6 @@ namespace MWCoop
             distHooked = false;
             helpers = null; helpersHooked = false; helpersCar = null; nextHelpersLook = 0; gHelpIdx = -1; gReplayed = -1; gEnd = false; retStep = 0; retLog = 0; retWarn = 0; retCar = null;
             buildAt = PlayerSync.InGame ? Time.realtimeSinceStartup + 7f : -1;
-            IceRace.OnLevelLoaded();
         }
 
         static void Build()
@@ -144,9 +137,6 @@ namespace MWCoop
         {
             if (!Session.Active || !PlayerSync.InGame) return;
             float now = Time.realtimeSinceStartup;
-            // Pilotes humains de la glace : a part, une erreur la-dedans ne doit pas arreter les voitures IA (1 trace / 10 s).
-            try { IceRace.Update(); }
-            catch (System.Exception e) { if (now >= nextIceError) { nextIceError = now + 10f; Log.Error("glace : " + e); } }
             if (!built) { if (buildAt > 0 && now >= buildAt) Build(); return; }
             FindResults();
             if (Session.IsHost)
@@ -255,9 +245,7 @@ namespace MWCoop
         {
             int kind = r.U8();
             if (kind >= 30) { Vaz.OnMessage(kind, from, r); return; }      // VAZ-2108 des joueurs (18/10)
-            if (kind == 29) { IceRace.OnMessage(kind, from, r); return; }   // VAZ inscrite a la course sur glace (18/10)
             if (kind >= 24) return;   // (24-28 : voitures Jokkis de location, retirees le 24/10 -- JD : les voitures addons a la place)
-            if (kind >= 20) { IceRace.OnMessage(kind, from, r); return; }   // course sur glace a plusieurs pilotes
             if (kind == K_MSCSTAGE) { int day = r.U8(); float el = r.F32(); if (Session.IsHost && from != null) RallyMsc.OnStage(from.Id, day, el); return; }   // (MSC : invite en speciale)
             if (kind >= 10) { Rally.OnMessage(kind, from, r); return; }   // rallye a plusieurs pilotes
             if (kind == K_HASH)
@@ -503,10 +491,9 @@ namespace MWCoop
         static int testSec = -1;
         public static void Test(string mode, float t)
         {
-            IceRace.Test(mode, t);
             bool ice = mode == "glace" || mode == "glace2" || mode == "glace3" || mode == "glace4" || mode == "glacevaz";   // (glace2/3/4 : meme semaine, pilotes humains -- IceRace.Test)
             if ((mode != "rallye" && !ice && mode != "rallye3" && mode != "retourne") || !built) return;
-            // [Test] Autotest=glace : semaine de la course sur glace (GlobalWeeksPassed impair, RACES 'SwapDates' WAKEUP),
+            // [Test] Autotest : semaine de la glace (GlobalWeeksPassed impair, RACES 'SwapDates' WAKEUP),
             // vendredi 10 h (essais libres : le jeu lance des voitures IA au hasard sur la piste).
             if (Session.IsHost && testStep == 0 && t > 20f && ice)
             {
@@ -518,8 +505,7 @@ namespace MWCoop
                 if (sun != null) { sun.FsmVariables.GetFsmInt("Time").Value = Config.GetInt("Test", "RallyeHeure", 10); sun.SendEvent("TIMESKIP"); }
                 PlayMakerFSM sw = Game.FindFsm("RACES", "SwapDates");
                 if (sw != null) sw.SendEvent("WAKEUP");
-                PlayMakerFSM tf = Game.FindFsm("RACES/ICERACE/TrackFunctions", "Data");
-                Log.Info("autotest : glace : semaine " + (wk != null ? wk.Value : -1) + ", SwapDates " + (sw != null ? sw.ActiveStateName : "?") + ", piste " + (tf != null ? tf.ActiveStateName : "?"));
+                Log.Info("autotest : glace : semaine " + (wk != null ? wk.Value : -1) + ", SwapDates " + (sw != null ? sw.ActiveStateName : "?") + ", piste");
             }
             if (Session.IsHost && testStep == 0 && t > 20f)
             {
@@ -534,8 +520,8 @@ namespace MWCoop
             int sec = System.DateTime.Now.Second;
             if (t < 25f || sec % 5 != 0 || sec == testSec) return;
             testSec = sec;
-            var sb = new System.Text.StringBuilder("autotest : " + mode + " " + System.DateTime.Now.ToString("mm:ss") + " :");
-            if (mode == "glace2" || mode == "glace3" || mode == "glace4" || mode == "glacevaz") return;   // (releve par IceRace.Test)
+            var sb = new System.Text.StringBuilder("autotest : " + mode + " " + System.DateTime.Now.ToString("mm:ss") + ":");
+            if (mode == "glace2" || mode == "glace3" || mode == "glace4" || mode == "glacevaz") return;
             if (mode != "glace")
             {
                 PlayMakerFSM reset = Game.FindFsm(Rp("RALLY"), "Reset");
@@ -545,8 +531,7 @@ namespace MWCoop
             }
             else
             {
-                PlayMakerFSM tf = Game.FindFsm("RACES/ICERACE/TrackFunctions", "Data");
-                sb.Append(" piste ").Append(tf != null ? tf.ActiveStateName : "?");
+                Log.Info("autotest : glace : piste");
             }
             foreach (Car c in cars)
             {

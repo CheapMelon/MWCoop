@@ -18,14 +18,14 @@ namespace MWCoop
         static readonly List<Behaviour> blocked = new List<Behaviour>();
         static bool focusChat, testDone;
         // Onglets (refonte du 18/10) : barre a gauche en trois groupes (PARTIE, MOI, AVANCE), icones assets/menu.
-        static readonly string[] tabsFr = { "Joueurs", "Tchat", "Course sur glace", "Rallye", "Apparence", "HUD", "Graphismes", "Synchro" },
-                                 tabsEn = { "Players", "Chat", "Ice race", "Rally", "Appearance", "HUD", "Graphics", "Sync" };
-        static readonly string[] tabIcons = { "joueurs", "tchat", "course", "course", "apparence", "hud", "graphismes", "synchro" };
-        static readonly int[] tabGroup = { 0, 0, 0, 0, 1, 1, 1, 2 };
+        static readonly string[] tabsFr = { "Joueurs", "Tchat", "Rallye", "Apparence", "HUD", "Graphismes", "Synchro" },
+                                     tabsEn = { "Players", "Chat", "Rally", "Appearance", "HUD", "Graphics", "Sync" };
+        static readonly string[] tabIcons = { "joueurs", "tchat", "course", "apparence", "hud", "graphismes", "synchro" };
+        static readonly int[] tabGroup = { 0, 0, 0, 1, 1, 1, 2 };
         static readonly string[] groupsFr = { "PARTIE", "MOI", "AVANC\u00C9" }, groupsEn = { "GAME", "ME", "ADVANCED" };
         // My Summer Car (19/10) : Dragsters a la place de la course sur glace, le rallye du jeu.
         static readonly string[] tabsMscFr = { "Joueurs", "Tchat", "Dragsters", "Rallye", "Apparence", "HUD", "Graphismes", "Synchro" },
-                                 tabsMscEn = { "Players", "Chat", "Drag race", "Rally", "Appearance", "HUD", "Graphics", "Sync" };
+                                     tabsMscEn = { "Players", "Chat", "Drag race", "Rally", "Appearance", "HUD", "Graphics", "Sync" };
         static string[] tabs
         {
             get
@@ -35,7 +35,7 @@ namespace MWCoop
         }
         static bool TabHidden(int i) { return i == TabSync && Session.SoloCoop; }   // (Solo Coop : personne avec qui se comparer)
         static int StepTab(int from, int d) { int n = tabsFr.Length, i = from; do i = (i + d + n) % n; while (TabHidden(i) && i != from); return i; }
-        public const int TabPlayers = 0, TabChat = 1, TabRace = 2, TabRally = 3, TabLook = 4, TabHud = 5, TabGfx = 6, TabSync = 7;   // (Rallye : 18/10)
+        public const int TabPlayers = 0, TabChat = 1, TabRally = 2, TabLook = 3, TabHud = 4, TabGfx = 5, TabSync = 6;
         public static int Tab { get { return tab; } }
         const string ChatField = "mwcoop-chat2";
         const string Sep = "  \u00B7  ";
@@ -235,25 +235,15 @@ namespace MWCoop
             var view = new Rect(cx0, top, cwid, y + h - fh - Style.Px(6) - top);
             idx = 0; lines = 0; cy = 0; selY0 = selY1 = -1; gridFirst = gridLast = -1;
             hint = sel < 0 ? TabsHint : null;
-            if (Game.Msc && (tab == TabRace || tab == TabRally))
+            if (Game.Msc && tab == TabRally)
             {
                 dragging = false;
-                MscEvents.DrawTab(view, tab == TabRace ? MscEvents.Kind.Drag : MscEvents.Kind.Rally);
-                contentH = viewH = view.height;
-                items = 0;
-            }
-            else if (tab == TabRace)
-            {
-                // Course sur glace : RacePanel (inscription, quand venir, pilotes, chronos) ; rien a choisir (18/10 : plus de
-                // Jokkis de location, la VAZ prend la place d'une IA).
-                dragging = false;
-                RacePanel.DrawTab(view);
+                MscEvents.DrawTab(view, MscEvents.Kind.Rally);
                 contentH = viewH = view.height;
                 items = 0;
             }
             else if (tab == TabRally)
             {
-                // Rallye : RacePanel (inscription chez Fleetari avec la VAZ, departs, pilotes, classement), comme la course sur glace
                 dragging = false;
                 RacePanel.DrawRallyTab(view);
                 contentH = viewH = view.height;
@@ -336,7 +326,6 @@ namespace MWCoop
                     if (Session.SoloCoop) return Lang.T("Solo Coop : seul, personne ne peut rejoindre", "Solo Coop: alone, nobody can join");
                     return Lang.Status(Session.Status) + Sep + Session.Players.Count + Lang.T(" joueur(s)", " player(s)");
                 case TabChat: return Lang.T("En jeu, ", "In game, ") + Keys.Label(Keys.Chat) + Lang.T(" \u00E9crit sans ouvrir ce menu", " opens the chat without this menu");
-                case TabRace: return Game.Msc ? MscEvents.Sub(MscEvents.Kind.Drag) : RacePanel.Sub;
                 case TabRally: return Game.Msc ? MscEvents.Sub(MscEvents.Kind.Rally) : RacePanel.RallySub;
                 case TabLook: return Lang.T("Ce que les autres voient \u00B7 chang\u00E9 tout de suite chez eux", "What the others see \u00B7 changed right away for them");
                 case TabHud: return Lang.T("Pour vous seul \u00B7 aussi dans le lanceur (R\u00E9glages \u203A HUD) \u00B7 le HUD change autour du menu", "Just for you \u00B7 also in the launcher (Settings \u203A HUD) \u00B7 the HUD changes around this menu");
@@ -358,7 +347,6 @@ namespace MWCoop
             yy += Style.Px(30);
             int lastG = -1;
             string[] names = tabs, groups = Lang.A(groupsEn, groupsFr);
-            int mine = PlayerSync.InGame ? IceRace.MyNumber : 0;
             for (int i = 0; i < names.Length; i++)
             {
                 if (TabHidden(i)) continue;
@@ -379,7 +367,7 @@ namespace MWCoop
                 Color c = on ? Kit.Ice : Kit.Soft;
                 Kit.Icon(new Rect(tr.x + Style.Px(12), tr.center.y - Style.Px(9), Style.Px(18), Style.Px(18)), tabIcons[i], c);
                 Style.Text(new Rect(tr.x + Style.Px(40), tr.y, tr.width - Style.Px(48), tr.height), names[i], 14, TextAnchor.MiddleLeft, c);
-                string tag = i == TabPlayers && Session.Active ? Session.Players.Count.ToString() : i == TabRace && mine != 0 ? "#" + mine : null;
+                string tag = i == TabPlayers && Session.Active ? Session.Players.Count.ToString() : null;
                 if (tag != null) Style.Text(new Rect(tr.x, tr.y, tr.width - Style.Px(12), tr.height), tag, 11, TextAnchor.MiddleRight, on ? Kit.Ice : Kit.Faint);
             }
             Style.Text(new Rect(px + Style.Px(10), r.yMax - Style.Px(34), pw, Style.Px(20)), "version " + Version.Text, 11, TextAnchor.MiddleLeft, Kit.Faint, false);
@@ -696,24 +684,18 @@ namespace MWCoop
                                      "Opens Steam's invite window (also: Shift+Tab). They start MWCoop.exe > JOIN (Steam) and accept."), ready))
                     MWCoop.Net.SteamNet.InviteDialog();
             }
-            // Course sur glace : son onglet (My Summer Car : les dragsters et le rallye du jeu).
             if (PlayerSync.InGame && Game.Msc)
             {
                 string nd, nr;
                 bool ld = MscEvents.Live(MscEvents.Kind.Drag, out nd), lr = MscEvents.Live(MscEvents.Kind.Rally, out nr);
                 if (ActionRow("course", Lang.T("Dragsters et rallye", "Drag race and rally"),
                               ld ? Lang.T("Piste de dragsters ouverte", "Drag strip open") : lr ? Lang.T("Rallye en cours", "Rally on now")
-                                 : Lang.T("Dragsters ", "Drag race ") + (nd ?? "?") + Sep + Lang.T("rallye ", "rally ") + (nr ?? "?"),
-                              Lang.T("Entrée ou clic : l'onglet Dragsters", "Enter or click: the Drag race tab"), true))
-                    SetTab(TabRace);
+                                     : Lang.T("Dragsters ", "Drag race ") + (nd ?? "?") + Sep + Lang.T("rallye ", "rally ") + (nr ?? "?"),
+                              Lang.T("Entr\u00E9e ou clic : l'onglet Dragsters", "Enter or click: the Drag race tab"), true))
+                    SetTab(TabRally);
             }
             else if (PlayerSync.InGame)
             {
-                int mine = IceRace.MyNumber;
-                if (ActionRow("course", Lang.T("Course sur glace", "Ice race"),
-                              mine != 0 ? Lang.T("Inscrit \u00B7 n\u00B0 ", "Registered \u00B7 no. ") + mine + (IceRace.MeWithVaz ? " (" + Vaz.MineModelName + ")" : "") : Lang.T("Pas inscrit \u00B7 inscription avec ta voiture", "Not registered \u00B7 sign up with your car"),
-                              Lang.T("Entr\u00E9e ou clic : l'onglet Course sur glace", "Enter or click: the Ice race tab"), true))
-                    SetTab(TabRace);
             }
             ResyncCard();
         }

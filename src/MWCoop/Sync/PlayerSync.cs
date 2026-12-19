@@ -311,7 +311,7 @@ namespace MWCoop
         // Pas ici : Fires, Cooking (25 s) et Frost (28 s) reperent eux-memes le passage en jeu (niveau 0 -> 1) ; Jonne (releve
         // demande par l'invite), VehicleSync (table repondue aux cles de l'invite), Vin (table demandee par l'invite) ; et tout ce
         // qui est redit periodiquement de toute facon (Garage, Knobs, Tow, CutterHitch, FuelPrices, Wear, SleepingBags, Machines,
-        // IceRace, Rally, Races, Radio, Ram). Les boulots (Jobs) ne partent qu'a leurs changements : l'arrivant les a par la
+        // Rally, Races, Radio, Ram). Les boulots (Jobs) ne partent qu'a leurs changements : l'arrivant les a par la
         // sauvegarde ; un recalage en masse (SnapshotTo) toucherait des automates a horloge par joueur (paies) -- pas sans tri.
         public static int SnapshotAll(Peer p, string why)
         {
