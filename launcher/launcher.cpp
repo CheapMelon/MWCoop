@@ -2502,8 +2502,10 @@ static Status MeasureStr(Graphics &g, const WCHAR *s, INT n, const Font *f, cons
 // Police de la maquette (Nunito, arrondie, licence SIL OFL 1.1) integree a l'exe (launcher.rc : 6 RCDATA) : chargee en
 // memoire pour GDI+ (PrivateFontCollection) et pour GDI (AddFontMemResourceEx, mode de secours). Illisible : Segoe UI
 // comme avant. Variable (axe wght) : GDI+ n'en lit que l'instance par defaut, le gras est synthetise.
+// Lucide icon font (v1.94.0, SIL OFL 1.1) -- resource 14 RCDATA, dessinee via DrawString(\uE0F5 etc.)
 static PrivateFontCollection *g_fontCol;
 static FontFamily *g_nunito, *g_nunitoSemi, *g_nunitoBold;   // variable (secours), SemiBold (textes), ExtraBold (gras) : graisses de la maquette (600-800)
+static FontFamily *g_lucide;   // Lucide icon font
 static bool FamilyOk(const FontFamily *f);
 static void EmbedFontLoad()
 {
@@ -2518,6 +2520,17 @@ static void EmbedFontLoad()
         if (g_fontCol->AddMemoryFont(p, n) != Ok) { LaunchLog("police : Nunito integree %d illisible", 6 + i); continue; }
         data[i] = p; size[i] = n;
     }
+    // Lucide icon font (resource 14)
+    HRSRC rl = FindResourceW(NULL, MAKEINTRESOURCEW(14), RT_RCDATA);
+    HGLOBAL hl = rl ? LoadResource(NULL, rl) : NULL;
+    void *pl = hl ? LockResource(hl) : NULL;
+    if (pl) {
+        DWORD nl = SizeofResource(NULL, rl);
+        if (g_fontCol->AddMemoryFont(pl, nl) == Ok) LaunchLog("police : Lucide integree");
+        else LaunchLog("police : Lucide integree illisible");
+    } else {
+        LaunchLog("police : Lucide ressource 14 introuvable");
+    }
     int cnt = g_fontCol->GetFamilyCount(), got = 0;
     if (cnt < 1) return;
     FontFamily fams[6];
@@ -2525,7 +2538,7 @@ static void EmbedFontLoad()
     for (int i = 0; i < got; i++) {   // (les familles sont nommees : la statique porte son nom complet, "Nunito SemiBold")
         WCHAR name[LF_FACESIZE] = L"";
         fams[i].GetFamilyName(name);
-        FontFamily **slot = !wcscmp(name, L"Nunito SemiBold") ? &g_nunitoSemi : !wcscmp(name, L"Nunito ExtraBold") ? &g_nunitoBold : !wcscmp(name, L"Nunito") ? &g_nunito : NULL;
+        FontFamily **slot = !wcscmp(name, L"Nunito SemiBold") ? &g_nunitoSemi : !wcscmp(name, L"Nunito ExtraBold") ? &g_nunitoBold : !wcscmp(name, L"Nunito") ? &g_nunito : !wcscmp(name, L"lucide") ? &g_lucide : NULL;
         if (!slot || *slot) continue;
         *slot = fams[i].Clone();
         if (!FamilyOk(*slot)) { LaunchLog("police : %ls integree n'ecrit rien", name); delete *slot; *slot = NULL; continue; }
@@ -2547,6 +2560,17 @@ static bool FamilyOk(const FontFamily *f)
     int ink = ProbeDraw(f, g_textHint, g_textPath, &st);
     if (ink < 8) LaunchLog("police : %ls presente mais n'ecrit rien (statut %d, %d pixels)", name, (int)st, ink);
     return ink >= 8;
+}
+// Dessine une icone Lucide via DrawString (font Lucide, Unicode \uE0F5 pour house, etc.)
+static void DrawLucideIcon(Graphics &g, int unicode, float cx, float cy, float size, Color c)
+{
+    if (!g_lucide) return;
+    Font f(g_lucide, size, FontStyleRegular, UnitPixel);
+    StringFormat sf; sf.SetAlignment(StringAlignmentCenter); sf.SetLineAlignment(StringAlignmentCenter);
+    SolidBrush brush(c);
+    RectF dst(cx - size / 2, cy - size / 2, size, size);
+    WCHAR ch[2] = { (WCHAR)unicode, 0 };
+    g.DrawString(ch, 1, &f, dst, &sf, &brush);
 }
 static const FontFamily *UiFamily(const wchar_t *want)
 {

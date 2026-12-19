@@ -160,7 +160,9 @@ static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, f
     auto circ = [&](float x, float y, float r) { g.DrawEllipse(&pen, cx + (x - r - 12) * k, cy + (y - r - 12) * k, 2 * r * k, 2 * r * k); };
     auto bez = [&](GraphicsPath &p, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3) { p.AddBezier(P(x0, y0), P(x1, y1), P(x2, y2), P(x3, y3)); };
     switch (id) {
-    case IC_HOME: poly({ 3, 11, 12, 4, 21, 11 }, false); poly({ 5, 10, 5, 20, 19, 20, 19, 10 }, false); break;
+    case IC_HOME:
+        DrawLucideIcon(g, 0xE0F5, cx, cy, size, c);
+        break;
     case IC_HOMEPLUS: poly({ 3, 11, 12, 4, 21, 11 }, false); poly({ 5, 10, 5, 20, 19, 20, 19, 10 }, false); line(12, 12, 12, 17); line(9.5f, 14.5f, 14.5f, 14.5f); break;
     case IC_USERS: {
         circ(9, 8, 3.5f);

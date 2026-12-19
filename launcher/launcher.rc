@@ -38,8 +38,10 @@
 61 RCDATA "rallyworld\\rallyworld.png"
 // Carnet du copilote : planche de symboles dessinee par JD, fond et reperes retires (carnet.inc)
 62 RCDATA "carnet\\symboles.png"
+// 13 : Lucide icon font (v1.94.0, SIL OFL 1.1) -- chargee en memoire, dessins via DrawString
+14 RCDATA "lucide.ttf"
 // Carnet du copilote : police manuscrite Caveat (SIL OFL 1.1, licence carnet\Caveat-OFL.txt), la meme que le mod
-63 RCDATA "carnet\Caveat-Regular.ttf"
+15 RCDATA "carnet\Caveat-Regular.ttf"
 
 1 VERSIONINFO
 FILEVERSION MWV_NUM
