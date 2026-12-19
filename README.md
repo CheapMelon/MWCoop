@@ -179,11 +179,9 @@ A few antivirus engines sometimes flag `MWCoop.exe` (Windows Defender `Wacatac.B
 
 ## Playing
 
-Pick the network on the home page: **STEAM** (easiest) or **IP / VPN**.
+**Through Steam** (everyone needs the Steam version of the game): the host clicks HOST. The launcher opens a **Steam lobby** and lists the host's online Steam friends: click **INVITE**. A friend accepts in Steam (or clicks **JOIN**) and lands in the lobby. No port to open, no firewall, no address: traffic goes through Steam's relays. So that an invite accepted while MWCoop is **closed** opens MWCoop, follow the guide that opens when you pick STEAM: it copies the Steam launch option (`"...\MWCoop.exe" %command%`). In game, more friends can still be invited (**F10 > Players > Invite Steam friends**, or Shift+Tab).
 
-- **Through Steam** (everyone needs the Steam version of the game): the host clicks HOST. The launcher opens a **Steam lobby** and lists the host's online Steam friends: click **INVITE**. A friend accepts in Steam (or clicks **JOIN**) and lands in the lobby. No port to open, no firewall, no address: traffic goes through Steam's relays. So that an invite accepted while MWCoop is **closed** opens MWCoop, follow the guide that opens when you pick STEAM: it copies the Steam launch option (`"...\MWCoop.exe" %command%`). In game, more friends can still be invited (**F10 > Players > Invite Steam friends**, or Shift+Tab).
-- **Through IP / VPN**: the host clicks HOST; friends enter the host's address (and the **session code** if the lobby is private) and click JOIN. Forward port **7870** in **UDP and TCP** on your router, or use a VPN (Radmin VPN, ZeroTier…) and share your VPN address.
-- **The lobby**: players with outfit, version, ping, UDP check; lobby chat; **Public** or **Private** (session code to COPY), 2–16 players; host's options for this lobby (guests' starting money, cheats, cars run players over, punches, Ventti stakes, MWCoop additions). Pick *Continue my game* or *New game*, then START: everyone's game starts. A friend who arrives later joins the running game.
+- **The lobby**: players with outfit, version, ping; lobby chat; **Public** or **Private** (session code to COPY), 2–16 players; host's options for this lobby (guests' starting money, cheats, cars run players over, punches, Ventti stakes, MWCoop additions). Pick *Continue my game* or *New game*, then START: everyone's game starts. A friend who arrives later joins the running game.
 - **Saves**: the *Saves* page keeps several games, one per group of friends; the host picks which one to play. **A guest's own save is never touched**: guests play in a separate profile, and a copy of the host's game is kept for them ("At <host>").
 - **In game**: **F10** co-op menu, **T** chat, **V** voice (held), **N** wallet, **M** map, **F7** cheats (if host allows), **F5** third person, **F8** drone camera, **Esc** closes. Every key can be changed in *Settings > Keys*.
 - The launcher can stay open while you play: players, ping, and for the host **BRING HERE** and **KICK**. A red "!" on the logs icon means the last game stopped abruptly.
@@ -217,7 +215,6 @@ The detailed list, version by version, is in [docs/FEUILLE-DE-ROUTE.md](docs/FEU
 
 | Key | Effect |
 |---|---|
-| `[Coop] Port=7870` | Game port (UDP) and lobby port (TCP) |
 | `[Coop] Langue=fr` / `en` / `ru` | Language of in-game texts (written by the launcher) |
 | `[Coop] Flou=0` | Plain panels instead of blurred glass (very old PCs) |
 | `[Coop] Reapparition=0` | Death ends the game as in solo |
@@ -226,11 +223,6 @@ The detailed list, version by version, is in [docs/FEUILLE-DE-ROUTE.md](docs/FEU
 | `[Coop] SynchroMonde=0` | Emergency switch: turns off the generic world sync if it gets in the way |
 | `[Hud] Style=0` | HUD: 0 Vanilla, 1 Card, 2 Rings, 3 Strip (more keys in *Settings > HUD*) |
 | `[Hud] Menu=100` | Size of the F10 menu and small panels: 85, 100, or 120 |
-
-## Network
-
-- **Through Steam**: Steam's peer-to-peer networking (Valve relays), with the game's own Steam app id; nothing to open.
-- **Through IP / VPN**: the host's game listens on **UDP 7870** (the game) and the launcher on **TCP 7870** (the lobby). Both must be reachable: the lobby shows *UDP blocked* for a guest whose UDP test fails. 2–16 players per lobby (above 10, a good connection is advised).
 
 ## Known issues
 
@@ -259,7 +251,6 @@ build.cmd
 - **Kira**: Drone ([sketchfab.com/GalaninaKira](https://sketchfab.com/GalaninaKira)), licensed [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), simplified for the game.
 - **WillBarrow**: Sleeping bag model ([sketchfab.com/WillBarrow](https://sketchfab.com/WillBarrow)).
 - **Dom**: Outfit pack (155 outfits).
-- **Museum pictures and 3D models**: Public domain or Creative Commons, credited in the launcher (*Credits*).
 
 ## Disclosure
 
