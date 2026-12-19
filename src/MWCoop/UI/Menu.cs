@@ -245,7 +245,7 @@ namespace MWCoop
             else if (tab == TabRally)
             {
                 dragging = false;
-                RacePanel.DrawRallyTab(view);
+                RallyTab(view);
                 contentH = viewH = view.height;
                 items = 0;
             }
@@ -326,7 +326,7 @@ namespace MWCoop
                     if (Session.SoloCoop) return Lang.T("Solo Coop : seul, personne ne peut rejoindre", "Solo Coop: alone, nobody can join");
                     return Lang.Status(Session.Status) + Sep + Session.Players.Count + Lang.T(" joueur(s)", " player(s)");
                 case TabChat: return Lang.T("En jeu, ", "In game, ") + Keys.Label(Keys.Chat) + Lang.T(" \u00E9crit sans ouvrir ce menu", " opens the chat without this menu");
-                case TabRally: return Game.Msc ? MscEvents.Sub(MscEvents.Kind.Rally) : RacePanel.RallySub;
+                case TabRally: return Game.Msc ? MscEvents.Sub(MscEvents.Kind.Rally) : Lang.T("Rallye : inscription, departs, pilotes, classement", "Rally: registration, starts, drivers, standings");
                 case TabLook: return Lang.T("Ce que les autres voient \u00B7 chang\u00E9 tout de suite chez eux", "What the others see \u00B7 changed right away for them");
                 case TabHud: return Lang.T("Pour vous seul \u00B7 aussi dans le lanceur (R\u00E9glages \u203A HUD) \u00B7 le HUD change autour du menu", "Just for you \u00B7 also in the launcher (Settings \u203A HUD) \u00B7 the HUD changes around this menu");
                 case TabGfx: return Lang.T("Pour vous seul \u00B7 gard\u00E9 pour les prochaines parties \u00B7 aussi dans le lanceur", "Just for you \u00B7 kept for your next games \u00B7 also in the launcher");
@@ -1254,6 +1254,26 @@ namespace MWCoop
             SetTab(k);
             testLog = true;
             Autotest.CaptureSoon("menu-" + k, 1.5f);   // (captures de chaque onglet : ecran-menu-<n>.png)
+        }
+
+        static void RallyTab(Rect view)
+        {
+            float y = view.y;
+            Style.Title(new Rect(view.x, y, view.width, Style.Px(28)), Lang.T("Rallye", "Rally"), Kit.Ink, TextAnchor.MiddleLeft, 20);
+            y += Style.Px(34);
+            Style.Text(new Rect(view.x, y, view.width, Style.Px(20)), Lang.T("Inscription chez Fleetari avec votre VAZ :", "Register at Fleetari's with your VAZ:"), 13, TextAnchor.MiddleLeft, Kit.Muted);
+            y += Style.Px(24);
+            if (ActionRow("inscrire", Lang.T("S'inscrire / Modifier", "Register / Change"),
+                PlayerSync.InGame ? Lang.T("Voir l'onglet Rallye en jeu", "See the Rally tab in game") : Lang.T("En jeu seulement", "In game only"),
+                Lang.T("Entree ou clic : l'onglet Rallye", "Enter or click: the Rally tab"), true))
+                SetTab(TabRally);
+            y += Style.Px(44);
+            if (PlayerSync.InGame)
+            {
+                Style.Text(new Rect(view.x, y, view.width, Style.Px(20)), Lang.T("Pilotes et classements :", "Drivers and standings:"), 13, TextAnchor.MiddleLeft, Kit.Muted);
+                y += Style.Px(24);
+                Style.Text(new Rect(view.x, y, view.width, Style.Px(20)), Lang.T("Details disponibles en jeu", "Details available in game"), 13, TextAnchor.MiddleLeft, Kit.Muted);
+            }
         }
     }
 }

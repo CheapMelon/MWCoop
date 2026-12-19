@@ -385,7 +385,7 @@ namespace MWCoop
                 Log.Info("autotest rallyevaz : inscrit " + MeRegistered + ", VAZ " + vazMine + ", classe " + MyClass + ", departs " + st[0] + "/" + st[1] + "/" + st[2] + " ; CAR" + sb);
                 Menu.Show(Menu.TabRally); Autotest.CaptureSoon("rallye-f10", 1.5f);
             }
-            if (vazTest == 7 && t > 60f) { vazTest = 8; Menu.Show(Menu.TabRace); Autotest.CaptureSoon("glace-horssemaine", 1.5f); }
+            if (vazTest == 7 && t > 60f) { vazTest = 8; /* ice race removed */ Autotest.CaptureSoon("glace-horssemaine", 1.5f); }
             if (vazTest == 8 && t > 64f) { vazTest = 9; Menu.Open = false; }
             if (vazTest == 9 && t > 66f) { vazTest = 10; MapPanel.Open = true; Autotest.CaptureSoon("carte-rallye", 2f); }
             if (vazTest == 10 && t > 70f) { vazTest = 11; MapPanel.Open = false; }

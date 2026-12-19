@@ -243,7 +243,6 @@ namespace MWCoop
                 used.Add(lr);
                 Label(lr, name, 13, coop ? new Color(1f, 0.78f, 0.95f) : new Color(1f, 0.92f, 0.7f));
             }
-            DrawRaces(local, used, false);   // (traces : sous les lieux)
             if (showJobs) DrawJobs(local, used);
             DrawMarkers(local, used);
             // joueurs
@@ -260,7 +259,6 @@ namespace MWCoop
             }
             // objectifs des quetes et points des courses : au-dessus de tous les autres marqueurs (JD, 18/10), noms entre eux seulement
             var top = new List<Rect>();
-            DrawRaces(local, top, true);
             DrawObjectives(local, top);
             GUI.EndGroup();
             // echelle
