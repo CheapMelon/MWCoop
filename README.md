@@ -103,12 +103,12 @@
     <td align="center"><b>F10</b> menu: players with ping, go to them, bring them, invite Steam friends</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/img/jeu-f10-course.jpg" alt="F10 menu, ice race"></td>
     <td width="50%"><img src="docs/img/jeu-f10-apparence.jpg" alt="F10 menu, appearance"></td>
+    <td width="50%"><img src="docs/img/jeu-f10-graphismes.jpg" alt="F10 menu, graphics"></td>
   </tr>
   <tr>
-    <td align="center"><b>Ice race</b>: race with the Fiad 131 or an add-on car</td>
     <td align="center">Change your look in game with a live 3D preview</td>
+    <td align="center">Graphics settings: quality, distances, ray tracing</td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/img/jeu-triches.jpg" alt="Cheats panel"></td>
@@ -136,7 +136,6 @@
 - [Playing](#playing)
 - [Features](#features)
 - [Options](#options)
-- [Network](#network)
 - [Known issues](#known-issues)
 - [How it works](#how-it-works)
 - [Building](#building)
@@ -197,11 +196,10 @@ A few antivirus engines sometimes flag `MWCoop.exe` (Windows Defender `Wacatac.B
 - **Everyday life**: bills, mailbox, phone calls (a guest can answer), parts orders and parcels, lottery, fuses, stove, sauna, cooking, wood fires, firewood and log splitter, kilju, septic tanks, jobs shared without double pay.
 - **Death and saves**: in co-op, dying no longer ends the game — pick where you come back; co-op save at the toilet without kicking guests (a guest can ask for it); host back to menu takes everyone along.
 - **HUD** (0.97.11): keep the game's own (**Vanilla**) or pick **Card**, **Rings**, or **Strip**, in the launcher's style; size (70–150%), position, colour, background, gauges shown, FPS counter (if game option is on). A **team panel** shows other players' gauges, and **alerts** pop up when you or a friend are very hungry, exhausted, or freezing.
-- **F10 menu** (0.98): tabs on the left (Players, Chat, Ice race, Appearance, HUD, Graphics, Sync), compact, with a size and position of your choice; small panels (cheats, wallet, chat) in the same style.
+- **F10 menu** (0.98): tabs on the left (Players, Chat, Appearance, HUD, Graphics, Sync), compact, with a size and position of your choice; small panels (cheats, wallet, chat) in the same style.
 - **Map** (**M**): other players live, places, and shared markers (one colour per player).
 - **Voice chat**: proximity voice through Steam, held key (**V**), volume and range in the launcher.
 - **Cheats** (**F7**, or chat commands `/help`): go to a player, bring one, places, heal, money, time, snow — only if host allows, and each one is announced to everyone.
-- **Ice race**: race with the Fiad 131 or an add-on car (F10 > Ice race).
 - **Drone camera** (**F8**): photo mode — your character stays put while a small drone flies around (viewfinder, zoom, tilt, flash); photos land in Pictures\CoopPictures. Others see the drone and its flash.
 - **Sleeping bags**: cozy sleeping bags in the starting bedroom, one per player.
 - **MWCoop additions**: the drone, sleeping bags can each be turned off (All / Pick / None); the host's choice holds for everyone.
