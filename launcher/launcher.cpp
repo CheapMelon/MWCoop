@@ -2568,8 +2568,8 @@ static void DrawLucideIcon(Graphics &g, int unicode, float cx, float cy, float s
     Font f(g_lucide, size, FontStyleRegular, UnitPixel);
     StringFormat sf; sf.SetAlignment(StringAlignmentCenter); sf.SetLineAlignment(StringAlignmentCenter);
     SolidBrush brush(c);
-    // Slight vertical adjustment: Lucide font baseline is slightly above visual center
-    float adj = size * 0.06f;  // ~6% down to compensate for font baseline
+    // Larger vertical adjustment: Lucide font glyph sits high, baseline ~30% above visual center
+    float adj = size * 0.14f;  // ~14% down to visually center the glyph
     RectF dst(cx - size / 2, cy - size / 2 + adj, size, size);
     WCHAR ch[2] = { (WCHAR)unicode, 0 };
     g.DrawString(ch, 1, &f, dst, &sf, &brush);
