@@ -144,6 +144,31 @@ enum { IC_HOME, IC_USERS, IC_SHIRT, IC_CAR, IC_BOX, IC_PUZZLE, IC_SPARK, IC_FILE
        IC_DOWNLOAD, IC_CHECK, IC_CHEVR, IC_CHEVL, IC_PLAY, IC_LOGIN, IC_GLOBE, IC_WIFI, IC_PLUS, IC_FOLDER, IC_ZIP, IC_ALERT,
        IC_HEART, IC_CODE, IC_SHUFFLE, IC_UNDO, IC_MUSIC, IC_IMAGE, IC_RADIO, IC_USER, IC_HASH, IC_FLAG, IC_HOMEPLUS, IC_STEAM, IC_BRACES, IC_SLIDERS, IC_DISCORD, IC_CHEVD, IC_TRASH, IC_STAR, IC_BOOK,
        IC_MIC, IC_KEYB, IC_MONITOR, IC_EYE, IC_BULB, IC_GAUGE, IC_LAYERS, IC_DRONE, IC_FILM, IC_TOOLS, IC_MAP, IC_BUG, IC_MAX, IC_RESTORE, IC_PENCIL };   // (IC_MAX / IC_RESTORE : Agrandir de la nouvelle interface)
+static void DrawHomeIconEMF(Graphics &g, float cx, float cy, float size, Color c)
+{
+    // Load EMF resource (ID 12) and draw it centered at (cx, cy) with given size
+    HRSRC r = FindResourceW(NULL, MAKEINTRESOURCEW(12), RT_RCDATA);
+    if (!r) return;
+    HGLOBAL h = LoadResource(NULL, r);
+    if (!h) return;
+    const void *p = LockResource(h);
+    if (!p) return;
+    DWORD sz = SizeofResource(NULL, r);
+    if (!sz) return;
+
+    IStream *stream = NULL;
+    if (FAILED(CreateStreamOnHGlobal(const_cast<HGLOBAL>(h), TRUE, &stream))) return;
+
+    Metafile *mf = new Metafile(stream);
+    if (!mf || mf->GetLastStatus() != Ok) { delete mf; stream->Release(); return; }
+
+    // Draw EMF centered at (cx, cy) with given size
+    RectF dst(cx - size / 2, cy - size / 2, size, size);
+    g.DrawImage(mf, dst);
+    delete mf;
+    stream->Release();
+}
+
 static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, float stroke = 1.9f)
 {
     ProfScope ps(3);
@@ -160,7 +185,9 @@ static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, f
     auto circ = [&](float x, float y, float r) { g.DrawEllipse(&pen, cx + (x - r - 12) * k, cy + (y - r - 12) * k, 2 * r * k, 2 * r * k); };
     auto bez = [&](GraphicsPath &p, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3) { p.AddBezier(P(x0, y0), P(x1, y1), P(x2, y2), P(x3, y3)); };
     switch (id) {
-    case IC_HOME: poly({ 3, 11, 12, 4, 21, 11 }, false); poly({ 5, 10, 5, 20, 19, 20, 19, 10 }, false); break;
+    case IC_HOME:
+        DrawHomeIconEMF(g, cx, cy, size, c);
+        break;
     case IC_HOMEPLUS: poly({ 3, 11, 12, 4, 21, 11 }, false); poly({ 5, 10, 5, 20, 19, 20, 19, 10 }, false); line(12, 12, 12, 17); line(9.5f, 14.5f, 14.5f, 14.5f); break;
     case IC_USERS: {
         circ(9, 8, 3.5f);
