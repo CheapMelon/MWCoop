@@ -104,7 +104,7 @@
   </tr>
   <tr>
     <td width="50%"><img src="docs/img/jeu-f10-apparence.jpg" alt="F10 menu, appearance"></td>
-    <td width="50%"><img src="docs/img/jeu-f10-graphismes.jpg" alt="F10 menu, graphics"></td>
+    <td width="50%"></td>
   </tr>
   <tr>
     <td align="center">Change your look in game with a live 3D preview</td>
