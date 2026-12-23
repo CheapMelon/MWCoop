@@ -2533,8 +2533,10 @@ static void EmbedFontLoad()
     }
     int cnt = g_fontCol->GetFamilyCount(), got = 0;
     if (cnt < 1) return;
-    FontFamily fams[6];
-    g_fontCol->GetFamilies(min(cnt, 6), fams, &got);
+    // Get all families (not just first 6) to ensure Lucide is found
+    std::vector<FontFamily> fams(cnt);
+    g_fontCol->GetFamilies(cnt, fams.data(), &got);
+    FontFamily *lucideCandidate = nullptr;
     for (int i = 0; i < got; i++) {   // (les familles sont nommees : la statique porte son nom complet, "Nunito SemiBold")
         WCHAR name[LF_FACESIZE] = L"";
         fams[i].GetFamilyName(name);
@@ -2548,6 +2550,12 @@ static void EmbedFontLoad()
         bool ok = isLucide ? true : FamilyOk(*slot);   // Lucide is an icon font: no Latin glyphs, skip "Ag" probe
         if (!ok) { LaunchLog("police : %ls integree n'ecrit rien", name); delete *slot; *slot = NULL; continue; }
         LaunchLog("police : %ls integree, ptr=%p", name, *slot);
+        if (isLucide) lucideCandidate = *slot;
+    }
+    // Fallback: if Lucide wasn't matched by name, use the last unassigned family
+    if (!g_lucide && lucideCandidate) {
+        g_lucide = lucideCandidate;
+        LaunchLog("police : Lucide assigned via fallback, ptr=%p", g_lucide);
     }
     LaunchLog("police : g_lucide = %p", g_lucide);
     if (!g_nunito) { LaunchLog("police : Nunito integree absente, Segoe UI gardee"); return; }
