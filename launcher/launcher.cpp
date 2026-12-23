@@ -2545,7 +2545,8 @@ static void EmbedFontLoad()
         FontFamily **slot = !wcscmp(name, L"Nunito SemiBold") ? &g_nunitoSemi : !wcscmp(name, L"Nunito ExtraBold") ? &g_nunitoBold : !wcscmp(name, L"Nunito") ? &g_nunito : isLucide ? &g_lucide : NULL;
         if (!slot || *slot) continue;
         *slot = fams[i].Clone();
-        if (!FamilyOk(*slot)) { LaunchLog("police : %ls integree n'ecrit rien", name); delete *slot; *slot = NULL; continue; }
+        bool ok = isLucide ? true : FamilyOk(*slot);   // Lucide is an icon font: no Latin glyphs, skip "Ag" probe
+        if (!ok) { LaunchLog("police : %ls integree n'ecrit rien", name); delete *slot; *slot = NULL; continue; }
         LaunchLog("police : %ls integree, ptr=%p", name, *slot);
     }
     LaunchLog("police : g_lucide = %p", g_lucide);
