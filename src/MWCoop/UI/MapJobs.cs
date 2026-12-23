@@ -413,7 +413,7 @@ namespace MWCoop
                     Style.Round(new Rect(s.x - r, s.y - r, 2 * r, 2 * r), r, ObjColor);
                     continue;
                 }
-                Pin(local, used, o.At, Lang.T(o.Fr, o.En), ObjColor, true);
+                MapPanel.Place(local, used, o.At, Lang.T(o.Fr, o.En), ObjColor, true);
                 lines.Add(Lang.T(o.Fr, o.En));
             }
             if (tracts && tractsLine != null) lines.Add(tractsLine);

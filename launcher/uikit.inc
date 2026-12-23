@@ -163,171 +163,65 @@ static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, f
     case IC_HOME:
         DrawLucideIcon(g, 0xE0F5, cx, cy, size, c);
         break;
-    case IC_HOMEPLUS: poly({ 3, 11, 12, 4, 21, 11 }, false); poly({ 5, 10, 5, 20, 19, 20, 19, 10 }, false); line(12, 12, 12, 17); line(9.5f, 14.5f, 14.5f, 14.5f); break;
-    case IC_USERS: {
-        circ(9, 8, 3.5f);
-        GraphicsPath p; bez(p, 2.5f, 20, 3.3f, 16.4f, 5.9f, 14.5f, 9, 14.5f); bez(p, 9, 14.5f, 12.1f, 14.5f, 14.7f, 16.4f, 15.5f, 20); g.DrawPath(&pen, &p);
-        GraphicsPath q; bez(q, 16, 4.6f, 18.6f, 5.2f, 18.6f, 10.8f, 16, 11.4f); g.DrawPath(&pen, &q);
-        GraphicsPath r; bez(r, 18, 14.8f, 19.8f, 15.4f, 21, 17.2f, 21.5f, 20); g.DrawPath(&pen, &r);
-        break;
-    }
-    case IC_SHIRT: {
-        GraphicsPath p;
-        PointF a[] = { P(8, 3), P(3, 6), P(5, 11), P(8, 10), P(8, 21), P(16, 21), P(16, 10), P(19, 11), P(21, 6), P(16, 3) };
-        p.AddLines(a, 10);
-        bez(p, 16, 3, 15.5f, 4.6f, 14, 5.6f, 12, 5.6f); bez(p, 12, 5.6f, 10, 5.6f, 8.5f, 4.6f, 8, 3);
-        p.CloseFigure(); g.DrawPath(&pen, &p);
-        break;
-    }
-    case IC_CAR: poly({ 4, 16, 4, 12, 6.2f, 7, 17.8f, 7, 20, 12, 20, 16 }, true); line(4, 12, 20, 12); circ(7.5f, 16.5f, 1.8f); circ(16.5f, 16.5f, 1.8f); break;
-    case IC_BOX: poly({ 21, 8, 12, 3, 3, 8, 12, 13 }, true); poly({ 3, 8, 3, 16, 12, 21, 21, 16, 21, 8 }, false); line(12, 13, 12, 21); break;
-    case IC_PUZZLE: {
-        GraphicsPath p; RoundRect(p, RectF(cx - 8 * k, cy - 4 * k, 12 * k, 12 * k), 2 * k); g.DrawPath(&pen, &p);
-        circ(10, 6.2f, 2.2f); circ(18.2f, 14, 2.2f);
-        break;
-    }
-    case IC_SPARK: poly({ 12, 3, 13.8f, 8.2f, 19, 10, 13.8f, 11.8f, 12, 17, 10.2f, 11.8f, 5, 10, 10.2f, 8.2f }, true);
+    case IC_HOMEPLUS: DrawLucideIcon(g, 0xE5F1, cx, cy, size, c); break;
+    case IC_USERS: DrawLucideIcon(g, 0xE1A4, cx, cy, size, c); break;
+    case IC_SHIRT: DrawLucideIcon(g, 0xE1CA, cx, cy, size, c); break;
+    case IC_CAR: DrawLucideIcon(g, 0xE1D5, cx, cy, size, c); break;
+    case IC_BOX: DrawLucideIcon(g, 0xE061, cx, cy, size, c); break;
+    case IC_PUZZLE: DrawLucideIcon(g, 0xE29C, cx, cy, size, c); break;
+    case IC_SPARK: DrawLucideIcon(g, 0xE47E, cx, cy, size, c); break;
                    poly({ 19, 16, 19.8f, 18.2f, 22, 19, 19.8f, 19.8f, 19, 22, 18.2f, 19.8f, 16, 19, 18.2f, 18.2f }, true); break;
-    case IC_FILE: poly({ 14, 3, 6, 3, 6, 21, 18, 21, 18, 7 }, true); poly({ 14, 3, 14, 7, 18, 7 }, false); line(9, 12, 15, 12); line(9, 16, 15, 16); break;
-    case IC_GEAR: {   // roue dentee : 8 dents, trou au centre
-        GraphicsPath p;
-        std::vector<PointF> pts;
-        for (int i = 0; i < 8; i++) {
-            float a = i * 3.14159265f / 4, w = 0.24f;
-            float r0 = 7.2f, r1 = 9.8f;
-            pts.push_back(P(12 + cosf(a - 0.39f + 0.02f) * r0, 12 + sinf(a - 0.39f + 0.02f) * r0));
-            pts.push_back(P(12 + cosf(a - w) * r1, 12 + sinf(a - w) * r1));
-            pts.push_back(P(12 + cosf(a + w) * r1, 12 + sinf(a + w) * r1));
-            pts.push_back(P(12 + cosf(a + 0.39f - 0.02f) * r0, 12 + sinf(a + 0.39f - 0.02f) * r0));
-        }
-        p.AddPolygon(pts.data(), (INT)pts.size());
-        g.DrawPath(&pen, &p);
-        circ(12, 12, 3.2f);
-        break;
-    }
-    case IC_MOON: {
-        SolidBrush b(c);
-        GraphicsPath mp; mp.AddEllipse(cx - 7.5f * k, cy - 7.5f * k, 15 * k, 15 * k);
-        Region rg(&mp);
-        GraphicsPath cut; cut.AddEllipse(cx - 2.5f * k, cy - 10.5f * k, 15 * k, 15 * k);
-        rg.Exclude(&cut);
-        g.FillRegion(&b, &rg);
-        break;
-    }
-    case IC_SUN: circ(12, 12, 4); for (int i = 0; i < 8; i++) { float a = i * 3.14159265f / 4; line(12 + cosf(a) * 7, 12 + sinf(a) * 7, 12 + cosf(a) * 9.5f, 12 + sinf(a) * 9.5f); } break;
-    case IC_MIN: line(6, 12, 18, 12); break;
-    case IC_MAX: line(6, 6, 18, 6); line(18, 6, 18, 18); line(18, 18, 6, 18); line(6, 18, 6, 6); break;
-    case IC_RESTORE: line(8, 8, 8, 18); line(8, 18, 18, 18); line(18, 18, 18, 8); line(18, 8, 8, 8); line(10, 8, 10, 5); line(10, 5, 20, 5); line(20, 5, 20, 15); line(20, 15, 18, 15); break;
-    case IC_CLOSE: line(6, 6, 18, 18); line(18, 6, 6, 18); break;
-    case IC_DOWNLOAD: line(12, 4, 12, 15); poly({ 7, 10, 12, 15, 17, 10 }, false); line(5, 20, 19, 20); break;
-    case IC_CHECK: poly({ 5, 12.5f, 9.5f, 17, 19, 7.5f }, false); break;
-    case IC_CHEVR: poly({ 9, 6, 15, 12, 9, 18 }, false); break;
-    case IC_CHEVL: poly({ 15, 6, 9, 12, 15, 18 }, false); break;
-    case IC_CHEVD: poly({ 6, 9, 12, 15, 18, 9 }, false); break;
-    case IC_TRASH: line(4, 6.5f, 20, 6.5f); poly({ 9, 6.5f, 9, 4, 15, 4, 15, 6.5f }, false); poly({ 6, 6.5f, 7.2f, 20, 16.8f, 20, 18, 6.5f }, false);
+    case IC_FILE: DrawLucideIcon(g, 0xE0CC, cx, cy, size, c); break;
+    case IC_GEAR: DrawLucideIcon(g, 0xE154, cx, cy, size, c); break;
+    case IC_MOON: DrawLucideIcon(g, 0xE11E, cx, cy, size, c); break;
+    case IC_SUN: DrawLucideIcon(g, 0xE178, cx, cy, size, c); break;
+    case IC_MIN: DrawLucideIcon(g, 0xE11C, cx, cy, size, c); break;
+    case IC_MAX: DrawLucideIcon(g, 0xE112, cx, cy, size, c); break;
+    case IC_RESTORE: DrawLucideIcon(g, 0xE148, cx, cy, size, c); break;
+    case IC_CLOSE: DrawLucideIcon(g, 0xE1B2, cx, cy, size, c); break;
+    case IC_DOWNLOAD: DrawLucideIcon(g, 0xE0B2, cx, cy, size, c); break;
+    case IC_CHECK: DrawLucideIcon(g, 0xE06C, cx, cy, size, c); break;
+    case IC_CHEVR: DrawLucideIcon(g, 0xE06F, cx, cy, size, c); break;
+    case IC_CHEVL: DrawLucideIcon(g, 0xE06E, cx, cy, size, c); break;
+    case IC_CHEVD: DrawLucideIcon(g, 0xE070, cx, cy, size, c); break;
+    case IC_TRASH: DrawLucideIcon(g, 0xE18D, cx, cy, size, c); break;
                    line(10.2f, 10, 10.5f, 16.5f); line(13.8f, 10, 13.5f, 16.5f); break;
-    case IC_PLAY: poly({ 7, 4, 20, 12, 7, 20 }, true); break;
-    case IC_LOGIN: poly({ 10, 4, 18, 4, 18, 20, 10, 20 }, false); line(3, 12, 14, 12); poly({ 10, 8, 14, 12, 10, 16 }, false); break;
-    case IC_GLOBE: circ(12, 12, 9); line(3, 12, 21, 12); g.DrawEllipse(&pen, cx - 3.8f * k, cy - 9 * k, 7.6f * k, 18 * k); break;
-    case IC_WIFI: {
-        auto arc = [&](float ccy, float r, float a0, float sw) { g.DrawArc(&pen, cx - r * k, cy + (ccy - 12 - r) * k, 2 * r * k, 2 * r * k, a0, sw); };
-        arc(20.18f, 15, 228.2f, 83.6f); arc(20.1f, 10, 229.5f, 81); arc(20, 5, 233.1f, 73.7f);
-        SolidBrush b(c); g.FillEllipse(&b, cx - 1.1f * k, cy + 5.9f * k, 2.2f * k, 2.2f * k);
-        break;
-    }
-    case IC_PLUS: line(12, 5, 12, 19); line(5, 12, 19, 12); break;
-    case IC_FOLDER: poly({ 3, 6, 9, 6, 11, 8, 21, 8, 21, 19, 3, 19 }, true); break;
-    case IC_ZIP: poly({ 3, 4, 21, 4, 21, 9, 3, 9 }, true); poly({ 5, 9, 5, 19, 19, 19, 19, 9 }, false); line(10, 13, 14, 13); break;
-    case IC_ALERT: poly({ 12, 3, 21.5f, 20, 2.5f, 20 }, true); line(12, 10, 12, 14); line(12, 17, 12, 17.4f); break;
-    case IC_BOOK: {   // livre ouvert : le guide
-        GraphicsPath l; bez(l, 12, 6.5f, 9.5f, 4.6f, 6, 4.4f, 3, 5); l.AddLine(P(3, 5), P(3, 18.5f)); bez(l, 3, 18.5f, 6, 17.9f, 9.5f, 18.2f, 12, 20); g.DrawPath(&pen, &l);
-        GraphicsPath r; bez(r, 12, 6.5f, 14.5f, 4.6f, 18, 4.4f, 21, 5); r.AddLine(P(21, 5), P(21, 18.5f)); bez(r, 21, 18.5f, 18, 17.9f, 14.5f, 18.2f, 12, 20); g.DrawPath(&pen, &r);
-        line(12, 6.5f, 12, 20);
-        break;
-    }
-    case IC_TOOLS:   // cle plate (page OUTILS, 20/10) : tete ouverte en haut a droite, manche vers le bas a gauche
-        poly({ 14.7f, 6.3f, 14.45f, 6.74f, 14.45f, 7.26f, 14.7f, 7.7f, 16.3f, 9.3f, 16.74f, 9.55f, 17.26f, 9.55f, 17.7f, 9.3f, 21.47f, 5.53f, 21.9f, 6.91f, 21.99f, 8.36f,
-               21.73f, 9.78f, 21.14f, 11.11f, 20.25f, 12.25f, 19.11f, 13.14f, 17.78f, 13.73f, 16.36f, 13.99f, 14.91f, 13.9f, 13.53f, 13.47f, 6.62f, 20.38f, 5.45f, 20.98f,
-               4.16f, 20.77f, 3.23f, 19.84f, 3.02f, 18.55f, 3.62f, 17.38f, 10.53f, 10.47f, 10.1f, 9.09f, 10.01f, 7.64f, 10.27f, 6.22f, 10.86f, 4.89f, 11.75f, 3.75f,
-               12.89f, 2.86f, 14.22f, 2.27f, 15.64f, 2.01f, 17.09f, 2.1f, 18.47f, 2.53f }, true);
-        break;
-    case IC_MAP: poly({ 3, 6, 9, 4, 15, 6, 21, 4, 21, 18, 15, 20, 9, 18, 3, 20 }, true); line(9, 4, 9, 18); line(15, 6, 15, 20); break;
-    case IC_BUG:   // insecte : signaler un bug (en-tete)
-        g.DrawEllipse(&pen, cx - 5 * k, cy - 3.5f * k, 10 * k, 12.5f * k); circ(12, 6, 2.4f); line(12, 9, 12, 20.5f);
-        line(7, 11.5f, 3.5f, 10); line(7, 15, 3, 15); line(7.6f, 18.2f, 4.2f, 20.5f);
-        line(17, 11.5f, 20.5f, 10); line(17, 15, 21, 15); line(16.4f, 18.2f, 19.8f, 20.5f);
-        line(10.6f, 4.2f, 9, 2.5f); line(13.4f, 4.2f, 15, 2.5f);
-        break;
-    case IC_STAR: poly({ 12, 3.5f, 14.35f, 9.26f, 20.56f, 9.72f, 15.8f, 13.74f, 17.29f, 19.78f, 12, 16.5f, 6.71f, 19.78f, 8.2f, 13.74f, 3.44f, 9.72f, 9.65f, 9.26f }, true); break;
-    case IC_HEART: {
-        GraphicsPath p;
-        bez(p, 12, 20, 7, 16.5f, 4.5f, 12.5f, 4.5f, 9.5f); bez(p, 4.5f, 9.5f, 4.5f, 5.5f, 10, 4.5f, 12, 7.2f);
-        bez(p, 12, 7.2f, 14, 4.5f, 19.5f, 5.5f, 19.5f, 9.5f); bez(p, 19.5f, 9.5f, 19.5f, 12.5f, 17, 16.5f, 12, 20);
-        g.DrawPath(&pen, &p);
-        break;
-    }
-    case IC_CODE: poly({ 8, 8, 4, 12, 8, 16 }, false); poly({ 16, 8, 20, 12, 16, 16 }, false); break;
-    case IC_SLIDERS: {   // trois curseurs : les graphismes
-        line(4, 7, 20, 7); line(4, 12, 20, 12); line(4, 17, 20, 17);
-        SolidBrush kb(c);
-        const float kx[3] = { 15, 8, 13 }, ky[3] = { 7, 12, 17 };
-        for (int i = 0; i < 3; i++) g.FillEllipse(&kb, cx + (kx[i] - 12 - 2.6f) * k, cy + (ky[i] - 12 - 2.6f) * k, 5.2f * k, 5.2f * k);
-        break;
-    }
-    case IC_BRACES: {   // { } : l'API
-        GraphicsPath p1; bez(p1, 9, 4, 6, 4, 7, 6, 7, 9); bez(p1, 7, 9, 7, 11, 6, 12, 4, 12); g.DrawPath(&pen, &p1);
-        GraphicsPath p2; bez(p2, 4, 12, 6, 12, 7, 13, 7, 15); bez(p2, 7, 15, 7, 18, 6, 20, 9, 20); g.DrawPath(&pen, &p2);
-        GraphicsPath p3; bez(p3, 15, 4, 18, 4, 17, 6, 17, 9); bez(p3, 17, 9, 17, 11, 18, 12, 20, 12); g.DrawPath(&pen, &p3);
-        GraphicsPath p4; bez(p4, 20, 12, 18, 12, 17, 13, 17, 15); bez(p4, 17, 15, 17, 18, 18, 20, 15, 20); g.DrawPath(&pen, &p4);
-        break;
-    }
-    case IC_SHUFFLE: {
-        GraphicsPath p; p.AddLine(P(4, 7), P(7, 7)); bez(p, 7, 7, 11, 7, 13, 17, 17, 17); p.AddLine(P(17, 17), P(20, 17)); g.DrawPath(&pen, &p);
-        GraphicsPath q; q.AddLine(P(4, 17), P(7, 17)); bez(q, 7, 17, 8.6f, 17, 9.8f, 15.4f, 10.8f, 13.4f); g.DrawPath(&pen, &q);
-        GraphicsPath r; bez(r, 13.2f, 9.6f, 14.2f, 8.1f, 15.4f, 7, 17, 7); r.AddLine(P(17, 7), P(20, 7)); g.DrawPath(&pen, &r);
-        poly({ 18, 4, 21, 7, 18, 10 }, false); poly({ 18, 14, 21, 17, 18, 20 }, false);
-        break;
-    }
-    case IC_UNDO: g.DrawArc(&pen, cx - 8 * k, cy - 8 * k, 16 * k, 16 * k, 225, 300); poly({ 4, 4, 4, 9, 9, 9 }, false); break;
-    case IC_MUSIC: poly({ 9, 18, 9, 5, 20, 3, 20, 16 }, false); circ(6.5f, 18, 2.5f); circ(17.5f, 16, 2.5f); break;
+    case IC_PLAY: DrawLucideIcon(g, 0xE13C, cx, cy, size, c); break;
+    case IC_LOGIN: DrawLucideIcon(g, 0xE10D, cx, cy, size, c); break;
+    case IC_GLOBE: DrawLucideIcon(g, 0xE0E8, cx, cy, size, c); break;
+    case IC_WIFI: DrawLucideIcon(g, 0xE1AE, cx, cy, size, c); break;
+    case IC_PLUS: DrawLucideIcon(g, 0xE13D, cx, cy, size, c); break;
+    case IC_FOLDER: DrawLucideIcon(g, 0xE0D7, cx, cy, size, c); break;
+    case IC_ZIP: DrawLucideIcon(g, 0xE30D, cx, cy, size, c); break;
+    case IC_ALERT: DrawLucideIcon(g, 0xE193, cx, cy, size, c); break;
+    case IC_BOOK: DrawLucideIcon(g, 0xE082, cx, cy, size, c); break;
+    case IC_TOOLS: DrawLucideIcon(g, 0xE1B1, cx, cy, size, c); break;
+    case IC_MAP: DrawLucideIcon(g, 0xE110, cx, cy, size, c); break;
+    case IC_BUG: DrawLucideIcon(g, 0xE20C, cx, cy, size, c); break;
+    case IC_STAR: DrawLucideIcon(g, 0xE176, cx, cy, size, c); break;
+    case IC_HEART: DrawLucideIcon(g, 0xE0F2, cx, cy, size, c); break;
+    case IC_CODE: DrawLucideIcon(g, 0xE093, cx, cy, size, c); break;
+    case IC_SLIDERS: DrawLucideIcon(g, 0xE162, cx, cy, size, c); break;
+    case IC_BRACES: DrawLucideIcon(g, 0xE36A, cx, cy, size, c); break;
+    case IC_SHUFFLE: DrawLucideIcon(g, 0xE15E, cx, cy, size, c); break;
+    case IC_UNDO: DrawLucideIcon(g, 0xE19B, cx, cy, size, c); break;
+    case IC_MUSIC: DrawLucideIcon(g, 0xE122, cx, cy, size, c); break;
     // (categories des Options du jeu, 11/10)
-    case IC_MIC: {   // micro : la voix
-        GraphicsPath p; RoundRect(p, RectF(cx - 3 * k, cy - 9 * k, 6 * k, 12 * k), 3 * k); g.DrawPath(&pen, &p);
-        GraphicsPath q; bez(q, 6, 11, 6, 15, 8.7f, 17.5f, 12, 17.5f); bez(q, 12, 17.5f, 15.3f, 17.5f, 18, 15, 18, 11); g.DrawPath(&pen, &q);
-        line(12, 17.5f, 12, 21); line(9, 21, 15, 21); break;
-    }
-    case IC_KEYB: {   // clavier : les touches
-        GraphicsPath p; RoundRect(p, RectF(cx - 10 * k, cy - 6 * k, 20 * k, 12 * k), 2 * k); g.DrawPath(&pen, &p);
-        for (int i = 0; i < 4; i++) { line(5.5f + i * 4.2f, 9.5f, 6.3f + i * 4.2f, 9.5f); line(5.5f + i * 4.2f, 12.5f, 6.3f + i * 4.2f, 12.5f); }
-        line(8, 15.5f, 16, 15.5f); break;
-    }
-    case IC_MONITOR: { GraphicsPath p; RoundRect(p, RectF(cx - 9 * k, cy - 8 * k, 18 * k, 12 * k), 2 * k); g.DrawPath(&pen, &p); line(12, 16, 12, 20); line(8, 20, 16, 20); break; }
-    case IC_EYE: {
-        GraphicsPath p; bez(p, 2, 12, 5.5f, 6, 18.5f, 6, 22, 12); bez(p, 22, 12, 18.5f, 18, 5.5f, 18, 2, 12); g.DrawPath(&pen, &p);
-        circ(12, 12, 3); break;
-    }
-    case IC_BULB: {   // ampoule : les lumieres
-        GraphicsPath p; bez(p, 9.5f, 15, 6.5f, 13.2f, 5.5f, 10.5f, 6, 8.3f); bez(p, 6, 8.3f, 6.9f, 4.6f, 9.4f, 3, 12, 3); bez(p, 12, 3, 14.6f, 3, 17.1f, 4.6f, 18, 8.3f);
-        bez(p, 18, 8.3f, 18.5f, 10.5f, 17.5f, 13.2f, 14.5f, 15); g.DrawPath(&pen, &p);
-        line(9.5f, 15, 9.5f, 17.5f); line(14.5f, 15, 14.5f, 17.5f); line(9.5f, 17.5f, 14.5f, 17.5f); line(10.5f, 20.5f, 13.5f, 20.5f); break;
-    }
-    case IC_GAUGE: {   // compteur : la fluidite (images par seconde)
-        GraphicsPath p; bez(p, 3, 16, 3, 10.5f, 7, 6.5f, 12, 6.5f); bez(p, 12, 6.5f, 17, 6.5f, 21, 10.5f, 21, 16); g.DrawPath(&pen, &p);
-        line(12, 16, 16.5f, 10.5f); circ(12, 16, 1.3f); line(5.5f, 19.5f, 18.5f, 19.5f); break;
-    }
-    case IC_DRONE: {   // drone : la camera volante (mode photo)
-        GraphicsPath p; RoundRect(p, RectF(cx - 3 * k, cy - 2.5f * k, 6 * k, 5 * k), 1.5f * k); g.DrawPath(&pen, &p);
-        line(9, 10, 6.5f, 7.5f); line(15, 10, 17.5f, 7.5f); line(9, 14, 6.5f, 16.5f); line(15, 14, 17.5f, 16.5f);
-        circ(5.5f, 6.5f, 3); circ(18.5f, 6.5f, 3); circ(5.5f, 17.5f, 3); circ(18.5f, 17.5f, 3); break;
-    }
-    case IC_PENCIL: poly({ 4, 20, 5, 15.5f, 16, 4.5f, 19.5f, 8, 8.5f, 19 }, true); line(13.5f, 7, 17, 10.5f); break;
-    case IC_LAYERS: poly({ 12, 3, 21, 8, 12, 13, 3, 8 }, true); poly({ 3, 12, 12, 17, 21, 12 }, false); poly({ 3, 16, 12, 21, 21, 16 }, false); break;
-    case IC_FILM: { GraphicsPath p; RoundRect(p, RectF(cx - 10 * k, cy - 7 * k, 20 * k, 14 * k), 2 * k); g.DrawPath(&pen, &p); circ(8, 11, 2.4f); circ(16, 11, 2.4f); line(7, 16.5f, 17, 16.5f); break; }   // (cassette VHS)
-    case IC_IMAGE: { GraphicsPath p; RoundRect(p, RectF(cx - 9 * k, cy - 8 * k, 18 * k, 16 * k), 2 * k); g.DrawPath(&pen, &p); circ(9, 10, 2); poly({ 21, 16, 16, 11, 7, 20 }, false); break; }
-    case IC_RADIO: { GraphicsPath p; RoundRect(p, RectF(cx - 9 * k, cy - 4 * k, 18 * k, 12 * k), 2 * k); g.DrawPath(&pen, &p); line(7, 8, 17, 4); circ(15.5f, 14, 2.5f); line(6, 13, 10, 13); line(6, 16, 10, 16); break; }
-    case IC_USER: { circ(12, 8, 4); GraphicsPath p; bez(p, 4, 21, 5, 16.8f, 8, 14.5f, 12, 14.5f); bez(p, 12, 14.5f, 16, 14.5f, 19, 16.8f, 20, 21); g.DrawPath(&pen, &p); break; }
-    case IC_HASH: line(9, 3, 7, 21); line(17, 3, 15, 21); line(4, 9, 21, 9); line(3, 15, 20, 15); break;
-    case IC_FLAG: line(5, 21, 5, 4); poly({ 5, 4, 16, 4, 14, 8, 16, 12, 5, 12 }, false); break;
+    case IC_MIC: DrawLucideIcon(g, 0xE118, cx, cy, size, c); break;
+    case IC_KEYB: DrawLucideIcon(g, 0xE284, cx, cy, size, c); break;
+    case IC_MONITOR: DrawLucideIcon(g, 0xE11D, cx, cy, size, c); break;
+    case IC_EYE: DrawLucideIcon(g, 0xE0BA, cx, cy, size, c); break;
+    case IC_BULB: DrawLucideIcon(g, 0xE1C2, cx, cy, size, c); break;
+    case IC_GAUGE: DrawLucideIcon(g, 0xE1BF, cx, cy, size, c); break;
+    case IC_DRONE: DrawLucideIcon(g, 0xE676, cx, cy, size, c); break;
+    case IC_PENCIL: DrawLucideIcon(g, 0xE1F9, cx, cy, size, c); break;
+    case IC_LAYERS: DrawLucideIcon(g, 0xE529, cx, cy, size, c); break;
+    case IC_FILM: DrawLucideIcon(g, 0xE0D0, cx, cy, size, c); break;
+    case IC_IMAGE: DrawLucideIcon(g, 0xE0F6, cx, cy, size, c); break;
+    case IC_RADIO: DrawLucideIcon(g, 0xE142, cx, cy, size, c); break;
+    case IC_USER: DrawLucideIcon(g, 0xE19F, cx, cy, size, c); break;
+    case IC_HASH: DrawLucideIcon(g, 0xE0EF, cx, cy, size, c); break;
+    case IC_FLAG: DrawLucideIcon(g, 0xE0D1, cx, cy, size, c); break;
     case IC_STEAM: {   // logo de Steam (plein) : disque, piston en creux (grande roue, petite roue, bras), moyeux pleins
         auto disc = [&](float x, float y, float r) { GraphicsPath *p = new GraphicsPath(); p->AddEllipse(cx + (x - r - 12) * k, cy + (y - r - 12) * k, 2 * r * k, 2 * r * k); return p; };
         GraphicsPath *d = disc(12, 12, 10), *bo = disc(15.2f, 8.8f, 4.4f), *bi = disc(15.2f, 8.8f, 2.6f), *so = disc(8.3f, 15.7f, 2.7f), *si = disc(8.3f, 15.7f, 1.5f);

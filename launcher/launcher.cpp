@@ -2538,12 +2538,17 @@ static void EmbedFontLoad()
     for (int i = 0; i < got; i++) {   // (les familles sont nommees : la statique porte son nom complet, "Nunito SemiBold")
         WCHAR name[LF_FACESIZE] = L"";
         fams[i].GetFamilyName(name);
-        FontFamily **slot = !wcscmp(name, L"Nunito SemiBold") ? &g_nunitoSemi : !wcscmp(name, L"Nunito ExtraBold") ? &g_nunitoBold : !wcscmp(name, L"Nunito") ? &g_nunito : !wcscmp(name, L"lucide") ? &g_lucide : NULL;
+        LaunchLog("police : famille trouvee = '%ls', status=%d, available=%d", name, fams[i].GetLastStatus(), fams[i].IsAvailable());
+        // Case-insensitive match for "lucide" anywhere in the name
+        bool isLucide = false;
+        if (wcsstr(name, L"lucide") || wcsstr(name, L"Lucide")) isLucide = true;
+        FontFamily **slot = !wcscmp(name, L"Nunito SemiBold") ? &g_nunitoSemi : !wcscmp(name, L"Nunito ExtraBold") ? &g_nunitoBold : !wcscmp(name, L"Nunito") ? &g_nunito : isLucide ? &g_lucide : NULL;
         if (!slot || *slot) continue;
         *slot = fams[i].Clone();
         if (!FamilyOk(*slot)) { LaunchLog("police : %ls integree n'ecrit rien", name); delete *slot; *slot = NULL; continue; }
-        LaunchLog("police : %ls integree", name);
+        LaunchLog("police : %ls integree, ptr=%p", name, *slot);
     }
+    LaunchLog("police : g_lucide = %p", g_lucide);
     if (!g_nunito) { LaunchLog("police : Nunito integree absente, Segoe UI gardee"); return; }
     DWORD gdiN = 0;
     for (int i = 0; i < 3; i++) if (data[i]) AddFontMemResourceEx((void *)data[i], size[i], NULL, &gdiN);
@@ -2564,15 +2569,20 @@ static bool FamilyOk(const FontFamily *f)
 // Dessine une icone Lucide via DrawString (font Lucide, Unicode \uE0F5 pour house, etc.)
 static void DrawLucideIcon(Graphics &g, int unicode, float cx, float cy, float size, Color c)
 {
-    if (!g_lucide) return;
-    Font f(g_lucide, size, FontStyleRegular, UnitPixel);
+    if (!g_lucide) { LaunchLog("DrawLucideIcon: g_lucide is NULL"); return; }
+    // Use slightly smaller font size (90%) so the glyph fits in the box without clipping
+    float fontSize = size * 0.9f;
+    Font f(g_lucide, fontSize, FontStyleRegular, UnitPixel);
+    if (f.GetLastStatus() != Ok) { LaunchLog("DrawLucideIcon: Font creation failed, status=%d", f.GetLastStatus()); return; }
     StringFormat sf; sf.SetAlignment(StringAlignmentCenter); sf.SetLineAlignment(StringAlignmentCenter);
     SolidBrush brush(c);
-    // Larger vertical adjustment: Lucide font glyph sits high, baseline ~30% above visual center
-    float adj = size * 0.14f;  // ~14% down to visually center the glyph
+    // Vertical adjustment for Lucide glyph baseline
+    float adj = fontSize * 0.14f;
     RectF dst(cx - size / 2, cy - size / 2 + adj, size, size);
     WCHAR ch[2] = { (WCHAR)unicode, 0 };
-    g.DrawString(ch, 1, &f, dst, &sf, &brush);
+    LaunchLog("DrawLucideIcon: unicode=U+%04X, fontSize=%f, adj=%f, dst=(%f,%f,%f,%f), fontStatus=%d", unicode, fontSize, adj, dst.X, dst.Y, dst.Width, dst.Height, f.GetLastStatus());
+    Status st = g.DrawString(ch, 1, &f, dst, &sf, &brush);
+    LaunchLog("DrawLucideIcon: DrawString status=%d", (int)st);
 }
 static const FontFamily *UiFamily(const wchar_t *want)
 {
