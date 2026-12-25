@@ -2576,8 +2576,34 @@ static bool FamilyOk(const FontFamily *f)
     return ink >= 8;
 }
 // Dessine une icone Lucide via DrawString (font Lucide, Unicode \uE0F5 pour house, etc.)
+static void EnsureLucideFont()
+{
+    if (g_lucide) return;
+    // Reload the Lucide font from resource 14 if it was missed at startup
+    HRSRC rl = FindResourceW(NULL, MAKEINTRESOURCEW(14), RT_RCDATA);
+    HGLOBAL hl = rl ? LoadResource(NULL, rl) : NULL;
+    void *pl = hl ? LockResource(hl) : NULL;
+    if (!pl) { LaunchLog("EnsureLucideFont: ressource 14 introuvable"); return; }
+    DWORD nl = SizeofResource(NULL, rl);
+    if (g_fontCol->AddMemoryFont(pl, nl) != Ok) { LaunchLog("EnsureLucideFont: AddMemoryFont echoue"); return; }
+    int cnt = g_fontCol->GetFamilyCount();
+    FontFamily fams[16];
+    int got = 0;
+    g_fontCol->GetFamilies(min(cnt, 16), fams, &got);
+    for (int i = 0; i < got; i++) {
+        WCHAR name[LF_FACESIZE] = L"";
+        fams[i].GetFamilyName(name);
+        if (wcsstr(name, L"lucide") || wcsstr(name, L"Lucide")) {
+            FontFamily *cloned = fams[i].Clone();
+            if (cloned) { g_lucide = cloned; LaunchLog("EnsureLucideFont: charge via rechargement, ptr=%p", g_lucide); return; }
+        }
+    }
+    LaunchLog("EnsureLucideFont: famille Lucide introuvable apres rechargement");
+}
+
 static void DrawLucideIcon(Graphics &g, int unicode, float cx, float cy, float size, Color c)
 {
+    if (!g_lucide) EnsureLucideFont();
     if (!g_lucide) { LaunchLog("DrawLucideIcon: g_lucide is NULL"); return; }
     // Use slightly smaller font size (90%) so the glyph fits in the box without clipping
     float fontSize = size * 0.9f;
@@ -2589,9 +2615,8 @@ static void DrawLucideIcon(Graphics &g, int unicode, float cx, float cy, float s
     float adj = fontSize * 0.14f;
     RectF dst(cx - size / 2, cy - size / 2 + adj, size, size);
     WCHAR ch[2] = { (WCHAR)unicode, 0 };
-    LaunchLog("DrawLucideIcon: unicode=U+%04X, fontSize=%f, adj=%f, dst=(%f,%f,%f,%f), fontStatus=%d", unicode, fontSize, adj, dst.X, dst.Y, dst.Width, dst.Height, f.GetLastStatus());
     Status st = g.DrawString(ch, 1, &f, dst, &sf, &brush);
-    LaunchLog("DrawLucideIcon: DrawString status=%d", (int)st);
+    if (st != Ok) LaunchLog("DrawLucideIcon: DrawString status=%d, unicode=U+%04X", (int)st, unicode);
 }
 static const FontFamily *UiFamily(const wchar_t *want)
 {
