@@ -259,7 +259,6 @@ build.cmd
 - **Kira**: Drone ([sketchfab.com/GalaninaKira](https://sketchfab.com/GalaninaKira)), licensed [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/), simplified for the game.
 - **WillBarrow**: Sleeping bag model ([sketchfab.com/WillBarrow](https://sketchfab.com/WillBarrow)).
 - **Dom**: Outfit pack (155 outfits).
-- **Museum pictures and 3D models**: Public domain or Creative Commons, credited in the launcher (*Credits*).
 
 ## Disclosure
 

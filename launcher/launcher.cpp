@@ -1574,7 +1574,7 @@ static std::wstring NoteShort(const Note &n)
 // (hors ligne aussi). Sur My Winter Car : rien ne change.
 static const wchar_t *kMscFirstVer = L"1.1.0";
 static const wchar_t *kMwcOnly[] = { L"my winter car", L"corris", L"rivett", L"vaz", L"jokkis", L"sorbet", L"psk", L"osuuskauppa", L"kartturi",
-                                     L"course sur glace", L"ice race", L"musée", L"museum", L"sac de couchage", L"sacs de couchage", L"sleeping bag" };
+                                     L"course sur glace", L"ice race",  L"sac de couchage", L"sacs de couchage", L"sleeping bag" };
 static bool NoteWord(const std::wstring &low, const wchar_t *w)   // mot entier (MWC, pas MWCoop)
 {
     size_t n = wcslen(w);
@@ -5546,7 +5546,7 @@ static void DrawLobbyOptCard(Graphics &g, RectF c, bool host, int which)
             Pill(g, RectF(right - 60, y + 7, 60, 22), mode == 2 ? TH(toggleOff) : WithA(kAcc, 0.22f), mode == 0 ? T(L"Tous", L"All") : mode == 2 ? T(L"Aucun", L"None") : b, kInk, 10.5f);
         }
         // (resume des ajouts, a jour du 25/10 : sur MSC aussi la boutique, le musee, la VAZ et le cinema ; coupe s'il ne tient pas)
-        if (!pick) Text(g, FitText((AjoutsParHote() ? std::wstring(T(L"Réglé par l'hôte", L"Set by the host")) + L" · " : std::wstring()) + (g_game == GAME_MSC ? T(L"Drone, sacs, s21, musée, Fiad, cinéma", L"Drone, bags, s21, museum, Fiad, cinema") : T(L"Drone, sacs, s21, musée, Fiad, cinéma, CARDINAL", L"Drone, bags, s21, museum, Fiad, cinema, CARDINAL")), 10.5f, FontStyleRegular, w), RectF(x, y + 25, w, 16), 10.5f, FontStyleRegular, kGrey, StringAlignmentNear);
+        if (!pick) Text(g, FitText((AjoutsParHote() ? std::wstring(T(L"Réglé par l'hôte", L"Set by the host")) + L" · " : std::wstring()) + (g_game == GAME_MSC ? T(L"Drone, sacs, s21, Fiad, cinéma", L"Drone, bags, s21, Fiad, cinema") : T(L"Drone, sacs, s21, Fiad, cinéma, CARDINAL", L"Drone, bags, s21, Fiad, cinema, CARDINAL")), 10.5f, FontStyleRegular, w), RectF(x, y + 25, w, 16), 10.5f, FontStyleRegular, kGrey, StringAlignmentNear);
         y += pick ? rh : rh2;
         g.DrawLine(&sp, x, y - 0.5f, right, y - 0.5f);
         if (mode == 1) for (const char *k : kAjoutKeys) row(k, false);

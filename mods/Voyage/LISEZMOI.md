@@ -29,7 +29,7 @@ bâtiments, murs de forêt, marais), puis relevés en jeu (`alentours`) pour éc
 marais à l'est (`MAP/MESH/SWAMP`), le nord de Peräjärvi (départ du rallye), les abords de la maison du kilju, les champs
 cultivés sous la maison.
 
-Mod à part, séparé de MWCoop : ses mises à jour n'y touchent pas. Plus tard, il pourra rejoindre MWCoop comme le musée
+Mod à part, séparé de MWCoop : ses mises à jour n'y touchent pas. Plus tard, il pourra rejoindre MWCoop 
 (ajout COOP au choix) ou devenir un addon téléchargeable.
 
 ## Installer
@@ -104,7 +104,7 @@ russe et arabe. Il trouve Assetto Corsa et My Winter Car dans les bibliothèques
 
 | Lieu | Où | Ce qu'on y fait |
 |---|---|---|
-| Agence MATKATOIMISTO | Peräjärvi, à l'est du musée de la Corse (MWCoop), au sud de la petite route (-1535, 1080) | une affiche par destination (8 au plus, « +N » au-delà) : clic = billet aller-retour à son prix |
+| Agence MATKATOIMISTO | Peräjärvi, à l'est  (MWCoop), au sud de la petite route (-1535, 1080) | une affiche par destination (8 au plus, « +N » au-delà) : clic = billet aller-retour à son prix |
 | Aérodrome LENTOKENTTÄ | champ au nord du cinéma, allée depuis la route (-380, 1668) | « PARLER » au guichet, puis clic = oui, regarder ailleurs = non ; le tableau des départs liste les destinations |
 | Circuit | hors de la carte, sur un cercle de 25 km autour du jeu (16 places, d'après l'identifiant : la même chez tous les joueurs) | guichet du retour à côté du point d'arrivée, avec le crédit de l'auteur du circuit |
 

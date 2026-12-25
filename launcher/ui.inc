@@ -1293,11 +1293,11 @@ static const Credit kCredits[] = {
       L"La Fiad 131 des joueurs (F10) : modèle 3D, textures et sons de Rallyworld, prêtés gratuitement avec leur accord. Convertie pour le jeu.",
       L"The players' Fiad 131 (F10): 3D model, textures and sounds by Rallyworld, lent for free with their permission. Converted for the game.", L"04/11/2026", 0 },
     { CRED_3D, L"Scan the World", L"Buste de Pascal Paoli", L"Bust of Pasquale Paoli",
-      L"Le buste de Paoli du musée de la Corse, d'après celui du Palazzu Naziunale de Corte, numérisé par JF Andreani pour Scan the World (MyMiniFactory), licence CC BY-NC-SA. Simplifié pour le jeu.",
-      L"The Paoli bust in the Museum of Corsica, after the one in the Palazzu Naziunale in Corte, scanned by JF Andreani for Scan the World (MyMiniFactory), CC BY-NC-SA license. Simplified for the game.", L"13/10/2026", 0 },
+      L"Le buste de Paoli , d'après celui du Palazzu Naziunale de Corte, numérisé par JF Andreani pour Scan the World (MyMiniFactory), licence CC BY-NC-SA. Simplifié pour le jeu.",
+      L"The Paoli bust , after the one in the Palazzu Naziunale in Corte, scanned by JF Andreani for Scan the World (MyMiniFactory), CC BY-NC-SA license. Simplified for the game.", L"13/10/2026", 0 },
     { CRED_3D, L"Lincoln 3D Scans", L"Buste de Napoléon", L"Bust of Napoleon",
-      L"Le buste de Napoléon du musée de la Corse, d'après Antoine-Denis Chaudet, numérisé par Oliver Laric (The Usher Gallery, Lincoln), sans restriction de droits. Simplifié pour le jeu.",
-      L"The Napoleon bust in the Museum of Corsica, after Antoine-Denis Chaudet, scanned by Oliver Laric (The Usher Gallery, Lincoln), free of copyright restriction. Simplified for the game.", L"13/10/2026", 0 },
+      L"Le buste de Napoléon , d'après Antoine-Denis Chaudet, numérisé par Oliver Laric (The Usher Gallery, Lincoln), sans restriction de droits. Simplifié pour le jeu.",
+      L"The Napoleon bust , after Antoine-Denis Chaudet, scanned by Oliver Laric (The Usher Gallery, Lincoln), free of copyright restriction. Simplified for the game.", L"13/10/2026", 0 },
     { CRED_3D, L"GalaninaKira", L"Modèle 3D", L"3D model",
       L"Le drone de la caméra drone (mode photo), par Kira sur Sketchfab : sketchfab.com/GalaninaKira, modèle « Drone », licence CC BY 4.0. Simplifié pour le jeu.",
       L"The drone of the drone camera (photo mode), by Kira on Sketchfab: sketchfab.com/GalaninaKira, model \"Drone\", CC BY 4.0 license. Simplified for the game.", L"11/10/2026", 0 },
@@ -1363,12 +1363,6 @@ static void DrawCreditsPage(Graphics &g)
     g.SetClip(area, CombineModeIntersect);
     float y = area.Y - sc;
     if (g_credTab == CRED_IMG) {
-        // musee de la Corse : un en-tete, puis une ligne par image (titre, auteur, date, licence)
-        Text(g, T(L"Musée de la Corse", L"Museum of Corsica"), RectF(area.X + 4, y, 600, 28), 18, FontStyleBold, kInk, StringAlignmentNear);
-        Para(g, T(L"Tableaux, cartes, cartes postales et photos d'avant 2000, du domaine public ou sous licence Creative Commons (Wikimedia Commons). Liens complets : MWCoop\\musee\\CREDITS.txt.",
-                  L"Paintings, maps, postcards and photos from before 2000, public domain or under Creative Commons licenses (Wikimedia Commons). Full links: MWCoop\\musee\\CREDITS.txt."),
-             RectF(area.X + 4, y + 30, area.Width - 8, 36), 12, kGrey);
-        y += 74;
         int i = 0;
         for (const CreditImg &k : kCreditImgs) {
             RectF row(area.X, y, area.Width, 40);

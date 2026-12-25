@@ -155,7 +155,7 @@ You play in **THE HOST'S world**. Your own save is **not touched**.
 - World: host's time/weather, traffic, NPCs, doors, machines, radio, fires, sauna
 - Items: what you move, drink, eat, cook, shelves, displays. Shops, jobs, calls
 - Races: rally + ice race (MWC) / rally + dragsters (MSC) with times and trophies
-- MWCoop additions (s21, cinema, museum, Ässäkylä…): host's choices, for everyone
+- MWCoop additions (s21, cinema, Ässäkylä…): host's choices, for everyone
 - Host's mods and content (CDs, radio, images): sent to guests, OK asked for mods
 
 **Each player keeps:**

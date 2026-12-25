@@ -235,7 +235,7 @@ static const WikiBlock kW_Shared[] = {
     { WB_B, L"Monde : heure/météo de l'hôte, circulation, PNJ, portes, machines, radio, feux, sauna.", L"World: host's time/weather, traffic, NPCs, doors, machines, radio, fires, sauna." },
     { WB_B, L"Objets : ce qu'on déplace, boit, mange, cuisine, rayons, vitrines. Magasins, boulots, appels.", L"Items: what you move, drink, eat, cook, shelves, displays. Shops, jobs, calls." },
     { WB_B, L"Courses : rallye (MWC) / rallye + dragsters (MSC) avec temps et trophées.", L"Races: rally (MWC) / rally + dragsters (MSC) with times and trophies." },
-    { WB_B, L"Ajouts MWCoop (s21, cinéma, musée, Ässäkylä…) : ceux choisis par l'hôte, pour tous.", L"MWCoop additions (s21, cinema, museum, Ässäkylä…): host's choices, for everyone." },
+    { WB_B, L"Ajouts MWCoop (s21, cinéma, Ässäkylä…) : ceux choisis par l'hôte, pour tous.", L"MWCoop additions (s21, cinema, Ässäkylä…): host's choices, for everyone." },
     { WB_B, L"Mods et contenu de l'hôte (CD, radio, images) : envoyés aux invités, accord demandé pour les mods.", L"Host's mods and content (CDs, radio, images): sent to guests, OK asked for mods." },
     { WB_H, L"Ce que chacun garde pour lui", L"What each player keeps" },
     { WB_B, L"Tes réglages (graphismes, HUD, touches, volume). Ta sauvegarde solo (invité = profil à part).", L"Your settings (graphics, HUD, keys, volume). Your solo save (guest = separate profile)." },
@@ -459,7 +459,7 @@ static const WikiBlock kW_Addons[] = {
 
 static const WikiBlock kW_Ville[] = {
     { WB_H, L"Le village d'Ässäkylä", L"The village of Ässäkylä" },
-    { WB_B, L"Petit village coop : routes, maisons, clôtures, lampadaires, bâtiments du mod (OSUUSKAUPPA s21, musée Corse, cinéma KINO TÄHTI, CARDINAL VARAOSAT, garage RALLI-VUOKRAAMO). Au nord de la route principale, est des silos MAATALOUS. Panneau bleu « ÄSSÄKYLÄ ». Même sur MWC et MSC.", L"Little co-op village: roads, houses, fences, street lights, mod buildings (OSUUSKAUPPA s21, Corsica museum, KINO TÄHTI cinema, CARDINAL VARAOSAT parts shop, RALLI-VUOKRAAMO rental garage). North of main road, east of MAATALOUS silos. Blue \"ÄSSÄKYLÄ\" sign. Same in MWC and MSC." },
+    { WB_B, L"Petit village coop : routes, maisons, clôtures, lampadaires, bâtiments du mod (OSUUSKAUPPA s21, cinéma KINO TÄHTI, CARDINAL VARAOSAT, garage RALLI-VUOKRAAMO). Au nord de la route principale, est des silos MAATALOUS. Panneau bleu « ÄSSÄKYLÄ ». Même sur MWC et MSC.", L"Little co-op village: roads, houses, fences, street lights, mod buildings (OSUUSKAUPPA s21, KINO TÄHTI cinema, CARDINAL VARAOSAT parts shop, RALLI-VUOKRAAMO rental garage). North of main road, east of MAATALOUS silos. Blue \"ÄSSÄKYLÄ\" sign. Same in MWC and MSC." },
     { WB_H, L"Quand il apparaît", L"When it appears" },
     { WB_B, L"L'hôte décide dans Réglages > Co-op > Ajouts MWCoop. Aucun coché = zone vanilla. Au moins un coché = village complet au chargement. Décoché = terrain vide.", L"Host decides in Settings > Co-op > MWCoop Additions. None ticked = vanilla area. At least one ticked = full village on load. Unticked = empty lot." },
     { WB_TIP, L"Partie déjà commencée : ce que tu avais laissé dans ces bâtiments reste à leur ancienne place, au sol. Va le chercher là-bas.", L"Game already started: what you left in these buildings stays at their old spot, on the ground. Go fetch it there." },
@@ -540,7 +540,7 @@ static const WikiBlock kW_Sync[] = {
     { WB_H, L"Les courses et les ajouts", L"Races and additions" },
     { WB_B, L"Le rallye.", L"The rally.", 0, WG_MWC },
     { WB_B, L"Le rallye et les dragsters, avec les temps et les trophées de chacun.", L"The rally and the drag races, with everyone's times and trophies.", 0, WG_MSC },
-    { WB_B, L"Les ajouts MWCoop (boutique s21, cinéma, musée, Ässäkylä...) : ceux choisis par l'hôte, pour tout le monde.", L"MWCoop additions (s21 shop, cinema, museum, Ässäkylä...): the ones the host chose, for everyone." },
+    { WB_B, L"Les ajouts MWCoop (boutique s21, cinéma, Ässäkylä...) : ceux choisis par l'hôte, pour tout le monde.", L"MWCoop additions (s21 shop, cinema, Ässäkylä...): the ones the host chose, for everyone." },
     { WB_B, L"Les mods et le contenu de l'hôte (CD, radio, images) : envoyés à ses invités, avec leur accord pour les mods.", L"The host's mods and content (CDs, radio, images): sent to their guests, with their OK for the mods." },
     { WB_H, L"Ce que chacun garde pour lui", L"What each player keeps" },
     { WB_B, L"Tes réglages : graphismes, HUD, touches, volume. Ta sauvegarde solo : un invité joue dans un profil à part.", L"Your settings: graphics, HUD, keys, volume. Your solo save: a guest plays in a separate profile." },
