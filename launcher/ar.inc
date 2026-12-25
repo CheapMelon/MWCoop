@@ -1858,7 +1858,7 @@ static const wchar_t *const kAr[][2] = {
  { L"Character > Add-ons > Open the add-ons folder: the game's MWCoop\\addons folder opens.", L"الشخصية > الإضافات > فتح مجلد الإضافات: يُفتح مجلد MWCoop\\addons في مجلد اللعبة." },
  { L"Copy the car's folder (the one that contains addon.ini) into this folder.", L"انسخ مجلد السيارة (الذي يحتوي على addon.ini) إلى هذا المجلد." },
  { L"Go back to the Add-ons tab: the car shows up there with its picture.", L"عد إلى تبويب الإضافات: تظهر السيارة هناك مع صورتها." },
- { L"To turn an add-on off without deleting it, add a dot to its folder name (for example evo3.off). Everyone installs the add-ons they want to see: without the add-on, you see a Fiad of the same colour and number instead.", L"لإيقاف إضافة دون حذفها، أضف نقطة إلى اسم مجلدها (مثلاً evo3.off). يثبّت كل لاعب الإضافات التي يريد رؤيتها: بدون الإضافة تُرى مكانها سيارة Fiad بنفس اللون والرقم." },
+ { L"To turn an add-on off without deleting it, add a dot to its folder name (for example carname.off). Everyone installs the add-ons they want to see: without the add-on, you see a Fiad of the same colour and number instead.", L"لإيقاف إضافة دون حذفها، أضف نقطة إلى اسم مجلدها (مثلاً السيارة.off). يثبّت كل لاعب الإضافات التي يريد رؤيتها: بدون الإضافة تُرى مكانها سيارة Fiad بنفس اللون والرقم." },
  { L"Taking it in game", L"أخذها في اللعبة" },
  { L"F10 > Cars tab: pick the model (button or M key) and a free colour, then Take.", L"F10 > تبويب السيارات: اختر الطراز (بالزر أو المفتاح M) ولوناً متاحاً، ثم خذ." },
  { L"Colour and number are unique across all players, whatever the model.", L"اللون والرقم فريدان بين جميع اللاعبين، أياً كان الطراز." },

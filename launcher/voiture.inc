@@ -750,7 +750,7 @@ static void DrawPaintView(Graphics &g, RectF card)
 // carte ouvre son volet : livree a gauche (gabarit, import, utilisee, retirer), sa fiche a droite (pas les couleurs de
 // la CORRIS). Sans livree, la voiture est comme la VAZ (couleur du joueur + numero) ; avec, l'image du joueur
 // (%LOCALAPPDATA%\MWCoop\<cle>-livree.jpg, JPEG 2048 x 2048 de 2,1 Mo au plus : le mod l'envoie aux autres joueurs,
-// EvoLivery) ; [Coop] EvoLivree (cle evo3) ou Livree_<cle> = perso.
+// EvoLivery) ; [Coop] EvoLivree ou Livree_<cle> = perso.
 // Depuis 1.8.0 (JD, 21/10 : « mettre les voitures a part comme l'editeur de carte ») : les addons se telechargent ici
 // (catalogue plus bas) ; une carte pas encore installee porte « Telecharger », une installee plus ancienne que le
 // catalogue « Mettre a jour ».
@@ -1021,7 +1021,7 @@ static void AddonsScan()
         HANDLE h = FindFirstFileW((root + L"*").c_str(), &fd);
         if (h != INVALID_HANDLE_VALUE) {
             do {
-                if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || wcschr(fd.cFileName, L'.')) continue;   // (« evo3.off » : addon coupe)
+                if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || wcschr(fd.cFileName, L'.')) continue;   // (« voiture.off » : addon coupe)
                 if (!_wcsicmp(fd.cFileName, L"fiat131")) continue;   // (livree avec le mod, MWCoop\fiat131 : sa carte est plus bas -- avec son addon.ini, deux cartes, et « Desinstaller » sur la seconde)
                 std::wstring dir = root + fd.cFileName + L"\\";
                 std::vector<unsigned char> b;
@@ -1097,7 +1097,7 @@ static void AddonsScan()
 static const Addon *AddonCur() { return g_addonSel >= 0 && g_addonSel < (int)g_addonList.size() ? &g_addonList[g_addonSel] : NULL; }
 static std::wstring AddonDir(const Addon &a) { return a.dir; }
 static std::wstring AddonLiveryFile(const Addon &a) { return LocalDir() + a.key + L"-livree.jpg"; }
-static std::string AddonCfgKey(const Addon &a) { return a.key == L"evo3" ? "EvoLivree" : "Livree_" + Narrow(a.key); }
+static std::string AddonCfgKey(const Addon &a) { return "Livree_" + Narrow(a.key); }
 static Bitmap *LoadPngRes(int id);   // (launcher.cpp)
 static Bitmap *AddonPic(const Addon &a)
 {
@@ -1106,7 +1106,8 @@ static Bitmap *AddonPic(const Addon &a)
     // (apercus integres au lanceur, launcher.rc 40-47 -- JD 28/10, puis 03/11 pour les voitures Rallyworld : « bien centrer et cadrer ces images ... pour les deux
     // versions MSC et MWC » : avant ceux du paquet et du catalogue, sur les deux jeux)
     static const struct { const wchar_t *key; int res; } kAddonPicRes[] = {
-        { L"fiat131", 40 }, { L"r5maxi", 41 }, { L"evo3", 42 }, { L"t16", 43 }, { L"t16e2", 44 }, { L"imp96", 45 }, { L"sq84", 46 }, { L"delta8", 47 }, { L"m3e30", 48 }, { L"bx4tc", 49 }, { L"p405", 50 } };
+        { L"fiat131", 40 },
+    };
     for (const auto &e : kAddonPicRes)
         if (a.key == e.key)
             if (Bitmap *b = LoadPngRes(e.res)) return g_addonPics[a.key] = b;

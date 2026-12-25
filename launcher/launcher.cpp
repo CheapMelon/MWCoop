@@ -8737,15 +8737,11 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
                 } else AddonGlassRemove();
             }
         }
-        else if (st == L"addons-etiquette" || st == L"addons-etiquette-bulle" || st == L"addons-etiquette-rw") {   // etiquettes (29/10) : Standalone sur sq84 et r5maxi (EtiquetteMsc=), Beta sur evo3 (Etiquette=), Standalone + RallyWorld sur imp96 / t16e2 / sq84 (03/11) ; -bulle : info-bulle de la premiere Standalone, -rw : celle de la premiere RallyWorld
+        else if (st == L"addons-etiquette" || st == L"addons-etiquette-bulle" || st == L"addons-etiquette-rw") {   // etiquettes (29/10) : -bulle : info-bulle de la premiere Standalone, -rw : celle de la premiere RallyWorld
             g_tab = TAB_CAR; g_addonsTab = true; g_addonsPage = 1;
             g_addonCatT = g_addonCatGoT = ~0ull;
             AddonCatThread(NULL);
             EnterCriticalSection(&g_cs);
-            for (AddonCat &c : g_addonCat) {
-                if (c.key == L"sq84" || c.key == L"r5maxi") c.tagMsc = L"Standalone"; if (c.key == L"evo3") c.tag = L"Beta";
-                if (c.key == L"sq84" || c.key == L"imp96" || c.key == L"t16e2") c.tag = c.tagMsc = L"Standalone, RallyWorld";
-            }
             LeaveCriticalSection(&g_cs);
             g_addonScanT = 0; AddonsScan();
             for (int i = 0; i < (int)g_addonList.size() && st != L"addons-etiquette"; i++) {
