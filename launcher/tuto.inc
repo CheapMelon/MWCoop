@@ -112,9 +112,6 @@ static const TutoStep kTuto[] = {
       L"Guide, What's new, Credits", L"The three tabs of this page, with the Searchâ€¦ field that filters the articles. At the bottom of every article: â† previous and next â†’.", "0.97.0" },
     { L"Onglet HUD", L"Le style des jauges en jeu : Vanilla (celui du jeu), Carte, Anneaux ou Bandeau, avec un aperÃ§u. Puis sa taille, sa position, sa couleur, les jauges montrÃ©es, le panneau Ã‰quipe et les alertes. En jeu aussi : F10 â€º HUD.",
       L"HUD tab", L"The style of the in-game gauges: Vanilla (the game's own), Card, Rings or Strip, with a preview. Then its size, position, colour, the gauges shown, the team panel and the alerts. In game too: F10 â€º HUD.", "0.97.11" },
-    // 1.2.0 (20/10) : page OUTILS, l'editeur de carte (51)
-    { L"Outils", L"La clÃ© en haut Ã  droite, Ã  gauche de l'Ã©toile : des programmes Ã  part. Le premier, l'Ã©diteur de carte : un clic pour le tÃ©lÃ©charger, un autre pour le lancer, sur My Summer Car ou My Winter Car.",
-      L"Tools", L"The wrench at the top right, left of the star: separate programs. The first one, the map editor: one click to download it, another to launch it, on My Summer Car or My Winter Car.", "1.2.0" },
     { L"Addons dans la barre", L"Sous Mods : les voitures addons et la Fiad, chacune avec sa carte et sa livrÃ©e (gabarit, ton image).",
       L"Add-ons in the sidebar", L"Under Mods: the add-on cars and the Fiad, each with its card and its livery (template, your image).", "1.6.6" },
     // 1.8.9 (22/10) : parler au micro (touche ou automatique), difficulte de depart sous Â« Nouvelle partie Â» (52, 53)
@@ -259,8 +256,6 @@ static RectF TutoTarget(int i)
     case 49: return RectF(g_guideTabRight - GuideTabsW(), 26, GuideTabsW(), 36);   // Guide / Nouveautes / Credits (wiki.inc GuideTabsDraw)
     // 0.97.11
     case 50: return TutoSetTab(SET_HUD);                     // onglet HUD (TutoGo l'ouvre)
-    // 1.2.0
-    case 51: return g_navR[TAB_TOOLS];                       // raccourci Outils de l'en-tete (ui.inc DrawHeader)
     case 52: return g_navR[TAB_MODS];                      // 1.6.6 : Addons dans la barre (cible oubliee jusqu'en 1.8.9 : bulle au centre)
     // 1.8.9
     case 53: return TutoSetTab(SET_SON);                     // onglet Son & vocal (SetTutoTab l'ouvre) : Parler
@@ -270,7 +265,6 @@ static RectF TutoTarget(int i)
     // 1.15.12
     case 56: return g_saveCheckR;                            // Verifier la sauvegarde (carte de droite des Sauvegardes : saves.inc)
     // 1.15.14
-    case 57: return g_placesCardR;                           // bandeau Placement des sieges (page Outils : outils-places.inc)
     // 1.15.16
     case 58: return g_btn[B_BUG].r;                          // Signaler un bug (en-tete, a cote des Journaux : ui.inc DrawHeader)
     // 1.15.17
@@ -289,7 +283,7 @@ static RectF TutoTarget(int i)
     }
     return RectF(0, 0, 0, 0);
 }
-static int TutoTab(int i) { return i == 57 ? TAB_TOOLS : i == 30 || i == 31 || i == 32 || i == 43 || i == 45 || i == 50 || i == 53 || i == 63 ? TAB_GFX : i == 16 || i == 35 || i == 36 || i == 68 ? TAB_MODS : i == 12 || i == 17 || i == 18 || i == 21 || i == 44 || i == 65 || i == 69 ? TAB_COOP : i == 24 || i == 46 || i == 66 || i == 71 ? TAB_SKIN : i == 25 || i == 33 || i == 34 || i == 37 ? TAB_SKIN : i == 20 ? TAB_LOGS : i == 19 || i == 49 ? TAB_WIKI : i == 47 || i == 55 || i == 56 || i == 59 ? TAB_SAVES : i == 48 ? TAB_CONTENT : i == 72 ? TAB_HOME : TAB_HOME; }   // (16 : choix de MSCLoader, onglet MODS ; 12, 17, 18 : Reglages > Lanceur ; 19, 49 : Guide ; 43-45 : Reglages ; 46 : Personnage ; 47 : Sauvegardes ; 48 : Contenu envoye)
+static int TutoTab(int i) { return i == 30 || i == 31 || i == 32 || i == 43 || i == 45 || i == 50 || i == 53 || i == 63 ? TAB_GFX : i == 16 || i == 35 || i == 36 || i == 68 ? TAB_MODS : i == 12 || i == 17 || i == 18 || i == 21 || i == 44 || i == 65 || i == 69 ? TAB_COOP : i == 24 || i == 46 || i == 66 || i == 71 ? TAB_SKIN : i == 25 || i == 33 || i == 34 || i == 37 ? TAB_SKIN : i == 20 ? TAB_LOGS : i == 19 || i == 49 ? TAB_WIKI : i == 47 || i == 55 || i == 56 || i == 59 ? TAB_SAVES : i == 48 ? TAB_CONTENT : i == 72 ? TAB_HOME : TAB_HOME; }   // (16 : choix de MSCLoader, onglet MODS ; 12, 17, 18 : Reglages > Lanceur ; 19, 49 : Guide ; 43-45 : Reglages ; 46 : Personnage ; 47 : Sauvegardes ; 48 : Contenu envoye)
 
 // Visite complete (premier lancement, COOP > Revoir le guide), ou seulement les bulles des elements apparus depuis la
 // derniere visite ([Lanceur] TutoVersion), apres une mise a jour : pour un nouveau bouton, ajouter une etape avec la

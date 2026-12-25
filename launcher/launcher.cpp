@@ -171,7 +171,7 @@ enum { REL_OFFLINE = -1, REL_NONE = 0, REL_OK = 1 };   // reponse de GitHub
 static HWND g_wnd;
 static bool g_fr, g_ru, g_ar;   // langue : francais, russe (13/10 : traduction de l'anglais, ru.inc), arabe (ar.inc), sinon anglais
 static std::wstring g_dir, g_self, g_iniLauncher;   // dossier du lanceur (avec \), chemin du lanceur
-static std::wstring g_gameDir, g_gameVer;           // dossier de My Winter Car (avec \, vide = introuvable), version
+static std::wstring g_gameDir;           // dossier de My Winter Car (avec \, vide = introuvable)
 // Ou vivent les fichiers de MWCoop du jeu choisi (version.dll, dossier MWCoop : mod, reglages, profils, journaux, cache) :
 //  - lanceur installe dans %LOCALAPPDATA%\MWCoop (JD, 19/10 : « comme la plupart des mods », raccourci sur le bureau) :
 //    <lanceur>\MWC\ ou <lanceur>\MSC\ ; le jeu part toujours de la copie de lancement (MWCoop y est une jonction vers ce
@@ -607,17 +607,6 @@ static std::wstring FindGame()
     return L"";
 }
 
-// Version du jeu : premiere ligne de changelog.txt ("v.260917-03").
-static std::wstring ReadGameVersion()
-{
-    std::vector<unsigned char> d;
-    if (g_gameDir.empty() || !ReadAll(g_gameDir + L"changelog.txt", d)) return L"";
-    std::string t(d.begin(), d.end());
-    if (t.size() >= 3 && (unsigned char)t[0] == 0xEF && (unsigned char)t[1] == 0xBB && (unsigned char)t[2] == 0xBF) t.erase(0, 3);
-    std::wstring v = Trim(Widen(t.substr(0, t.find('\n'))));
-    return v.size() > 32 ? v.substr(0, 32) : v;
-}
-
 // ---------------------------------------------------------------- reglages (MWCoop\mwcoop.ini, section [Coop])
 struct Field { std::wstring text; RectF r; size_t maxLen; bool address; bool code; };
 static Field g_fields[3];   // 0 = pseudo, 1 = adresse, 2 = code de session (salon prive)
@@ -722,7 +711,6 @@ static void SetGame(const std::wstring &dir)
 {
     g_gameDir = dir;
     g_modRoot = ModRootFor(dir);
-    g_gameVer = ReadGameVersion();
     LoadLocalVersion();
     if (!g_gameDir.empty()) LoadPlayer();
     TenuesAddShirts();
@@ -1709,7 +1697,6 @@ static std::vector<Note> ChannelNotes(const std::vector<Note> &rel)
 }
 static std::wstring SavesBackupNightly();   // (saves.inc)
 static void SaveCopiesBeforeLaunch(int mode);   // (saves.inc : copie de la partie avant le lancement)
-static void ToolsSeen(const std::vector<Note> &rel);   // (outils.inc : derniere version de l'editeur de carte)
 static void LoaderEnsure(const std::wstring &dir, const char *where);   // (chargeur version.dll du lanceur, plus bas)
 
 // Lanceur : version du flux lanceur- plus recente que ce MWCoop.exe -> proposee (B_UPDLANCEUR) ; rien sinon.
@@ -1814,7 +1801,6 @@ static DWORD UpdateBody(int mode)
     int rs = FetchReleases(json);
     std::vector<Note> rel = json.empty() ? std::vector<Note>() : ParseReleases(json);
     const Note *pick = PickRelease(rel, ModStream());
-    ToolsSeen(rel);
     if (!rel.empty()) LancSeen(rel);
     EnterCriticalSection(&g_cs);
     g_notes = ChannelNotes(rel);
@@ -1952,7 +1938,6 @@ static DWORD WINAPI NotesOnlyThread(void *)
     std::string json;
     int rs = FetchReleases(json);
     std::vector<Note> rel = json.empty() ? std::vector<Note>() : ParseReleases(json);
-    ToolsSeen(rel);
     if (!rel.empty()) LancSeen(rel);
     EnterCriticalSection(&g_cs);
     g_notes = ChannelNotes(rel);
@@ -1999,7 +1984,7 @@ static void UpdateTick()
 
 // ---------------------------------------------------------------- boutons
 // Pages (lanceur 2026, barre de navigation a gauche : ui.inc). TAB_COOP : les reglages ; TAB_SKIN : la tenue.
-enum { TAB_HOME, TAB_LOBBY, TAB_SKIN, TAB_CAR, TAB_CONTENT, TAB_MODS, TAB_NOTES, TAB_LOGS, TAB_COOP, TAB_API, TAB_GFX, TAB_CREDITS, TAB_WIKI, TAB_VHS, TAB_SAVES, TAB_TOOLS, TAB_BUG, TAB_CARNET, TAB_COUNT };
+enum { TAB_HOME, TAB_LOBBY, TAB_SKIN, TAB_CAR, TAB_CONTENT, TAB_MODS, TAB_NOTES, TAB_LOGS, TAB_COOP, TAB_API, TAB_GFX, TAB_CREDITS, TAB_WIKI, TAB_VHS, TAB_SAVES, TAB_BUG, TAB_CARNET, TAB_COUNT };
 static int g_tab = TAB_HOME;
 
 enum { B_HOST, B_JOIN, B_SOLO, B_EXE, B_BUY, B_THEME, B_CLOSE, B_MIN, B_LOGS, B_COLOR, B_LOGDIR, B_LOGZIP, B_NETIP, B_NETSTEAM, B_UPDATE, B_LANG, B_UPDLANCEUR, B_BUG, B_MAX, B_SOLOCOOP, B_COUNT };   // (B_MAX : Agrandir, nouvelle interface seulement -- fenetre.inc)   // (Journaux, API et Credits : raccourcis de page de l'en-tete, ui.inc HeadPage)
@@ -5115,7 +5100,6 @@ static void NetTest()
 }
 
 #include "api.inc"
-#include "outils.inc"
 #include "rallyworld.inc"   // (page RallyWorld : la communaute qui nous prete ses voitures, 03/11)
 #include "gfx.inc"
 #include "media.inc"
@@ -5124,7 +5108,6 @@ static std::wstring FitText(const std::wstring &s, float px, int style, float ma
 #include "bobines.inc"   // (page MEDIA, onglet Bobines : films du cinema de chaque partie, 07/11)
 #include "es2.inc"   // (lecture et reecriture des sauvegardes du jeu : Verifier la sauvegarde)
 #include "places.inc"   // (outil des places reserve : ID MWCoop, cle d'acces signee par JD, cles retirees)
-#include "outils-places.inc"   // (page Outils : bandeau Placement des sieges, [Addons et Tools])
 #include "signalnatif.inc"   // (refonte L5 : Signaler un bug natif -- API JSON du site, connexion par code, Mes dossiers, formulaire, envoi des zips)
 #include "carnet.inc"   // (page Carnet : editeur du carnet de notes du copilote, 07/11 ; apres signalnatif.inc pour Jv)
 #include "ui.inc"
@@ -7872,7 +7855,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
     // /jeu <journal> : jeu trouve (dossier, version, mod)
     if (argc >= 3 && !_wcsicmp(argv[1], L"/jeu")) {
         FILE *f = _wfopen(argv[2], L"w, ccs=UTF-8");
-        if (f) { fwprintf(f, L"jeu=%s\nversion=%s\nmod=%d local=%s\nsteam=%d\n", g_gameDir.c_str(), g_gameVer.c_str(), (int)g_modOk, g_localVer.c_str(), (int)g_fromSteam); fclose(f); }
+        if (f) { fwprintf(f, L"jeu=%s\nmod=%d local=%s\nsteam=%d\n", g_gameDir.c_str(), (int)g_modOk, g_localVer.c_str(), (int)g_fromSteam); fclose(f); }
         GdiplusShutdown(gtok);
         return g_gameDir.empty() ? 1 : 0;
     }
@@ -8701,7 +8684,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
         else if (!wcsncmp(st.c_str(), L"signaler-natif", 14)) SigCaptureState(st);   // (signalnatif.inc : connexion, code, liste, dossier, formulaire, envoi, merci, erreur)
         else if (st == L"rail-defile") { UpdSet(L"1.15.2"); EnterCriticalSection(&g_cs); g_updLanc = L"1.15.1"; LeaveCriticalSection(&g_cs); g_tab = TAB_NOTES; g_notesDone = true; }   // (barre de gauche qui defile : les deux mises a jour proposees, Nouveautes -- en bas -- choisie, donc ramenee dans la vue)
         else if (st == L"steam-refus") SetStatus(K_ERR, L"%s", SteamInitWhy().c_str());   // (raison d'un refus de Steam, telle que ce PC la verrait)
-        else if (st == L"sansjeu") { g_gameDir.clear(); g_gameVer.clear(); g_localVer.clear(); g_modOk = false; SetStatus(K_ERR, T(L"My Winter Car introuvable : choisis mywintercar.exe", L"My Winter Car not found: choose mywintercar.exe")); }
+        else if (st == L"sansjeu") { g_gameDir.clear(); g_localVer.clear(); g_modOk = false; SetStatus(K_ERR, T(L"My Winter Car introuvable : choisis mywintercar.exe", L"My Winter Car not found: choose mywintercar.exe")); }
         else if (st == L"coop" || st == L"reglages") { g_tab = TAB_COOP; GfxLoad(); SetEnter(TAB_COOP); }   // (page Reglages, onglet Co-op)
         else if (st == L"reglages-cle") { g_tab = TAB_COOP; GfxLoad(); SetCaptureState(L"reglages-lanceur"); g_setContentH = 2000; g_scroll[g_tab] = 2000; }   // (carte Acces reserve, en bas de la colonne de gauche)
         else if (st == L"reglages-hud-bas") { g_tab = TAB_COOP; GfxLoad(); SetCaptureState(L"reglages-hud"); g_setContentH = 2000; g_scroll[g_tab] = 450; }   // (carte Coop du HUD : Equipe, Alertes, Pastille)
@@ -8811,17 +8794,6 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int)
         else if (st == L"accueil-retard-gros") { g_tab = TAB_HOME; g_lateSync = true; g_sync = SY_ASK; g_syncTotal = 365953024; g_syncGot = 0; }   // (invite en retard, gros envoi a accepter)
         else if (st == L"journaux") { g_tab = TAB_LOGS; LogsScan(); g_logRowHot = 0; }
         else if (st == L"api") g_tab = TAB_API;   // page API des moddeurs
-        // page OUTILS (outils.inc) : editeur pas installe (version publiee factice), installe, a mettre a jour, en telechargement
-        else if (!wcsncmp(st.c_str(), L"outils", 6)) {
-            g_tab = TAB_TOOLS; g_notesDone = true; g_relState = REL_OK;
-            g_ed.remoteVer = st == L"outils-maj" ? L"1.2.1" : L"1.2.0"; g_ed.remoteUrl = L"https://example.invalid/EditeurCarte.editeur";
-            g_cv.remoteVer = L"1.13.0"; g_cv.remoteUrl = L"https://example.invalid/ConvertisseurVoyage.convertisseur";
-            if (st == L"outils-telechargement") { g_cv.busy = true; g_cv.prog = 0.42f; }
-            if (st == L"outils-installe" || st == L"outils-maj") g_ed.fakeLocal = L"1.2.0";
-            if (st == L"outils-survol") g_uiHot = UI_TOOL_GET;
-            if (st == L"outils-places") g_placesFake = 1;          // (bandeau Placement des sieges, comme avec une cle valide)
-            if (st == L"outils-places-export") g_placesFake = 2;   // (export des voitures en cours)
-        }
         else if (st == L"vhs") { g_tab = TAB_VHS; VhsScan(); }        // pages MEDIA (media.inc)
         else if (st == L"vhs1") { g_tab = TAB_VHS; VhsScan(); g_vhsSel = 0; g_pvStart = GetTickCount() - 4000; }   // (cassette choisie, apercu a 4 s)
         else if (st == L"carnet" || st == L"carnet-note") { g_tab = TAB_CARNET; CarnetEnter(); g_cnCapNote = st == L"carnet-note"; }   // (page Carnet : la speciale et le carnet laisses par /testcarnet)

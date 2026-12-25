@@ -452,9 +452,8 @@ static const WikiBlock kW_Addons[] = {
     { WB_B, L"Des voitures en extension (Fiad 131 rallye, Machtwagen, RAM 1500…) peuvent être ajoutées. Elles se comportent comme les voitures du jeu : synchronisées en coop si l'hôte les a.", L"Extension cars (Fiad 131 rally, Machtwagen, RAM 1500…) can be added. They behave like game cars: synced in co-op if host has them." },
     { WB_H, L"Convertisseur de circuits Assetto Corsa", L"Assetto Corsa track converter" },
     { WB_B, L"Transforme tes circuits Assetto Corsa en destinations de voyage. Dans le jeu, l'agence de Peräjärvi vend un billet, le Cessna te dépose sur le circuit.", L"Turns your Assetto Corsa tracks into travel destinations. In game, Peräjärvi travel agency sells a ticket, the Cessna drops you on the track." },
-    { WB_H, L"Placement des sièges (accès réservé)", L"Seat placement (reserved access)" },
-    { WB_B, L"Outil pour placer les places passager dans chaque voiture : place, posture os par os, ceintures. Accès avec clé donnée par JD.", L"Tool to place passenger seats in each car: seat, bone-by-bone posture, belts. Access with key from JD." },
-    { WB_GO, L"Ouvrir les Outils", L"Open Tools", TAB_TOOLS },
+    { WB_H, L"Installer et convertir", L"Install and convert" },
+    { WB_S, L"Barre de gauche : si mod Voyage manquant/obsolète > Installer (ou Mettre à jour). Copié dans le dossier Mods du jeu.", L"Left bar: if Voyage mod missing/outdated > Install (or Update). Copied into game's Mods folder." },
 };
 
 static const WikiBlock kW_Ville[] = {
@@ -472,7 +471,6 @@ static const WikiBlock kW_Voyage[] = {
     { WB_B, L"Assetto Corsa installé avec les circuits à convertir (Steam le trouve auto, sinon indique son dossier).", L"Assetto Corsa installed with tracks to convert (Steam finds it auto, otherwise point to its folder)." },
     { WB_B, L"My Winter Car avec MSCLoader : le mod Voyage (agence, aérodrome, vol) est un mod MSCLoader.", L"My Winter Car with MSCLoader: the Voyage mod (agency, airfield, flight) is an MSCLoader mod." },
     { WB_H, L"Installer et convertir", L"Install and convert" },
-    { WB_S, L"Outils > Convertisseur de circuits : Télécharger, puis Lancer.", L"Tools > Track converter: Download, then Launch." },
     { WB_S, L"Barre de gauche : si mod Voyage manquant/obsolète > Installer (ou Mettre à jour). Copié dans le dossier Mods du jeu.", L"Left bar: if Voyage mod missing/outdated > Install (or Update). Copied into game's Mods folder." },
     { WB_S, L"Choisis un circuit : tracé, nom à l'agence, prix du billet, point d'arrivée (stand, grille, tour lancé), textures, décor. Convertir : quelques secondes.", L"Pick a track: layout, name at agency, ticket price, arrival point (pit box, grid, hotlap), textures, scenery. Convert: a few seconds." },
     { WB_S, L"Lance une partie : à l'agence de Peräjärvi, une affiche par destination.", L"Start a game: at Peräjärvi travel agency, one poster per destination." },
@@ -485,20 +483,6 @@ static const WikiBlock kW_Voyage[] = {
     { WB_B, L"Reconvertir (autres réglages), ouvrir son dossier, ou supprimer (Corbeille Windows).", L"Reconvert (other settings), open its folder, or delete (Windows Recycle Bin)." },
     { WB_TIP, L"En co-op, les circuits convertis de l'hôte partent chez les invités avec ses mods (le salon montre la taille) : vous arrivez au même endroit et vous vous voyez sur la piste.", L"In co-op, host's converted tracks go to guests with host's mods (lobby shows size): you land at same place and see each other on track." },
     { WB_WARN, L"Un circuit converti pèse lourd (Nordschleife ~350 Mo) : invité qui ne l'a pas le télécharge à l'arrivée. Early : circuit très lourd = lent à charger ; signale sur le Discord.", L"A converted track is heavy (Nordschleife ~350 MB): guest without it downloads on arrival. Early: very heavy track = slow to load; report on Discord." },
-    { WB_GO, L"Ouvrir les Outils", L"Open Tools", TAB_TOOLS },
-};
-
-static const WikiBlock kW_Places[] = {
-    { WB_H, L"Placement des sièges (accès réservé)", L"Seat placement (reserved access)" },
-    { WB_B, L"Outil pour placer les joueurs assis dans chaque voiture : la place, la posture du mannequin os par os, et les ceintures. Réservé aux personnes choisies par JD, avec une clé d'accès.", L"Tool to place seated players in each car: the seat, the mannequin's posture bone by bone, and the belts. Reserved for people chosen by JD, with an access key." },
-    { WB_H, L"Avoir l'accès", L"Getting access" },
-    { WB_S, L"Réglages > Lanceur, carte « Accès réservé » : copie ton ID MWCoop et envoie-le à JD.", L"Settings > Launcher, \"Reserved access\" card: copy your MWCoop ID and send it to JD." },
-    { WB_S, L"Colle la clé qu'il te renvoie (ou dépose son fichier .txt sur la fenêtre) : le bandeau Placement des sièges apparaît dans Outils.", L"Paste the key he sends back (or drop its .txt file on the window): the Seat placement strip appears in Tools." },
-    { WB_H, L"Régler les places", L"Setting the seats" },
-    { WB_S, L"Charge une partie où les voitures sont montées (Satsuma : sièges montés ; Rivett : assemblée), quitte le jeu, puis Outils > Exporter mes voitures. Le jeu tourne 2-3 min en arrière-plan, dans une copie de ta partie : ta sauvegarde n'est pas touchée.", L"Load a save where cars are assembled (Satsuma: seats fitted; Rivett: assembled), quit game, then Tools > Export my cars. Game runs 2-3 min in background, in a copy of your save: your save isn't touched." },
-    { WB_S, L"Ouvrir l'outil : il se télécharge la première fois. Choisis une voiture et une place, puis règle-la ; Enregistrer l'applique à ton jeu (relu même en partie).", L"Open the tool: it downloads first time. Pick a car and a seat, then set it; Save applies to your game (read again even while playing)." },
-    { WB_S, L"Bouton Exporter de l'outil : un zip avec tes réglages, à envoyer à JD. Il les vérifie avant de les mettre dans MWCoop pour tout le monde.", L"The tool's Export button: a zip with your settings, to send to JD. He checks them before adding them to MWCoop for everyone." },
-    { WB_B, L"L'outil a besoin de WebView2 : Windows 10 et 11 l'ont avec Edge.", L"The tool needs WebView2: Windows 10 and 11 have it with Edge." },
 };
 
 static const WikiBlock kW_Carnet[] = {

@@ -162,7 +162,6 @@ static void ShellDrawHeader(Graphics &g)
     { RectF r = slot(); ShellBtn(g, r, B_BUG, IC_BUG); if (g_btn[B_BUG].hover > 0.05f) SoftTooltip(g, r, T(L"Signaler un bug", L"Report a bug")); }
     ShellPage(g, slot(), TAB_CREDITS, IC_STAR);
     rx -= 8; g.DrawLine(&ln, rx, cy - 12, rx, cy + 12); rx -= 8;
-    ShellPage(g, slot(), TAB_TOOLS, IC_TOOLS);
     // recherche Ctrl+K au centre (loupe seule en fenetre etroite)
     float avail = rx - 10 - x;
     if (narrow || avail < 160) {
@@ -314,12 +313,6 @@ static void ShellDrawStatus(Graphics &g, const std::wstring &status, int kind, f
         x += SoftChip(g, x, cy - 12, T(L"Mod absent", L"Mod missing"), SC_BAD) + 12;
     }
 
-    // Game name + game version (not mod version)
-    std::wstring gl = ok ? std::wstring(GM().name) + L" " + g_gameVer : std::wstring(T(L"My Winter Car introuvable", L"My Winter Car not found"));
-    float gw = MeasureW(mg, gl, 12.5f, FontStyleBold) + 4;
-    Text(g, gl, RectF(x, cy - 10, gw, 20), 12.5f, FontStyleBold, ok ? g_soft.ink : g_soft.bad, StringAlignmentNear);
-    x += gw + 10;
-
     // changer de dossier / choisir l'exe
     {   
         Button &eb = g_btn[B_EXE];
@@ -362,7 +355,7 @@ static void PalBuild()
     std::wstring q = SetFold(g_palText);
     auto match = [&](const std::wstring &s) { return q.empty() || SetFold(s).find(q) != std::wstring::npos; };
     for (auto &n : kNav) if (!NavHidden(n.page) && match(T(n.fr, n.en))) g_palItems.push_back({ 0, n.page, 0, n.icon, T(n.fr, n.en), T(L"Page", L"Page") });
-    struct { int page, icon; const wchar_t *fr, *en; } more[] = { { TAB_LOGS, IC_FILE, L"Journaux", L"Logs" }, { TAB_API, IC_BRACES, L"API pour les moddeurs", L"API for modders" }, { TAB_CREDITS, IC_STAR, L"Crédits", L"Credits" }, { TAB_TOOLS, IC_TOOLS, L"Outils", L"Tools" } };
+    struct { int page, icon; const wchar_t *fr, *en; } more[] = { { TAB_LOGS, IC_FILE, L"Journaux", L"Logs" }, { TAB_API, IC_BRACES, L"API pour les moddeurs", L"API for modders" }, { TAB_CREDITS, IC_STAR, L"Crédits", L"Credits" } };
     for (auto &m : more) if (match(T(m.fr, m.en))) g_palItems.push_back({ 0, m.page, 0, m.icon, T(m.fr, m.en), T(L"Page", L"Page") });
     if (!q.empty()) {
         for (int i = 0; i < kSetItemN && (int)g_palItems.size() < 40; i++) {

@@ -1660,9 +1660,6 @@ static void SetCardHeader(Graphics &g, const SetCard &c, float right, float y, f
         std::wstring s = !av.empty() ? av + T(L" disponible", L" available") : !al.empty() ? std::wstring(T(L"Lanceur ", L"Launcher ")) + al + T(L" disponible", L" available")
                        : g_localVer.empty() ? std::wstring(T(L"non installé", L"not installed")) : g_localVer + T(L" · à jour", L" · up to date");
         SetChip(g, right, cy, s, !av.empty() || !al.empty() ? kAcc : g_localVer.empty() ? kWarn : kOk);
-    } else if (!strcmp(c.hdr, "mwcver")) {
-        bool ok = !g_gameDir.empty();
-        SetChip(g, right, cy, ok ? std::wstring(GM().name) + L" " + g_gameVer : std::wstring(T(L"My Winter Car introuvable", L"My Winter Car not found")), ok ? kOk : kRed);
     }
 }
 // Une carte : titre (et sous-titre, element d'en-tete), ses lignes (pleine largeur, deux sous-colonnes apres SI_BREAK,

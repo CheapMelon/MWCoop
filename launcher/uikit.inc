@@ -130,8 +130,6 @@ enum {
     UI_ADDON_FILTER = 517,        // + k (0 toutes, puis les categories) : ADDONS, filtre Gr. A / Gr. B... (517-524)
     UI_ADDON_TAG = 11100,         // + i * 4 + k : ADDONS, etiquette k (Etiquette= / EtiquetteMsc=, separees par des virgules) de la carte i, info-bulle (11100-11179)
     UI_CRED_TAB = 456,            // + k (0 modeles 3D, 1 images, 2 remerciements, 3 supporters) : onglets des CREDITS (456-459)
-    UI_TOOL_GET = 460, UI_TOOL_RUN, UI_TOOL_DIR,   // OUTILS (outils.inc) : editeur de carte, telecharger / mettre a jour, lancer, dossier
-    UI_TOOL_CV_GET = 463, UI_TOOL_CV_RUN, UI_TOOL_CV_DIR,   // OUTILS : convertisseur de circuits (mod Voyage), memes boutons (463-465)
     UI_WIKI_CAT = 8000,           // GUIDE (wiki.inc) : + categorie (plier / deplier)
     UI_WIKI_ART = 8040,           // + article
     UI_WIKI_SEC = 8300,           // + bloc : section pliable de l'article
@@ -143,7 +141,7 @@ enum {
 enum { IC_HOME, IC_USERS, IC_SHIRT, IC_CAR, IC_BOX, IC_PUZZLE, IC_SPARK, IC_FILE, IC_GEAR, IC_MOON, IC_SUN, IC_MIN, IC_CLOSE,
        IC_DOWNLOAD, IC_CHECK, IC_CHEVR, IC_CHEVL, IC_PLAY, IC_LOGIN, IC_GLOBE, IC_WIFI, IC_PLUS, IC_FOLDER, IC_ZIP, IC_ALERT,
        IC_HEART, IC_CODE, IC_SHUFFLE, IC_UNDO, IC_MUSIC, IC_IMAGE, IC_RADIO, IC_USER, IC_HASH, IC_FLAG, IC_HOMEPLUS, IC_STEAM, IC_BRACES, IC_SLIDERS, IC_DISCORD, IC_CHEVD, IC_TRASH, IC_STAR, IC_BOOK,
-       IC_MIC, IC_KEYB, IC_MONITOR, IC_EYE, IC_BULB, IC_GAUGE, IC_LAYERS, IC_DRONE, IC_FILM, IC_TOOLS, IC_MAP, IC_BUG, IC_MAX, IC_RESTORE, IC_PENCIL };   // (IC_MAX / IC_RESTORE : Agrandir de la nouvelle interface)
+        IC_MIC, IC_KEYB, IC_MONITOR, IC_EYE, IC_BULB, IC_GAUGE, IC_LAYERS, IC_DRONE, IC_FILM, IC_MAP, IC_BUG, IC_MAX, IC_RESTORE, IC_PENCIL };   // (IC_MAX / IC_RESTORE : Agrandir de la nouvelle interface)
 static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, float stroke = 1.9f)
 {
     ProfScope ps(3);
@@ -195,7 +193,6 @@ static void Icon(Graphics &g, int id, float cx, float cy, float size, Color c, f
     case IC_ZIP: DrawLucideIcon(g, 0xE30D, cx, cy, size, c); break;
     case IC_ALERT: DrawLucideIcon(g, 0xE193, cx, cy, size, c); break;
     case IC_BOOK: DrawLucideIcon(g, 0xE082, cx, cy, size, c); break;
-    case IC_TOOLS: DrawLucideIcon(g, 0xE1B1, cx, cy, size, c); break;
     case IC_MAP: DrawLucideIcon(g, 0xE110, cx, cy, size, c); break;
     case IC_BUG: DrawLucideIcon(g, 0xE20C, cx, cy, size, c); break;
     case IC_STAR: DrawLucideIcon(g, 0xE176, cx, cy, size, c); break;

@@ -210,7 +210,7 @@ static bool NavIsOn(int p)
 static bool PageEnabled(int p)
 {
     if (g_state != ST_IDLE || NavHidden(p)) return false;
-    if (g_gameDir.empty()) return p == TAB_HOME || p == TAB_NOTES || p == TAB_COOP || p == TAB_API || p == TAB_CREDITS || p == TAB_WIKI || p == TAB_TOOLS;
+    if (g_gameDir.empty()) return p == TAB_HOME || p == TAB_NOTES || p == TAB_COOP || p == TAB_API || p == TAB_CREDITS || p == TAB_WIKI;
     if (p == TAB_LOBBY) return g_lobby != LB_NONE;
     return true;
 }
@@ -560,7 +560,6 @@ static void DrawHeader(Graphics &g)
     case TAB_COOP: case TAB_GFX: title = T(L"Réglages", L"Settings"); sub = SetHeaderSub(); break;   // (gfx.inc : une page, des onglets)
     case TAB_API: title = T(L"API pour les moddeurs", L"API for modders"); sub = T(L"MWCoop.CoopApi : la doc, la DLL et un exemple", L"MWCoop.CoopApi: docs, DLL and an example"); break;
     case TAB_CARNET: title = T(L"Carnet du copilote", L"Co-driver's pace notes"); sub = T(L"Tes notes sur le trac\351 des sp\351ciales du rallye : le copilote les lit en jeu, carnet en main.", L"Your notes on the rally stages' layout: the co-driver reads them in game, notebook in hand."); break;
-    case TAB_TOOLS: title = T(L"Outils", L"Tools"); sub = T(L"Des programmes à part pour aller plus loin, à télécharger d'un clic.", L"Separate programs to go further, downloaded in one click."); break;
     case TAB_SAVES: title = T(L"Sauvegardes", L"Saves"); sub = T(L"Tes parties, dont la sauvegarde solo du jeu. L'h\u00F4te choisit laquelle lancer ; les invit\u00E9s la re\u00E7oivent.", L"Your games, including the game's solo save. The host picks which one to start; guests receive it."); break;
     }
     // commandes de droite : fermer, reduire, theme, langue | API moddeurs, Journaux, Credits (retour de JD, 18/10 : comme
@@ -582,11 +581,6 @@ static void DrawHeader(Graphics &g)
         HeadPage(g, RectF(right - 44, 22, 44, 44), TAB_LOGS, IC_FILE);
         right -= 54;
         HeadPage(g, RectF(right - 44, 22, 44, 44), TAB_CREDITS, IC_STAR);
-        right -= 54;
-        // Outils (editeur de carte, 20/10 : « a gauche, un peu a part de l'etoile, separe d'un | ») : outils.inc
-        g.DrawLine(&sp, right - 2, 32.0f, right - 2, 56.0f);
-        right -= 14;
-        HeadPage(g, RectF(right - 44, 22, 44, 44), TAB_TOOLS, IC_TOOLS);
         right -= 54;
     }
     }
@@ -648,14 +642,9 @@ static void DrawFooter(Graphics &g, const std::wstring &status, int kind, float 
     float lw = MeasureW(mg, el, 12.5f, FontStyleRegular) + 4;
     eb.r = RectF(kFooter.X + kFooter.Width - lw, kFooter.Y + 2, lw, 22);
     if (eb.visible) Text(g, el, eb.r, 12.5f, FontStyleUnderline, WithA(Mix(kGrey, kAcc, eb.hover), eb.enabled ? 1.0f : 0.4f), StringAlignmentFar);
-    std::wstring gl = ok ? std::wstring(GM().name) + L" " + g_gameVer : std::wstring(T(L"My Winter Car introuvable", L"My Winter Car not found"));
-    float gw = MeasureW(mg, gl, 12.5f, FontStyleBold) + 6;
-    float gx = eb.r.X - 14 - gw;
-    if (ok) Icon(g, IC_CHECK, gx - 10, cy, 15, kOk, 2.6f);
-    Text(g, gl, RectF(gx, kFooter.Y + 2, gw, 22), 12.5f, FontStyleBold, ok ? kInk : kRed, StringAlignmentNear);
     // a gauche : l'etat
     SolidBrush db(sc); g.FillEllipse(&db, x, cy - 4, 8.0f, 8.0f);
-    float sw = gx - 30 - (x + 16);
+    float sw = eb.r.X - x - 60;
     Text(g, status, RectF(x + 16, kFooter.Y + 2, sw, 22), 13, FontStyleBold, kind == K_NORMAL ? kInk : sc, StringAlignmentNear);
     if (g_tab == TAB_LOBBY && (g_lobby == LB_HOST || g_lobby == LB_GUEST)) {   // Steam lobby: show average ping
         int sum = 0, cnt = 0;
@@ -1453,7 +1442,6 @@ static void DrawUI(Graphics &g)
     case TAB_LOGS: DrawLogsPage(g); break;
     case TAB_COOP: case TAB_GFX: DrawSettingsPage(g); break;   // (gfx.inc : Jeu, Image, Son, Co-op, Touches, Theme, Lanceur)
     case TAB_API: DrawApiPage(g); break;
-    case TAB_TOOLS: DrawToolsPage(g); break;
     case TAB_CREDITS: DrawCreditsPage(g); break;
     case TAB_WIKI: DrawWikiPage(g); break;
     case TAB_SAVES: DrawSaves(g); break;
@@ -1622,9 +1610,7 @@ static bool UiClick(int id)
     if (id >= UI_LOBBY_GEAR && id <= UI_LOBBY_ME_CAR) { LobbyOptsClick(id); return true; }
     if ((id >= UI_LOBBY_PRIV && id < 3400) || (id >= UI_LOBBY_OPT && id < UI_LOBBY_OPT + 600)) { LobbyOptClick(id); return true; }   // (3300-3399 et 10400-10999 : salon.inc)
     if (id >= UI_API_DOC && id <= UI_API_EX1) { ApiClick(id); return true; }
-    if (id >= UI_TOOL_GET && id <= UI_TOOL_CV_DIR) { ToolsClick(id); return true; }
     if (id >= UI_CN_PREV && id < UI_CN_END) { CarnetClick(id); return true; }   // (carnet.inc)
-    if (id == UI_PLACES_OPEN || id == UI_PLACES_EXPORT) { PlacesClick(id); return true; }   // (page Outils : placement des sieges, outils-places.inc)
     if (id >= UI_SAVE_NEW && id < UI_SAVE_END) { SaveClick(id); return true; }   // (saves.inc)
     if (id >= UI_BOB_TAB && id < UI_BOB_END) { BobClick(id); return true; }   // (onglet Bobines : bobines.inc)
     if (id >= UI_VHS_OPEN && id < 3490) { VhsClick(id); return true; }   // (media.inc)
