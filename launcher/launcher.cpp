@@ -5776,7 +5776,6 @@ static void DrawLobbyPlayersCard(Graphics &g, RectF c, const std::vector<LobbyPe
             Pen dash(pc, 2.0f); dash.SetDashStyle(DashStyleDash); g.DrawPath(&dash, &ap);
             Icon(g, IC_USER, av.X + 24, av.Y + 24, 22, pc, 2.0f);
         } else DrawLobbyPortrait(g, av, p.skin, pc, nm);
-        if (p.sid) DrawSteamAvatar(g, RectF(r.X + 44, r.Y + 42, 18, 18), p.sid);   // (avatar Steam en coin)
         // etat : Hote, Pret, Attend (recoit l'envoi de l'hote : LANCER attend), Pas pret ; deux clics : Dehors ?
         std::wstring stl = armed ? T(L"Dehors ?", L"Kick?") : p.id == 0 ? T(L"Hôte", L"Host") : dlp ? T(L"Attend", L"Waiting") : p.ready ? T(L"Prêt", L"Ready") : T(L"Pas prêt", L"Not ready");
         float pw = max(56.0f, ChipW(stl));
