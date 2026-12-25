@@ -1608,7 +1608,7 @@ static bool UiClick(int id)
     if (id >= UI_CRED_TAB && id < UI_CRED_TAB + 4) { g_credTab = id - UI_CRED_TAB; g_scroll[TAB_CREDITS] = 0; return true; }
     if (id == UI_LOOKRESET) { LookReset(); return true; }
     if (id >= UI_LOBBY_GEAR && id <= UI_LOBBY_ME_CAR) { LobbyOptsClick(id); return true; }
-    if ((id >= UI_LOBBY_PRIV && id < 3400) || (id >= UI_LOBBY_OPT && id < UI_LOBBY_OPT + 600)) { LobbyOptClick(id); return true; }   // (3300-3399 et 10400-10999 : salon.inc)
+    if ((id >= UI_LOBBY_COPY && id < 3400) || (id >= UI_LOBBY_OPT && id < UI_LOBBY_OPT + 600)) { LobbyOptClick(id); return true; }   // (3302-3399 et 10400-10999 : salon.inc)
     if (id >= UI_API_DOC && id <= UI_API_EX1) { ApiClick(id); return true; }
     if (id >= UI_CN_PREV && id < UI_CN_END) { CarnetClick(id); return true; }   // (carnet.inc)
     if (id >= UI_SAVE_NEW && id < UI_SAVE_END) { SaveClick(id); return true; }   // (saves.inc)

@@ -509,7 +509,7 @@ static float SetRowH() { return 36 * UiDensity() * UiTextScale(); }       // lig
 static float SetRowDH() { return 46 * UiDensity() * UiTextScale(); }      // ligne avec explication grise
 static float SetSecH() { return 26 * UiDensity() * UiTextScale(); }       // titre de section
 enum { UI_SET_TAB = 2900, UI_SET_SEARCH = 2910, UI_SET_SEARCHX, UI_SET_THEMECARD = 2920, UI_SET_ACCENT = 2925, UI_SET_AURORE = 2931, UI_SET_WINTHEME = 2935, UI_SET_THEMEDEF,
-       UI_SET_MAXP = 2940, UI_SET_PRIV = 2945, UI_SET_AJOUTS = 2948, UI_SET_AJOUT = 2951, UI_SET_DRONEKB = 2984,   // (ajouts : 2951-2959, neuf au plus ; disposition du drone : 2984-2986)
+        UI_SET_MAXP = 2940, UI_SET_AJOUTS = 2948, UI_SET_AJOUT = 2951, UI_SET_DRONEKB = 2984,   // (ajouts : 2951-2959, neuf au plus ; disposition du drone : 2984-2986)
        UI_SET_NOTES = 2960, UI_SET_LOGDIR, UI_SET_LOGZIP, UI_SET_DISCORDASK, UI_SET_SKIN, UI_SET_CAR, UI_SET_CONTENT, UI_SET_STEAMLINE, UI_SET_GOIMAGE, UI_SET_API, UI_SET_GITHUB, UI_SET_TRUST,
        UI_SET_DEFAULT = 2972, UI_SET_SAVE, UI_SET_NETTEST, UI_SET_HOSTGUIDE, UI_SET_REPAIR, UI_SET_NIGHTLY, UI_SET_GLASS, UI_SET_RTTOGGLE,   // (2972-2979)
        UI_SET_HUDSTYLE = 2980,       // + style (0 Vanilla .. 3 Bandeau) : tuiles de l'onglet HUD (2980-2983)
@@ -633,7 +633,6 @@ static const SetItem kSetItems[] = {
     { 9, SI_X, "ajoutchips", NULL, NULL, NULL, NULL },
     { 9, SI_SEC, NULL, L"Salon", L"Lobby", NULL, NULL },
     { 9, SI_X, "max", L"Joueurs au plus", L"Players at most", NULL, NULL },
-    { 9, SI_X, "prive", L"Salon par défaut", L"Default lobby", L"Privé : code de session demandé", L"Private: session code required" },
     { 9, SI_X, "footer", NULL, NULL, L"GD", NULL, 2 },
     // Chez moi (maquette Co-op) : vocal a gauche, partage et affichage a droite (les lignes du vocal sont aussi dans Son & vocal).
     { 10, SI_SEC, NULL, L"Vocal", L"Voice", NULL, NULL },
@@ -1408,9 +1407,6 @@ static float SetDrawItem(Graphics &g, const SetItem &it, float x, float y, float
         } else if (!strcmp(k, "max")) {
             int mx = (int)GetPrivateProfileIntW(L"Lanceur", L"SalonMax", 8, g_iniLauncher.c_str());
             SetSegRow(g, it, row, { L"2", L"4", L"8", L"12", L"16" }, mx <= 2 ? 0 : mx <= 4 ? 1 : mx <= 8 ? 2 : mx <= 12 ? 3 : 4, UI_SET_MAXP);
-        } else if (!strcmp(k, "prive")) {
-            bool prive = GetPrivateProfileIntW(L"Lanceur", L"SalonPrive", 1, g_iniLauncher.c_str()) != 0;
-            SetSegRow(g, it, row, { T(L"Public", L"Public"), T(L"Privé", L"Private") }, prive ? 1 : 0, UI_SET_PRIV);
         } else if (!strcmp(k, "steamline")) SetButtonRow(g, it, row, T(L"Voir la ligne", L"Show the line"), UI_SET_STEAMLINE);
         else if (!strcmp(k, "hudstyles")) {   // quatre tuiles : Vanilla, Carte, Anneaux, Bandeau (apercu miniature)
             static const wchar_t *nf[] = { L"Vanilla", L"Carte", L"Anneaux", L"Bandeau" }, *ne[] = { L"Vanilla", L"Card", L"Rings", L"Strip" };
@@ -1979,7 +1975,6 @@ static void SetTabDefaults(int tab)
         else if (it.kind == SI_X) {
             const char *k = it.key;
             if (!strcmp(k, "max")) WritePrivateProfileStringW(L"Lanceur", L"SalonMax", NULL, g_iniLauncher.c_str());
-            else if (!strcmp(k, "prive")) WritePrivateProfileStringW(L"Lanceur", L"SalonPrive", NULL, g_iniLauncher.c_str());
             else if (!strcmp(k, "accent")) ThemeSetAccent(0);
             else if (!strcmp(k, "aurore")) ThemeSetAurore(2);
             else if (!strcmp(k, "verre")) ThemeSetGlass(true);
@@ -2135,7 +2130,6 @@ static bool SetClick(int id)
     case UI_SET_NIGHTLY: WritePrivateProfileStringW(L"Lanceur", L"Nightly", NightlyOn() ? NULL : L"1", g_iniLauncher.c_str()); if (!g_busy) StartUpdate(false); return true;
     case UI_SET_GLASS: ThemeSetGlass(!g_glass); return true;
     case UI_SET_RTTOGGLE: if (kRtShown && GfxDxr()) GfxSet("RayTracing", GfxGet("RayTracing") == 1 ? 0 : 1); return true;
-    case UI_SET_PRIV: case UI_SET_PRIV + 1: WritePrivateProfileStringW(L"Lanceur", L"SalonPrive", id == UI_SET_PRIV ? L"0" : L"1", g_iniLauncher.c_str()); return true;
     case UI_SET_NOTES: GoPage(TAB_NOTES); return true;
     case UI_SET_API: GoPage(TAB_API); return true;
     case UI_SET_GITHUB: ShellOpen(L"https://github.com/Parricidium/MWCoop"); return true;

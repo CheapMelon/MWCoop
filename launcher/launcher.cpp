@@ -5632,41 +5632,30 @@ static void DrawLobbyBanner(Graphics &g, RectF r, bool host, const std::vector<L
         return;
     }
     bool go = g_goSent;
-    SmallLabel(g, T(L"CODE DE SESSION", L"SESSION CODE"), RectF(x, r.Y + 12, 300, 16), kAcc);
-    // a droite : Public / Prive, COPIER, nouveau code
+    // a droite : COPIER, nouveau code (toujours prive : pas de bouton Public / Prive)
     float bx = right;
-    if (g_lobbyPrive) {
-        RectF rg(bx - 52, r.Y + 28, 52, 52);
-        bx -= 60;
-        { GraphicsPath p; RoundRect(p, rg, 14); SolidBrush b(g_uiHot == UI_LOBBY_REGEN && !go ? TH(btn2Hot) : TH(btn2)); g.FillPath(&b, &p); Pen pen(WithA(TH(fieldBorder), go ? 0.4f : 1.0f), 1); g.DrawPath(&pen, &p); }
-        Icon(g, IC_UNDO, rg.X + 26, rg.Y + 26, 18, WithA(kInk, go ? 0.4f : 1.0f), 2.1f);
-        if (!go) HotZone(rg, UI_LOBBY_REGEN);
-        bool copied = GetTickCount() - g_codeCopiedT < 2000;
-        RectF cp(bx - 108, r.Y + 28, 108, 52);
-        bx -= 118;
-        UiButton(g, cp, copied ? T(L"COPIÉ ✓", L"COPIED ✓") : T(L"COPIER", L"COPY"), UI_LOBBY_COPY, true, -1, !copied && !go, 14);
-    }
-    if (!go) UiSeg(g, RectF(bx - 150, r.Y + 39, 150, 30), { T(L"Public", L"Public"), T(L"Privé", L"Private") }, g_lobbyPrive ? 1 : 0, UI_LOBBY_PRIV, 11.5f);
-    else Pill(g, RectF(bx - 90, r.Y + 43, 90, 22), WithA(kAcc, 0.22f), g_lobbyPrive ? T(L"PRIVÉ", L"PRIVATE") : T(L"PUBLIC", L"PUBLIC"), kInk);
+    bool copied = GetTickCount() - g_codeCopiedT < 2000;
+    RectF cp(bx - 108, r.Y + 28, 108, 52);
+    bx -= 118;
+    UiButton(g, cp, copied ? T(L"COPIÉ ✓", L"COPIED ✓") : T(L"COPIER", L"COPY"), UI_LOBBY_COPY, true, -1, !copied && !go, 14);
+    RectF rg(bx - 52, r.Y + 28, 52, 52);
+    bx -= 60;
+    { GraphicsPath p; RoundRect(p, rg, 14); SolidBrush b(g_uiHot == UI_LOBBY_REGEN && !go ? TH(btn2Hot) : TH(btn2)); g.FillPath(&b, &p); Pen pen(WithA(TH(fieldBorder), go ? 0.4f : 1.0f), 1); g.DrawPath(&pen, &p); }
+    Icon(g, IC_UNDO, rg.X + 26, rg.Y + 26, 18, WithA(kInk, go ? 0.4f : 1.0f), 2.1f);
+    if (!go) HotZone(rg, UI_LOBBY_REGEN);
     float tw = bx - 160 - x;
-    if (g_lobbyPrive) {   // le code en grand, lettres espacees, halo bleu glace
-        float cx = x - 2;
-        for (char ch : g_lobbyCode) {
-            std::wstring s(1, (wchar_t)ch);
-            RectF cr(cx, r.Y + 26, 38, 46);
-            for (int k = 0; k < 4; k++) { RectF gr = cr; gr.Offset(k & 1 ? 1.5f : -1.5f, k & 2 ? 1.5f : -1.5f); TextF(g, TitleFont(), s, gr, 40, FontStyleBold, WithA(kAcc, 0.35f)); }
-            TextF(g, TitleFont(), s, cr, 40, FontStyleBold, g_dark ? Color(255, 255, 255, 255) : kInk);
-            cx += 38;
-        }
-        std::wstring sub = g_lobbySteam ? T(L"Privé : tes amis entrent avec ce code, ou par ton invitation Steam.", L"Private: your friends join with this code, or through your Steam invite.")
-                                        : std::wstring(T(L"Privé : tes amis entrent avec ton adresse", L"Private: your friends join with your address")) + (g_myAddresses.empty() ? L"" : L" (" + g_myAddresses + L")") + T(L" et ce code.", L" and this code.");
-        Para(g, sub, RectF(x, r.Y + 74, tw, 30), 10.5f, kGrey);
-    } else {
-        Text(g, T(L"Pas de code : tout le monde peut entrer", L"No code: anyone can join"), RectF(x, r.Y + 30, tw, 32), 17, FontStyleBold, kInk, StringAlignmentNear);
-        std::wstring sub = g_lobbySteam ? T(L"Par Steam, tout ami peut entrer (« Rejoindre la partie »).", L"Through Steam, any friend can join (\"Join game\").")
-                                        : std::wstring(T(L"Par IP, ton adresse suffit", L"By IP, your address is enough")) + (g_myAddresses.empty() ? L"" : L" (" + g_myAddresses + L")") + L".";
-        Para(g, sub, RectF(x, r.Y + 66, tw, 30), 10.5f, kGrey);
+    // le code en grand, lettres espacees, halo bleu glace
+    float cx = x - 2;
+    for (char ch : g_lobbyCode) {
+        std::wstring s(1, (wchar_t)ch);
+        RectF cr(cx, r.Y + 26, 38, 46);
+        for (int k = 0; k < 4; k++) { RectF gr = cr; gr.Offset(k & 1 ? 1.5f : -1.5f, k & 2 ? 1.5f : -1.5f); TextF(g, TitleFont(), s, gr, 40, FontStyleBold, WithA(kAcc, 0.35f)); }
+        TextF(g, TitleFont(), s, cr, 40, FontStyleBold, g_dark ? Color(255, 255, 255, 255) : kInk);
+        cx += 38;
     }
+    std::wstring sub = g_lobbySteam ? T(L"Privé : tes amis entrent avec ce code, ou par ton invitation Steam.", L"Private: your friends join with this code, or through your Steam invite.")
+                                    : T(L"Privé : tes amis entrent avec ce code.", L"Private: your friends join with this code.");
+    Para(g, sub, RectF(x, r.Y + 74, tw, 30), 10.5f, kGrey);
 }
 
 // Carte Joueurs : titre et compte, INVITER (hote Steam) ou « n prets », aide, les joueurs (portrait, nom, tenue · ping ·
@@ -6412,27 +6401,8 @@ static void LobbyOptClick(int id)
         return;
     }
     if (id == UI_LOBBY_OPTTAB || id == UI_LOBBY_OPTTAB + 1) { g_lobbyOptTab = id - UI_LOBBY_OPTTAB; return; }
-    if (id == UI_LOBBY_COPY) {
-        if (CopyText(Widen(g_lobbyCode))) { g_codeCopiedT = GetTickCount(); SetStatus(K_OK, T(L"Code de session copié : %S", L"Session code copied: %S"), g_lobbyCode.c_str()); }
-        return;
-    }
     bool pub = false;
-    if (id == UI_LOBBY_PRIV || id == UI_LOBBY_PRIV + 1) {
-        if (!host) return;
-        bool prive = id == UI_LOBBY_PRIV + 1;
-        if (prive == g_lobbyPrive) return;
-        g_lobbyPrive = prive;
-        if (prive && g_lobbyCode.empty()) g_lobbyCode = MakeSessionCode();
-        WritePrivateProfileStringW(L"Lanceur", L"SalonPrive", prive ? L"1" : L"0", g_iniLauncher.c_str());
-        SetStatus(K_NORMAL, prive ? T(L"Salon privé : le code de session est demandé", L"Private lobby: the session code is required") : T(L"Salon public : pas de code", L"Public lobby: no code"));
-        TestLog("salon : %s (code %s)", prive ? "prive" : "public", g_lobbyCode.c_str());
-        pub = true;
-    } else if (id == UI_LOBBY_REGEN) {
-        if (!host) return;
-        g_lobbyCode = MakeSessionCode();
-        TestLog("salon : nouveau code de session %s", g_lobbyCode.c_str());
-        pub = true;
-    } else if (id == UI_LOBBY_MAXM || id == UI_LOBBY_MAXP) {
+    if (id == UI_LOBBY_MAXM || id == UI_LOBBY_MAXP) {
         if (!host) return;
         EnterCriticalSection(&g_lcs);
         int n = (int)g_peers.size();

@@ -102,7 +102,6 @@ enum {
     UI_ADDON_VIT_SEG = 10084, UI_ADDON_VIT_IMP = 10086, UI_ADDON_VIT_TPL, UI_ADDON_VIT_USE, UI_ADDON_VIT_DEL,   // ADDONS, volet : choix Livree / Vitres (+0/1), vitres de l'addon ouvert (importer, gabarit, utiliser, retirer)
     UI_RAIL_COLLAPSE = 10060, UI_STATUS_LOBBY, UI_PALETTE_OPEN, UI_PAL_ROW = 10070,   // COQUE (coque.inc) : replier la barre, salon de la barre d'etat, ouvrir la palette Ctrl+K, lignes de la palette (+ 0..7)
     UI_PLACES_OPEN = 10300, UI_PLACES_EXPORT,   // OUTILS : placement des sieges (cle d'acces) -- ouvrir l'outil, exporter mes voitures (outils-places.inc)
-    UI_LOBBY_PRIV = 3300,         // + 0 public, 1 prive   (3300+ depuis 1.8.9 : 26 options x 3 debordaient sur 3260-3279, Marqueurs cliquait « Tous » des ajouts)
     UI_LOBBY_COPY = 3302, UI_LOBBY_REGEN, UI_LOBBY_MAXM, UI_LOBBY_MAXP,   // code : copier, nouveau ; joueurs au plus - / +
     UI_LOBBY_OPTTAB = 3308,       // + 0 la partie, 1 les miennes (onglets de la carte des options, hote)
     UI_LOBBY_CODEOK = 3310,       // ENTRER : code d'un salon Steam prive

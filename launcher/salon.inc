@@ -274,10 +274,9 @@ static std::string CodeNorm(const std::wstring &w)   // code tape : majuscules, 
     for (wchar_t ch : w) if (iswalnum(ch) && ch < 128) c += (char)towupper(ch);
     return c;
 }
-static std::wstring LobbyModeText()   // sous-titre : "Public" ou "Prive . code ABC123"
+static std::wstring LobbyModeText()   // sous-titre : "Prive" (toujours prive, pas de code affiche)
 {
-    if (!g_lobbyPrive) return T(L"Public", L"Public");
-    return std::wstring(T(L"Privé · code", L"Private · code")) + L" " + Widen(g_lobbyCode);
+    return T(L"Privé", L"Private");
 }
 static std::string MyShirt() { const Opt *ap = OptByKey("Apparence"); return ap ? ap->svals[OptGet(*ap)] : DefaultShirt(); }
 // Apparence annoncee au salon : complete ("haut|pantalon|visage|corps|chapeau|lunettes|cheveux", comme le mod).
