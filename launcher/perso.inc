@@ -574,6 +574,7 @@ static Bitmap *PersoImage(RectF dst, float yaw, int view = PV_FULL, float zoom =
 static std::map<std::string, Bitmap *> g_persoPortraits;
 static Bitmap *PersoPortrait(const std::string &skin, int W, int H, int shape)
 {
+    PersoCheck();   // charge perso.mesh si present (portrait 3D sans export du mod)
     if (g_perso.state != 1 || skin.find('|') == std::string::npos || W < 8 || H < 8) return NULL;
     char b[32];
     sprintf_s(b, "#%dx%d/%d", W, H, shape);

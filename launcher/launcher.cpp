@@ -5327,7 +5327,12 @@ static void DrawLobbyPortrait(Graphics &g, RectF c, const std::string &skin, Col
     LinearGradientBrush bg(RectF(c.X, c.Y - 1, c.Width, c.Height + 2), Mix(TH(card), col, g_dark ? 0.55f : 0.40f), Mix(TH(card), col, g_dark ? 0.25f : 0.15f), LinearGradientModeVertical);
     g.FillPath(&bg, &p);
     if (th) DrawPixels(g, th, big);
-    else Text(g, name.empty() ? L"?" : name.substr(0, 1), c, c.Height * 0.45f, FontStyleBold, Color(255, 255, 255, 255));
+    else {
+        SolidBrush ab(col); g.FillEllipse(&ab, big);
+        size_t n = name.size() < 3 ? name.size() : 3;
+        std::wstring ini = name.empty() ? L"?" : name.substr(0, n);
+        Text(g, ini, c, c.Height * 0.5f, FontStyleBold, Color(255, 255, 255, 255), StringAlignmentCenter);
+    }
     g.Restore(st);
     Pen ring(col, 2.0f); g.DrawPath(&ring, &p);
 }

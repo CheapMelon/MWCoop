@@ -225,7 +225,9 @@ static void DrawSkinAvatar(Graphics &g, RectF c, const std::string &skin, Color 
     if (!th) {
         SolidBrush ab(col);
         g.FillEllipse(&ab, c);
-        Text(g, name.empty() ? L"?" : name.substr(0, 1), RectF(c.X, c.Y + 0.5f, c.Width, c.Height), c.Height * 0.45f, FontStyleBold, Color(255, 255, 255, 255));
+        size_t n = name.size() < 3 ? name.size() : 3;
+        std::wstring ini = name.empty() ? L"?" : name.substr(0, n);
+        Text(g, ini, RectF(c.X, c.Y + 0.5f, c.Width, c.Height), c.Height * 0.5f, FontStyleBold, Color(255, 255, 255, 255), StringAlignmentCenter);
         return;
     }
     LinearGradientBrush bg(RectF(c.X, c.Y - 1, c.Width, c.Height + 2), Mix(TH(card), col, g_dark ? 0.55f : 0.40f), Mix(TH(card), col, g_dark ? 0.25f : 0.15f), LinearGradientModeVertical);
